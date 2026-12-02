@@ -85,7 +85,7 @@
 "use strict";
 const API = "https://xjcxhayetbbqimvoifzq.supabase.co/functions/v1/renderings";
 const $ = (id) => document.getElementById(id);
-let token = localStorage.getItem("tc_admin") || "";
+let token = localStorage.getItem("render_admin") || "";
 let current = null;
 
 const HELP = {
@@ -217,8 +217,8 @@ for (const b of $("d-decide").querySelectorAll("button")) {
   };
 }
 $("refresh").onclick = load;
-$("logout").onclick = () => { localStorage.removeItem("tc_admin"); token = ""; showLogin(); };
-$("key-go").onclick = () => { token = $("key").value.trim(); localStorage.setItem("tc_admin", token); load(); };
+$("logout").onclick = () => { localStorage.removeItem("render_admin"); token = ""; showLogin(); };
+$("key-go").onclick = () => { token = $("key").value.trim(); localStorage.setItem("render_admin", token); load(); };
 load();
 </script>
 </body>
