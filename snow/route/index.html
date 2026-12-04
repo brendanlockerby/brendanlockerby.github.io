@@ -301,10 +301,23 @@
         color: var(--warn);
       }
       .mapl {
-        display: inline-block;
-        margin: 0 0 10px;
+        display: block;
+        margin: 0 0 30px;
+        padding: 12px;
+        border: 1.5px solid var(--brand);
+        border-radius: 12px;
+        text-align: center;
+        text-decoration: none;
         color: var(--brand);
         font-weight: 650;
+      }
+      .banner.clock {
+        background: #fde8e4;
+        border: 2px solid #a12c1f;
+        color: #7c1d12;
+        font-size: 18px;
+        font-weight: 650;
+        padding: 14px;
       }
       .prog {
         height: 8px;
@@ -365,7 +378,7 @@
           salted: "Salted",
           note: "Note for the office (optional)",
           cannot: "Could not do this stop",
-          cannot_why: "Why could it not be done?",
+          cannot_why: "Why could it not be done? (required)",
           cannot_save: "Save: not done",
           back: "Back",
           maps: "Open in Maps",
@@ -380,11 +393,13 @@
           salt_special: "CALCIUM CHLORIDE ONLY. Do NOT use regular salt.",
           crew_title: "Who is in the truck?",
           crew_size: "Crew size, counting you",
-          crew_names: "Names of everyone in the truck",
+          crew_names: "Names of everyone in the truck (required)",
+          crew_need: "Type the names to start the route.",
           crew_go: "Start route",
           crew_change: "Crew",
           finish: "FINISH ROUTE",
-          finished_route: "Route finished. Thank you.",
+          finished_route:
+            "Route finished. Thank you. Please remember to scan the QR code at the office to stop your clock, otherwise you will not get paid.",
           left: "left",
           saving: "No signal. Your taps are saved on this phone and will send when signal is back.",
           pick: "Tick what you did before tapping DONE.",
@@ -415,7 +430,7 @@
           salted: "Sal aplicada",
           note: "Nota para la oficina (opcional)",
           cannot: "No se pudo hacer esta parada",
-          cannot_why: "¿Por qué no se pudo hacer?",
+          cannot_why: "¿Por qué no se pudo hacer? (obligatorio)",
           cannot_save: "Guardar: no se hizo",
           back: "Atrás",
           maps: "Abrir en Mapas",
@@ -430,11 +445,13 @@
           salt_special: "SOLO CLORURO DE CALCIO. NO use sal regular.",
           crew_title: "¿Quién va en la camioneta?",
           crew_size: "Tamaño del equipo, contándote a ti",
-          crew_names: "Nombres de todos en la camioneta",
+          crew_names: "Nombres de todos en la camioneta (obligatorio)",
+          crew_need: "Escribe los nombres para empezar la ruta.",
           crew_go: "Empezar ruta",
           crew_change: "Equipo",
           finish: "TERMINAR RUTA",
-          finished_route: "Ruta terminada. Gracias.",
+          finished_route:
+            "Ruta terminada. Gracias. Recuerda escanear el código QR en la oficina para parar tu reloj; si no, no se te pagará.",
           left: "faltan",
           saving:
             "Sin señal. Tus toques están guardados en este teléfono y se enviarán cuando vuelva la señal.",
@@ -647,11 +664,13 @@
         bar.firstChild.style.width = (100 * handled / Math.max(1, run.stops.length)) + "%";
         const kids = [];
         if (offline || queue.length > 1) kids.push(el("div", { class: "banner" }, t("saving")));
-        if (!store.get("crew_ok", false)) {
+        if (!store.get("crew_ok", false) || !run.crew_names) {
           main.replaceChildren(...kids, crewCard());
           return;
         }
-        if (run.finished_at) kids.push(el("div", { class: "banner" }, t("finished_route")));
+        if (run.finished_at) {
+          kids.push(el("div", { class: "banner clock" }, t("finished_route")));
+        }
         const live = run.stops.find((s) => s.started_at && !s.done_at);
         const next = live || run.stops.find((s) => !s.outcome);
         if (open === null && next) open = next.position;
@@ -662,7 +681,10 @@
             el("button", {
               class: "big good",
               type: "button",
-              onclick: () => tap("finish", {}),
+              onclick: () => {
+                tap("finish", {});
+                scrollTo(0, 0);
+              },
             }, t("finish")),
           );
         }
@@ -691,6 +713,24 @@
           value: run.crew_names || "",
           autocomplete: "off",
         });
+        // nobody starts a route until the names are typed
+        const need = el("p", { class: "state", style: "margin-top:8px" }, t("crew_need"));
+        const go = el("button", {
+          class: "big",
+          type: "button",
+          onclick: () => {
+            if (names.value.trim().length < 2) return names.focus();
+            store.set("crew_ok", true);
+            tap("crew", { size, names: names.value.trim() });
+          },
+        }, t("crew_go"));
+        const check = () => {
+          const ok = names.value.trim().length >= 2;
+          go.disabled = !ok;
+          need.hidden = ok;
+        };
+        names.addEventListener("input", check);
+        check();
         const step = (d) => {
           size = Math.min(6, Math.max(1, size + d));
           count.textContent = String(size);
@@ -712,14 +752,8 @@
             ),
             el("p", { class: "label" }, t("crew_names")),
             names,
-            el("button", {
-              class: "big",
-              type: "button",
-              onclick: () => {
-                store.set("crew_ok", true);
-                tap("crew", { size, names: names.value.trim() });
-              },
-            }, t("crew_go")),
+            go,
+            need,
           ),
         );
       }
@@ -1024,6 +1058,8 @@
         if (!document.hidden) load();
       });
       window.addEventListener("online", flush);
+      // a second link opened in the same tab is a different route: start clean
+      window.addEventListener("hashchange", () => location.reload());
       load();
     </script>
   </body>
