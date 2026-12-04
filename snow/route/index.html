@@ -468,6 +468,7 @@
           left: "left",
           saving: "No signal. Your taps are saved on this phone and will send when signal is back.",
           pick: "Tick what you did before tapping DONE.",
+          why_nosalt: "No salt put down? Write why (required).",
           bad_link: "This link does not work. Ask Brendan for a new one.",
           expired: "This link has ended. Ask Brendan for a new one.",
           closed: "The snow page is switched off right now.",
@@ -528,6 +529,7 @@
           saving:
             "Sin señal. Tus toques están guardados en este teléfono y se enviarán cuando vuelva la señal.",
           pick: "Marca lo que hiciste antes de tocar TERMINADO.",
+          why_nosalt: "¿No se aplicó sal? Escribe por qué (obligatorio).",
           bad_link: "Este enlace no funciona. Pídele uno nuevo a Brendan.",
           expired: "Este enlace ya terminó. Pídele uno nuevo a Brendan.",
           closed: "La página de nieve está apagada en este momento.",
@@ -668,6 +670,11 @@
           if (out.ok && out.clocked_in) clockedIn = out.clocked_in;
           // the stop is no longer on this route (Brendan moved it): show the route as it is now
           if (!out.ok && out.code === "unknown_stop") stale = true;
+          // the crew was refused (nobody on it is clocked in): back to the crew screen
+          if (!out.ok && out.code === "need_clocked_in") {
+            store.set("crew_ok", false);
+            stale = true;
+          }
           if (!out.ok && ["expired", "unknown", "closed"].includes(out.code)) {
             fail(out.code);
             break;
@@ -788,7 +795,7 @@
           );
         }
         if (typedNames === null) {
-          typedNames = (run.crew_worker_ids || []).length ? "" : (run.crew_names || "");
+          typedNames = "";
         }
         const typedCount = () => typedNames.split(",").map((s) => s.trim()).filter(Boolean).length;
         const size = () => {
@@ -889,8 +896,6 @@
               ? el("p", { class: "label" }, t("crew_pick"))
               : el("div", { class: "banner" }, t("crew_none")),
             clockedIn.length ? chips : null,
-            el("p", { class: "label" }, t("crew_names")),
-            names,
             el("p", { class: "label" }, t("crew_size")),
             el(
               "div",
@@ -1032,31 +1037,38 @@
           if (s.salt) checks.append(check("salted", t("salted")));
           const note = el("textarea", { rows: "2", placeholder: t("note") });
           note.value = d.note;
-          note.addEventListener("input", () => {
-            d.note = note.value;
-          });
+          // a stop that gets salt, saved without salt, needs the reason
+          const noSalt = !!s.salt && d.cleared && !d.salted;
+          if (noSalt) note.placeholder = t("why_nosalt");
           const hint = el(
             "div",
             { class: "state", style: "margin-top:8px" },
-            d.cleared || d.salted ? "" : t("pick"),
+            d.cleared || d.salted ? (noSalt ? t("why_nosalt") : "") : t("pick"),
           );
+          const doneBtn = el("button", {
+            class: "big good",
+            type: "button",
+            disabled: !(d.cleared || d.salted) || (noSalt && !d.note.trim()),
+            onclick: () => {
+              open = null;
+              tap("done", {
+                position: s.position,
+                cleared: d.cleared,
+                salted: d.salted,
+                note: d.note.trim(),
+              });
+            },
+          }, t("done"));
+          note.addEventListener("input", () => {
+            d.note = note.value;
+            doneBtn.disabled = !(d.cleared || d.salted) || (noSalt && !d.note.trim());
+            if (noSalt) hint.hidden = !!d.note.trim();
+          });
+          if (noSalt) hint.hidden = !!d.note.trim();
           body.append(
             checks,
             note,
-            el("button", {
-              class: "big good",
-              type: "button",
-              disabled: !(d.cleared || d.salted),
-              onclick: () => {
-                open = null;
-                tap("done", {
-                  position: s.position,
-                  cleared: d.cleared,
-                  salted: d.salted,
-                  note: d.note.trim(),
-                });
-              },
-            }, t("done")),
+            doneBtn,
             hint,
             el("button", {
               class: "plain bad",
