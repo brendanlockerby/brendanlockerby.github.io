@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <meta name="color-scheme" content="only light">
+    <title>Polaris Snow</title>
+    <style>
+      :root {
+        --brand: #96563e;
+        --cream: #f7f1e8;
+        --ink: #2a211c;
+        --soft: #6e625a;
+        --line: #e2d8ca;
+        --card: #fffdf9;
+        --good: #2f6b45;
+        --warn: #a32418;
+        --warnbg: #fbe9e6;
+      }
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      html, body {
+        margin: 0;
+        background: var(--cream);
+        color: var(--ink);
+        font: 17px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background: var(--brand);
+        color: var(--cream);
+        padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+      }
+      header .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      header h1 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 700;
+      }
+      header .sub {
+        font-size: 14px;
+        opacity: 0.9;
+      }
+      .lang {
+        border: 1.5px solid var(--cream);
+        background: transparent;
+        color: var(--cream);
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .bar {
+        height: 6px;
+        background: rgba(247, 241, 232, 0.3);
+        border-radius: 3px;
+        margin-top: 8px;
+        overflow: hidden;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        background: var(--cream);
+        width: 0;
+        transition: width 0.3s;
+      }
+      main {
+        padding: 12px 12px calc(40px + env(safe-area-inset-bottom));
+        max-width: 640px;
+        margin: 0 auto;
+      }
+      .banner {
+        background: #fff4d6;
+        border: 1px solid #e8d08a;
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 15px;
+        margin-bottom: 10px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        margin-bottom: 10px;
+        overflow: hidden;
+      }
+      .head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px;
+        width: 100%;
+        border: 0;
+        background: none;
+        text-align: left;
+        font: inherit;
+        color: inherit;
+      }
+      .n {
+        flex: none;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        background: var(--line);
+        color: var(--ink);
+      }
+      .card.done .n {
+        background: var(--good);
+        color: #fff;
+      }
+      .card.missed .n {
+        background: var(--warn);
+        color: #fff;
+      }
+      .card.live .n, .card.next .n {
+        background: var(--brand);
+        color: var(--cream);
+      }
+      .card.live {
+        border-color: var(--brand);
+        box-shadow: 0 0 0 2px var(--brand) inset;
+      }
+      .where {
+        font-weight: 650;
+        font-size: 18px;
+        line-height: 1.25;
+      }
+      .state {
+        font-size: 14px;
+        color: var(--soft);
+      }
+      .body {
+        padding: 0 14px 14px;
+      }
+      .salt {
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-weight: 700;
+        margin-bottom: 10px;
+        background: #eaf1f7;
+        border: 1px solid #b9cde0;
+      }
+      .salt.special {
+        background: var(--warnbg);
+        border: 2px solid var(--warn);
+        color: var(--warn);
+        font-size: 18px;
+      }
+      .notes {
+        white-space: pre-wrap;
+        background: var(--cream);
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 16px;
+        margin-bottom: 10px;
+      }
+      .label {
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--soft);
+        margin: 0 0 4px;
+      }
+      button.big {
+        display: block;
+        width: 100%;
+        min-height: 60px;
+        border: 0;
+        border-radius: 12px;
+        font: inherit;
+        font-size: 20px;
+        font-weight: 700;
+        background: var(--brand);
+        color: var(--cream);
+      }
+      button.big:disabled {
+        opacity: 0.45;
+      }
+      button.big.good {
+        background: var(--good);
+        color: #fff;
+      }
+      button.plain {
+        display: block;
+        width: 100%;
+        min-height: 48px;
+        margin-top: 8px;
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        font: inherit;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .checks {
+        display: grid;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 60px;
+        padding: 0 14px;
+        border: 2px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        font-size: 19px;
+        font-weight: 650;
+      }
+      .check.on {
+        border-color: var(--good);
+        background: #eaf4ec;
+      }
+      .check .box {
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+        border: 2px solid var(--soft);
+        display: grid;
+        place-items: center;
+        font-size: 20px;
+        color: #fff;
+      }
+      .check.on .box {
+        background: var(--good);
+        border-color: var(--good);
+      }
+      textarea, input[type="text"] {
+        width: 100%;
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        padding: 12px;
+        font: inherit;
+        background: #fff;
+        color: var(--ink);
+        margin-bottom: 10px;
+      }
+      .timer {
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+        color: var(--brand);
+      }
+      .stepper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 22px;
+        margin: 6px 0 14px;
+      }
+      .stepper button {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        border: 2px solid var(--brand);
+        background: #fff;
+        color: var(--brand);
+        font-size: 32px;
+        font-weight: 700;
+      }
+      .stepper b {
+        font-size: 44px;
+        min-width: 50px;
+        text-align: center;
+      }
+      .center {
+        text-align: center;
+        padding: 40px 16px;
+        color: var(--soft);
+      }
+      .pill {
+        display: inline-block;
+        border-radius: 999px;
+        padding: 2px 10px;
+        font-size: 13px;
+        font-weight: 650;
+        background: var(--line);
+        margin-right: 6px;
+      }
+      .pill.good {
+        background: #dcebdf;
+        color: var(--good);
+      }
+      .pill.warn {
+        background: var(--warnbg);
+        color: var(--warn);
+      }
+      .mapl {
+        display: inline-block;
+        margin: 0 0 10px;
+        color: var(--brand);
+        font-weight: 650;
+      }
+      .prog {
+        height: 8px;
+        background: var(--line);
+        border-radius: 4px;
+        overflow: hidden;
+        margin: 8px 0;
+      }
+      .prog i {
+        display: block;
+        height: 100%;
+        background: var(--good);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 15px;
+      }
+      td {
+        padding: 6px 4px;
+        border-top: 1px solid var(--line);
+        vertical-align: top;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="row">
+        <div>
+          <h1 id="title">Polaris Snow</h1>
+          <div class="sub" id="sub"></div>
+        </div>
+        <button class="lang" id="lang" type="button">Español</button>
+      </div>
+      <div class="bar" id="bar" hidden><i></i></div>
+    </header>
+    <main id="main"><div class="center">…</div></main>
+    <script>
+      "use strict";
+      // On a developer's own machine the page can be pointed at a stand-in for testing.
+      const API =
+        (location.hostname === "localhost" && new URLSearchParams(location.search).get("api")) ||
+        "https://xjcxhayetbbqimvoifzq.supabase.co/functions/v1/snow";
+      const TOKEN = decodeURIComponent(location.hash.replace(/^#/, ""));
+      const OWNER = TOKEN.startsWith("o.");
+      const KEY = "polaris-snow:" + TOKEN.slice(0, 40);
+
+      const T = {
+        en: {
+          other: "Español",
+          loading: "Loading…",
+          stop: "Stop",
+          of: "of",
+          start: "START",
+          done: "DONE",
+          cleared_plow: "Plowed",
+          cleared_res: "Snow cleared",
+          salted: "Salted",
+          note: "Note for the office (optional)",
+          cannot: "Could not do this stop",
+          cannot_why: "Why could it not be done?",
+          cannot_save: "Save: not done",
+          back: "Back",
+          maps: "Open in Maps",
+          notes: "Notes",
+          next: "Next",
+          waiting: "Not started",
+          on_site: "On site",
+          finished: "Done",
+          missed: "Not done",
+          salt_regular: "SALT this stop",
+          added: "Added from",
+          salt_special: "CALCIUM CHLORIDE ONLY. Do NOT use regular salt.",
+          crew_title: "Who is in the truck?",
+          crew_size: "Crew size, counting you",
+          crew_names: "Names of everyone in the truck",
+          crew_go: "Start route",
+          crew_change: "Crew",
+          finish: "FINISH ROUTE",
+          finished_route: "Route finished. Thank you.",
+          left: "left",
+          saving: "No signal. Your taps are saved on this phone and will send when signal is back.",
+          pick: "Tick what you did before tapping DONE.",
+          bad_link: "This link does not work. Ask Brendan for a new one.",
+          expired: "This link has ended. Ask Brendan for a new one.",
+          closed: "The snow page is switched off right now.",
+          trouble: "Something went wrong. Pull down to reload.",
+          order: "Stops are in route order. Do them in this order.",
+          min: "min",
+          overview: "Storm overview",
+          not_opened: "Link not opened yet",
+          crew: "crew",
+          on_now: "On now",
+          all_done: "Finished",
+          stops_done: "stops done",
+          could_not: "Could not do",
+          since: "since",
+        },
+        es: {
+          other: "English",
+          loading: "Cargando…",
+          stop: "Parada",
+          of: "de",
+          start: "EMPEZAR",
+          done: "TERMINADO",
+          cleared_plow: "Nieve removida (plow)",
+          cleared_res: "Nieve removida",
+          salted: "Sal aplicada",
+          note: "Nota para la oficina (opcional)",
+          cannot: "No se pudo hacer esta parada",
+          cannot_why: "¿Por qué no se pudo hacer?",
+          cannot_save: "Guardar: no se hizo",
+          back: "Atrás",
+          maps: "Abrir en Mapas",
+          notes: "Notas",
+          next: "Siguiente",
+          waiting: "Sin empezar",
+          on_site: "En el sitio",
+          finished: "Terminado",
+          missed: "No se hizo",
+          salt_regular: "Aplicar SAL en esta parada",
+          added: "Agregada de",
+          salt_special: "SOLO CLORURO DE CALCIO. NO use sal regular.",
+          crew_title: "¿Quién va en la camioneta?",
+          crew_size: "Tamaño del equipo, contándote a ti",
+          crew_names: "Nombres de todos en la camioneta",
+          crew_go: "Empezar ruta",
+          crew_change: "Equipo",
+          finish: "TERMINAR RUTA",
+          finished_route: "Ruta terminada. Gracias.",
+          left: "faltan",
+          saving:
+            "Sin señal. Tus toques están guardados en este teléfono y se enviarán cuando vuelva la señal.",
+          pick: "Marca lo que hiciste antes de tocar TERMINADO.",
+          bad_link: "Este enlace no funciona. Pídele uno nuevo a Brendan.",
+          expired: "Este enlace ya terminó. Pídele uno nuevo a Brendan.",
+          closed: "La página de nieve está apagada en este momento.",
+          trouble: "Algo salió mal. Desliza hacia abajo para recargar.",
+          order: "Las paradas están en orden de ruta. Hazlas en este orden.",
+          min: "min",
+          overview: "Resumen de la tormenta",
+          not_opened: "Enlace sin abrir",
+          crew: "equipo",
+          on_now: "Ahora en",
+          all_done: "Terminada",
+          stops_done: "paradas hechas",
+          could_not: "No se pudo",
+          since: "desde",
+        },
+      };
+      const store = {
+        get(k, d) {
+          try {
+            const v = localStorage.getItem(KEY + ":" + k);
+            return v === null ? d : JSON.parse(v);
+          } catch {
+            return d;
+          }
+        },
+        set(k, v) {
+          try {
+            localStorage.setItem(KEY + ":" + k, JSON.stringify(v));
+          } catch { /* private window */ }
+        },
+      };
+      let lang = (() => {
+        try {
+          return localStorage.getItem("polaris-snow-lang") || "en";
+        } catch {
+          return "en";
+        }
+      })();
+      const t = (k) => T[lang][k] ?? T.en[k] ?? k;
+      let run = null,
+        overview = null,
+        open = null,
+        draft = {},
+        cannotFor = null,
+        queue = store.get("queue", []);
+      let offline = false, flushing = false;
+
+      const el = (tag, props, ...kids) => {
+        const e = document.createElement(tag);
+        for (const [k, v] of Object.entries(props || {})) {
+          if (k === "class") e.className = v;
+          else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+          else if (v !== false && v != null) e.setAttribute(k, v === true ? "" : v);
+        }
+        for (const kid of kids.flat()) if (kid != null && kid !== false) e.append(kid);
+        return e;
+      };
+      const clock = (iso) =>
+        iso ? new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "";
+      const mins = (a, b) => Math.max(0, Math.round((new Date(b) - new Date(a)) / 60000));
+
+      async function call(body) {
+        const res = await fetch(API, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ t: TOKEN, ...body }),
+        });
+        const out = await res.json().catch(() => ({ ok: false, code: "server_error" }));
+        return out;
+      }
+      function where() {
+        return new Promise((resolve) => {
+          if (!navigator.geolocation) return resolve({});
+          const timer = setTimeout(() => resolve({}), 4500);
+          navigator.geolocation.getCurrentPosition((p) => {
+            clearTimeout(timer);
+            resolve({
+              lat: p.coords.latitude,
+              lon: p.coords.longitude,
+              accuracy: p.coords.accuracy,
+            });
+          }, () => {
+            clearTimeout(timer);
+            resolve({});
+          }, { enableHighAccuracy: true, timeout: 4000, maximumAge: 30000 });
+        });
+      }
+      // A tap changes the screen at once, is saved on the phone, and is sent in order.
+      async function tap(action, body) {
+        const at = new Date().toISOString();
+        apply(action, { ...body, at });
+        render();
+        const gps = await where();
+        queue.push({ action, ...body, ...gps, at });
+        store.set("queue", queue);
+        flush();
+      }
+      function apply(action, b) {
+        if (!run) return;
+        const s = run.stops.find((x) => x.position === b.position);
+        if (action === "crew") {
+          run.crew_size = b.size;
+          run.crew_names = b.names || null;
+        }
+        if (action === "start" && s && !s.started_at) s.started_at = b.at;
+        if (action === "done" && s) {
+          s.started_at = s.started_at || b.at;
+          s.done_at = s.done_at || b.at;
+          s.cleared = !!b.cleared;
+          s.salted = !!b.salted;
+          s.driver_note = b.note || null;
+          s.outcome = b.cleared || b.salted ? "done" : "not_done";
+        }
+        if (action === "finish") run.finished_at = run.finished_at || b.at;
+      }
+      let stale = false;
+      async function flush() {
+        if (flushing) return;
+        flushing = true;
+        while (queue.length) {
+          let out;
+          try {
+            out = await call(queue[0]);
+          } catch {
+            out = null;
+          }
+          if (!out || (out.ok !== true && ["server_error", "rate_limited"].includes(out.code))) {
+            offline = true;
+            render();
+            flushing = false;
+            setTimeout(flush, 10000);
+            return;
+          }
+          queue.shift();
+          store.set("queue", queue);
+          if (out.ok && !queue.length) run = out.run;
+          // the stop is no longer on this route (Brendan moved it): show the route as it is now
+          if (!out.ok && out.code === "unknown_stop") stale = true;
+          if (!out.ok && ["expired", "unknown", "closed"].includes(out.code)) {
+            fail(out.code);
+            break;
+          }
+        }
+        offline = false;
+        flushing = false;
+        render();
+        if (stale) {
+          stale = false;
+          load();
+        }
+      }
+      function fail(code) {
+        run = null;
+        overview = null;
+        document.getElementById("main").replaceChildren(
+          el(
+            "div",
+            { class: "center" },
+            t(
+              code === "expired"
+                ? "expired"
+                : code === "closed"
+                ? "closed"
+                : code === "unknown"
+                ? "bad_link"
+                : "trouble",
+            ),
+          ),
+        );
+      }
+      async function load() {
+        if (!TOKEN) return fail("unknown");
+        let out;
+        try {
+          out = await call({ action: "load" });
+        } catch {
+          out = null;
+        }
+        if (!out) {
+          if (!run && !overview) fail("trouble");
+          return;
+        }
+        if (!out.ok) return fail(out.code);
+        if (OWNER) overview = out.overview;
+        else {
+          run = out.run;
+          for (const q of queue) apply(q.action, q);
+        }
+        render();
+        if (queue.length) flush();
+      }
+
+      function render() {
+        document.documentElement.lang = lang;
+        document.getElementById("lang").textContent = t("other");
+        if (OWNER) return overview && renderOverview();
+        if (!run) return;
+        const main = document.getElementById("main");
+        const handled = run.stops.filter((s) => s.outcome).length;
+        document.getElementById("title").textContent = run.route;
+        document.getElementById("sub").textContent = `${run.date} · ${handled} ${
+          t("of")
+        } ${run.stops.length}`;
+        const bar = document.getElementById("bar");
+        bar.hidden = false;
+        bar.firstChild.style.width = (100 * handled / Math.max(1, run.stops.length)) + "%";
+        const kids = [];
+        if (offline || queue.length > 1) kids.push(el("div", { class: "banner" }, t("saving")));
+        if (!store.get("crew_ok", false)) {
+          main.replaceChildren(...kids, crewCard());
+          return;
+        }
+        if (run.finished_at) kids.push(el("div", { class: "banner" }, t("finished_route")));
+        const live = run.stops.find((s) => s.started_at && !s.done_at);
+        const next = live || run.stops.find((s) => !s.outcome);
+        if (open === null && next) open = next.position;
+        kids.push(el("div", { class: "state", style: "margin: 2px 4px 10px" }, t("order")));
+        for (const s of run.stops) kids.push(stopCard(s, next));
+        if (!next && !run.finished_at) {
+          kids.push(
+            el("button", {
+              class: "big good",
+              type: "button",
+              onclick: () => tap("finish", {}),
+            }, t("finish")),
+          );
+        }
+        kids.push(el(
+          "button",
+          {
+            class: "plain",
+            type: "button",
+            onclick: () => {
+              store.set("crew_ok", false);
+              render();
+            },
+          },
+          `${t("crew_change")}: ${run.crew_size ?? "?"}${
+            run.crew_names ? " · " + run.crew_names : ""
+          }`,
+        ));
+        main.replaceChildren(...kids);
+      }
+      function crewCard() {
+        let size = run.crew_size || 2;
+        const count = el("b", {}, String(size));
+        const names = el("input", {
+          type: "text",
+          placeholder: t("crew_names"),
+          value: run.crew_names || "",
+          autocomplete: "off",
+        });
+        const step = (d) => {
+          size = Math.min(6, Math.max(1, size + d));
+          count.textContent = String(size);
+        };
+        return el(
+          "div",
+          { class: "card" },
+          el(
+            "div",
+            { class: "body", style: "padding-top:16px" },
+            el("div", { class: "where", style: "margin-bottom:10px" }, t("crew_title")),
+            el("p", { class: "label" }, t("crew_size")),
+            el(
+              "div",
+              { class: "stepper" },
+              el("button", { type: "button", onclick: () => step(-1) }, "−"),
+              count,
+              el("button", { type: "button", onclick: () => step(1) }, "+"),
+            ),
+            el("p", { class: "label" }, t("crew_names")),
+            names,
+            el("button", {
+              class: "big",
+              type: "button",
+              onclick: () => {
+                store.set("crew_ok", true);
+                tap("crew", { size, names: names.value.trim() });
+              },
+            }, t("crew_go")),
+          ),
+        );
+      }
+      function stopCard(s, next) {
+        const live = s.started_at && !s.done_at;
+        const cls = s.outcome === "done"
+          ? "done"
+          : s.outcome === "not_done"
+          ? "missed"
+          : live
+          ? "live"
+          : next && next.position === s.position
+          ? "next"
+          : "";
+        const state = s.outcome === "done"
+          ? `${t("finished")} ${clock(s.done_at)} · ${mins(s.started_at, s.done_at)} ${t("min")}`
+          : s.outcome === "not_done"
+          ? `${t("missed")}: ${s.driver_note || ""}`
+          : live
+          ? `${t("on_site")} ${t("since")} ${clock(s.started_at)}`
+          : t("waiting");
+        const head = el(
+          "button",
+          {
+            class: "head",
+            type: "button",
+            onclick: () => {
+              open = open === s.position ? -1 : s.position;
+              cannotFor = null;
+              render();
+            },
+          },
+          el("div", { class: "n" }, s.outcome === "done" ? "✓" : String(s.position)),
+          el(
+            "div",
+            {},
+            el("div", { class: "where" }, s.label),
+            el(
+              "div",
+              { class: "state" },
+              state + (s.added_from ? " · " + t("added") + " " + s.added_from : ""),
+            ),
+          ),
+        );
+        const card = el("div", { class: "card " + cls }, head);
+        if (open !== s.position) return card;
+        const body = el("div", { class: "body" });
+        if (s.salt === "calcium_chloride") {
+          body.append(el("div", { class: "salt special" }, "⚠ " + t("salt_special")));
+        } else if (s.salt) body.append(el("div", { class: "salt" }, t("salt_regular")));
+        if (s.notes) {
+          body.append(
+            el("p", { class: "label" }, t("notes")),
+            el("div", { class: "notes" }, s.notes),
+          );
+        }
+        body.append(
+          el("a", {
+            class: "mapl",
+            target: "_blank",
+            rel: "noopener noreferrer",
+            href: "https://maps.apple.com/?q=" + encodeURIComponent(s.label),
+          }, t("maps")),
+        );
+        if (s.outcome) {
+          card.append(body);
+          return card;
+        }
+        if (!s.started_at) {
+          body.append(
+            el("button", {
+              class: "big",
+              type: "button",
+              onclick: () => tap("start", { position: s.position }),
+            }, t("start")),
+          );
+        } else if (cannotFor === s.position) {
+          const why = el("textarea", { rows: "3", placeholder: t("cannot_why") });
+          body.append(
+            why,
+            el("button", {
+              class: "big",
+              type: "button",
+              onclick: () => {
+                if (!why.value.trim()) return why.focus();
+                cannotFor = null;
+                open = null;
+                tap("done", {
+                  position: s.position,
+                  cleared: false,
+                  salted: false,
+                  note: why.value.trim(),
+                });
+              },
+            }, t("cannot_save")),
+            el("button", {
+              class: "plain",
+              type: "button",
+              onclick: () => {
+                cannotFor = null;
+                render();
+              },
+            }, t("back")),
+          );
+        } else {
+          const d = draft[s.position] ||= { cleared: false, salted: false, note: "" };
+          const checks = el("div", { class: "checks" });
+          const check = (key, label) =>
+            el(
+              "div",
+              {
+                class: "check" + (d[key] ? " on" : ""),
+                role: "checkbox",
+                "aria-checked": String(d[key]),
+                tabindex: "0",
+                onclick: () => {
+                  d[key] = !d[key];
+                  render();
+                },
+              },
+              el("div", { class: "box" }, d[key] ? "✓" : ""),
+              label,
+            );
+          if (run.crew !== "salt") {
+            checks.append(
+              check("cleared", t(run.crew === "plow" ? "cleared_plow" : "cleared_res")),
+            );
+          }
+          if (s.salt) checks.append(check("salted", t("salted")));
+          const note = el("textarea", { rows: "2", placeholder: t("note") });
+          note.value = d.note;
+          note.addEventListener("input", () => {
+            d.note = note.value;
+          });
+          const hint = el(
+            "div",
+            { class: "state", style: "margin-top:8px" },
+            d.cleared || d.salted ? "" : t("pick"),
+          );
+          body.append(
+            checks,
+            note,
+            el("button", {
+              class: "big good",
+              type: "button",
+              disabled: !(d.cleared || d.salted),
+              onclick: () => {
+                open = null;
+                tap("done", {
+                  position: s.position,
+                  cleared: d.cleared,
+                  salted: d.salted,
+                  note: d.note.trim(),
+                });
+              },
+            }, t("done")),
+            hint,
+            el("button", {
+              class: "plain",
+              type: "button",
+              onclick: () => {
+                cannotFor = s.position;
+                render();
+              },
+            }, t("cannot")),
+          );
+        }
+        card.append(body);
+        return card;
+      }
+      function renderOverview() {
+        document.getElementById("title").textContent = t("overview");
+        document.getElementById("sub").textContent = overview.date;
+        const kids = [];
+        for (const r of overview.runs) {
+          const done = r.stops.filter((s) => s.outcome === "done").length;
+          const missed = r.stops.filter((s) => s.outcome === "not_done");
+          const on = r.stops.find((s) => s.started_at && !s.done_at);
+          const openIt = open === r.run_id;
+          const body = el(
+            "div",
+            { class: "body" },
+            el(
+              "div",
+              {},
+              r.finished_at
+                ? el("span", { class: "pill good" }, `${t("all_done")} ${clock(r.finished_at)}`)
+                : !r.first_opened_at
+                ? el("span", { class: "pill warn" }, t("not_opened"))
+                : null,
+              el("span", { class: "pill" }, `${t("crew")} ${r.crew_size ?? "?"}`),
+              r.crew_names ? el("span", { class: "state" }, r.crew_names) : null,
+            ),
+            el(
+              "div",
+              { class: "prog" },
+              el("i", { style: `width:${100 * done / Math.max(1, r.stops.length)}%` }),
+            ),
+            el(
+              "div",
+              { class: "state" },
+              `${done} ${t("of")} ${r.stops.length} ${t("stops_done")}`,
+            ),
+            on
+              ? el(
+                "div",
+                {},
+                el("b", {}, `${t("on_now")}: `),
+                `${on.position}. ${on.label} (${t("since")} ${clock(on.started_at)})`,
+              )
+              : null,
+            missed.map((s) =>
+              el(
+                "div",
+                { style: "color:var(--warn)" },
+                `${t("could_not")}: ${s.position}. ${s.label}. ${s.driver_note || ""}`,
+              )
+            ),
+          );
+          if (openIt) {
+            body.append(
+              el(
+                "table",
+                {},
+                r.stops.map((s) =>
+                  el(
+                    "tr",
+                    {},
+                    el("td", {}, String(s.position)),
+                    el("td", {}, s.label),
+                    el(
+                      "td",
+                      {},
+                      s.outcome === "done"
+                        ? `${clock(s.started_at)} to ${clock(s.done_at)}, ${s.minutes ?? 0} ${
+                          t("min")
+                        }${s.cleared ? ", " + t("cleared_res") : ""}${
+                          s.salted ? ", " + t("salted") : ""
+                        }${s.driver_note ? ". " + s.driver_note : ""}`
+                        : s.outcome === "not_done"
+                        ? `${t("missed")}: ${s.driver_note || ""}`
+                        : s.started_at
+                        ? `${t("on_site")} ${clock(s.started_at)}`
+                        : "",
+                    ),
+                  )
+                ),
+              ),
+            );
+          }
+          kids.push(
+            el(
+              "div",
+              { class: "card" },
+              el(
+                "button",
+                {
+                  class: "head",
+                  type: "button",
+                  onclick: () => {
+                    open = openIt ? null : r.run_id;
+                    render();
+                  },
+                },
+                el("div", { class: "n" }, String(done)),
+                el(
+                  "div",
+                  {},
+                  el("div", { class: "where" }, r.route),
+                  el("div", { class: "state" }, r.driver || ""),
+                ),
+              ),
+              body,
+            ),
+          );
+        }
+        document.getElementById("main").replaceChildren(...kids);
+      }
+
+      document.getElementById("lang").addEventListener("click", () => {
+        lang = lang === "en" ? "es" : "en";
+        try {
+          localStorage.setItem("polaris-snow-lang", lang);
+        } catch { /* private window */ }
+        render();
+      });
+      setInterval(() => {
+        if (run && !OWNER) {
+          const live = run.stops.some((s) => s.started_at && !s.done_at);
+          if (live && !document.activeElement?.matches("textarea, input")) render();
+        }
+      }, 30000);
+      if (OWNER) setInterval(load, 30000);
+      // Brendan can move a stop onto or off this route during the storm: look once a minute
+      else {
+        setInterval(() => {
+          const typing = document.activeElement?.matches("textarea, input");
+          if (run && !queue.length && !document.hidden && !typing) load();
+        }, 60000);
+      }
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) load();
+      });
+      window.addEventListener("online", flush);
+      load();
+    </script>
+  </body>
+</html>
