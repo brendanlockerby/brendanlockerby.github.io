@@ -457,7 +457,17 @@
           photo_sending: "Sending photo…",
           photo_fail: "The photo did not send. Check your signal and try again.",
           walk_start: "TRUCK PHOTOS BEFORE YOU START",
-          walk_end: "TRUCK PHOTOS BEFORE YOU FINISH",
+          walk_end: "END OF DAY: TRUCK PHOTOS BEFORE YOU FINISH",
+          walk_trailer_yes: "With trailer",
+          walk_trailer_no: "No trailer today",
+          walk_note_q:
+            "Anything about your truck, trailer or equipment your manager should know? (optional)",
+          walk_note_send: "Send note",
+          walk_note_sent: "Note sent to your manager",
+          photo_optional: "Add a photo (optional)",
+          break_left: "left of your break",
+          break_over: "BREAK IS OVER",
+          break_taken: "break taken",
           trailer_q: "Are you pulling a trailer today?",
           yes: "Yes",
           no: "No",
@@ -550,7 +560,17 @@
           photo_sending: "Enviando foto…",
           photo_fail: "La foto no se envió. Revisa tu señal e intenta otra vez.",
           walk_start: "FOTOS DE LA CAMIONETA ANTES DE EMPEZAR",
-          walk_end: "FOTOS DE LA CAMIONETA ANTES DE TERMINAR",
+          walk_end: "FIN DEL DÍA: FOTOS DE LA CAMIONETA ANTES DE TERMINAR",
+          walk_trailer_yes: "Con tráiler",
+          walk_trailer_no: "Sin tráiler hoy",
+          walk_note_q:
+            "¿Algo de la camioneta, el tráiler o el equipo que su jefe deba saber? (opcional)",
+          walk_note_send: "Enviar nota",
+          walk_note_sent: "Nota enviada a su jefe",
+          photo_optional: "Agregar una foto (opcional)",
+          break_left: "quedan de su descanso",
+          break_over: "SE ACABÓ EL DESCANSO",
+          break_taken: "descanso tomado",
           trailer_q: "¿Llevan tráiler hoy?",
           yes: "Sí",
           no: "No",
@@ -759,6 +779,29 @@
         const left = need.filter((x) => !have.includes(x));
         return { ok: w.trailer != null && left.length === 0, left, need };
       }
+      const noteSent = {}, noteDraft = {};
+      // the break counts down from 30 minutes, and says so when it is over
+      let breakBuzzed = null;
+      function breakText() {
+        if (!run || !run.on_break_since) return "";
+        const left = (run.break_minutes || 30) * 60 -
+          Math.floor((Date.now() - new Date(run.on_break_since)) / 1000);
+        if (left <= 0) {
+          if (breakBuzzed !== run.on_break_since) {
+            breakBuzzed = run.on_break_since;
+            try {
+              navigator.vibrate?.([400, 200, 400, 200, 400]);
+            } catch { /* no vibration on this phone */ }
+          }
+          return t("break_over");
+        }
+        const m = Math.floor(left / 60), sec = String(left % 60).padStart(2, "0");
+        return `${m}:${sec} ${t("break_left")}`;
+      }
+      setInterval(() => {
+        const box = document.getElementById("breakclock");
+        if (box) box.textContent = breakText();
+      }, 1000);
       function walkCard(which) {
         const w = run.walk || {};
         const { left, need } = walkNeed(which);
@@ -770,11 +813,19 @@
             style: "margin-top:8px",
             onclick: () => tap("trailer", { trailer: val }),
           }, (w.trailer === val ? "✓ " : "") + label);
-        box.append(
-          el("div", { style: "font-weight:400;margin-top:8px" }, t("trailer_q")),
-          pick(true, t("yes")),
-          pick(false, t("no")),
-        );
+        if (which === "start" || w.trailer == null) {
+          box.append(
+            el("div", { style: "font-weight:400;margin-top:8px" }, t("trailer_q")),
+            pick(true, t("yes")),
+            pick(false, t("no")),
+          );
+        } else {
+          box.append(el(
+            "div",
+            { style: "font-weight:400;margin-top:8px" },
+            t(w.trailer ? "walk_trailer_yes" : "walk_trailer_no"),
+          ));
+        }
         if (w.trailer == null) return box;
         for (const slot of need) {
           const key = which + ":" + slot;
@@ -800,6 +851,31 @@
               onclick: () => picker.click(),
             }, photoBusy === key ? t("photo_sending") : (done ? "✓ " : "📷 ") + t(slot)),
             photoError === key ? el("div", { style: "margin-top:6px" }, t("photo_fail")) : "",
+          );
+        }
+        const noteKey = "walknote:" + which;
+        if (noteSent[noteKey]) {
+          box.append(
+            el("div", { style: "font-weight:400;margin-top:10px" }, "✓ " + t("walk_note_sent")),
+          );
+        } else {
+          const words = el("textarea", { rows: "2", placeholder: t("walk_note_q") });
+          words.value = noteDraft[noteKey] || "";
+          words.addEventListener("input", () => noteDraft[noteKey] = words.value);
+          box.append(
+            el("div", { style: "font-weight:400;margin-top:12px" }, t("walk_note_q")),
+            words,
+            el("button", {
+              class: "plain",
+              type: "button",
+              onclick: () => {
+                const note = words.value.trim();
+                if (note.length < 2) return;
+                noteSent[noteKey] = true;
+                noteDraft[noteKey] = "";
+                tap("walk_note", { which, note });
+              },
+            }, t("walk_note_send")),
           );
         }
         if (left.length) {
@@ -978,6 +1054,7 @@
             "div",
             { class: "banner clock" },
             el("div", {}, `${t("on_break")} ${clock(run.on_break_since)}`),
+            el("div", { id: "breakclock", style: "font-size:34px;margin-top:6px" }, breakText()),
             el("button", {
               class: "big good",
               type: "button",
@@ -985,8 +1062,20 @@
               onclick: () => tap("break_in", {}),
             }, t("break_in")),
           ));
-        } else if (
-          isDay && !run.finished_at && !(run.breaks_taken > 0) && run.worked_since &&
+        } else if (isDay && !run.finished_at) {
+          kids.push(el("button", {
+            class: "big",
+            type: "button",
+            style: "background:#444;margin-bottom:10px",
+            onclick: () => {
+              tap("break_out", {});
+              scrollTo(0, 0);
+            },
+          }, t("break_out") + (run.breaks_taken > 0 ? ` (${t("break_taken")} ✓)` : "")));
+        }
+        if (
+          isDay && !run.on_break_since && !run.finished_at && !(run.breaks_taken > 0) &&
+          run.worked_since &&
           Date.now() - new Date(run.worked_since) > (run.break_due_hours || 6) * 3600000
         ) {
           kids.push(el("div", { class: "banner clock" }, t("break_due")));
@@ -1014,13 +1103,6 @@
               },
             }, t("finish")),
           );
-        }
-        if (isDay && !run.on_break_since && !run.finished_at) {
-          kids.push(el("button", {
-            class: "plain",
-            type: "button",
-            onclick: () => tap("break_out", {}),
-          }, t("break_out")));
         }
         kids.push(el(
           "button",
@@ -1345,13 +1427,19 @@
             "div",
             {},
             picker,
-            el("button", {
-              class: "big",
-              type: "button",
-              style: "background:#1a66d1",
-              disabled: photoBusy === s.position,
-              onclick: () => picker.click(),
-            }, photoBusy === s.position ? t("photo_sending") : "📷 " + t("photo_take")),
+            el(
+              "button",
+              {
+                class: s.needs_photo ? "big" : "plain",
+                type: "button",
+                ...(s.needs_photo ? { style: "background:#1a66d1" } : {}),
+                disabled: photoBusy === s.position,
+                onclick: () => picker.click(),
+              },
+              photoBusy === s.position
+                ? t("photo_sending")
+                : "📷 " + t(s.needs_photo ? "photo_take" : "photo_optional"),
+            ),
             s.photos > 0
               ? el(
                 "div",
