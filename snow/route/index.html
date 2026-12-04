@@ -449,6 +449,21 @@
           salt_regular: "SALT this stop",
           added: "Added from",
           go_next: "GO HERE NEXT",
+          instr: "READ THIS FIRST",
+          instr_ok: "I read it",
+          instr_wait: "Read the instructions above and tap I read it. Then you can start.",
+          photo_needed: "A photo is required to finish this visit.",
+          photo_take: "Take photo",
+          photo_sending: "Sending photo…",
+          photo_fail: "The photo did not send. Check your signal and try again.",
+          photo_first: "Take the required photo before DONE.",
+          photos: "Photos",
+          work_done: "Work done",
+          order_day: "Today's visits. Open each one and read it.",
+          break_out: "Start 30 minute break",
+          break_in: "BACK FROM BREAK",
+          on_break: "On break since",
+          break_due: "You have worked more than 6 hours. Take your required 30 minute break now.",
           salt_special: "CALCIUM CHLORIDE ONLY. Do NOT use regular salt.",
           crew_title: "Who is in the truck?",
           crew_size: "Crew size, counting you",
@@ -510,6 +525,22 @@
           salt_regular: "Aplicar SAL en esta parada",
           added: "Agregada de",
           go_next: "VAYA AQUÍ AHORA",
+          instr: "LEE ESTO PRIMERO",
+          instr_ok: "Ya lo leí",
+          instr_wait: "Lee las instrucciones de arriba y toca Ya lo leí. Después puedes empezar.",
+          photo_needed: "Se necesita una foto para terminar esta visita.",
+          photo_take: "Tomar foto",
+          photo_sending: "Enviando foto…",
+          photo_fail: "La foto no se envió. Revisa tu señal e intenta otra vez.",
+          photo_first: "Toma la foto requerida antes de TERMINADO.",
+          photos: "Fotos",
+          work_done: "Trabajo hecho",
+          order_day: "Las visitas de hoy. Abre cada una y léela.",
+          break_out: "Empezar descanso de 30 minutos",
+          break_in: "REGRESÉ DEL DESCANSO",
+          on_break: "En descanso desde",
+          break_due:
+            "Llevan más de 6 horas trabajando. Tomen ahora su descanso obligatorio de 30 minutos.",
           salt_special: "SOLO CLORURO DE CALCIO. NO use sal regular.",
           crew_title: "¿Quién va en la camioneta?",
           crew_size: "Tamaño del equipo, contándote a ti",
@@ -647,6 +678,58 @@
           s.outcome = b.cleared || b.salted ? "done" : "not_done";
         }
         if (action === "finish") run.finished_at = run.finished_at || b.at;
+        if (action === "seen" && s) s.instructions_seen = true;
+        if (action === "break_out") run.on_break_since = run.on_break_since || b.at;
+        if (action === "break_in" && run.on_break_since) {
+          run.on_break_since = null;
+          run.breaks_taken = (run.breaks_taken || 0) + 1;
+        }
+      }
+      // A photo is made small on the phone, then sent right away: it is too big to wait in line.
+      let photoBusy = null, photoError = null;
+      function shrink(file) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => {
+            const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+            const c = document.createElement("canvas");
+            c.width = Math.round(img.width * k);
+            c.height = Math.round(img.height * k);
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            URL.revokeObjectURL(img.src);
+            resolve(c.toDataURL("image/jpeg", 0.8));
+          };
+          img.onerror = reject;
+          img.src = URL.createObjectURL(file);
+        });
+      }
+      async function sendPhoto(file, position) {
+        photoBusy = position;
+        photoError = null;
+        render();
+        try {
+          const image = await shrink(file);
+          const gps = await where();
+          const out = await call({
+            action: "photo",
+            kind: "proof",
+            position,
+            image,
+            ...gps,
+            at: new Date().toISOString(),
+          });
+          if (out && out.ok) {
+            if (!queue.length) run = out.run;
+            else {
+              const st = run.stops.find((x) => x.position === position);
+              if (st) st.photos = (st.photos || 0) + 1;
+            }
+          } else photoError = position;
+        } catch {
+          photoError = position;
+        }
+        photoBusy = null;
+        render();
       }
       let stale = false;
       async function flush() {
@@ -777,7 +860,32 @@
             urgent.urgent_note ? el("div", { style: "font-weight:400" }, urgent.urgent_note) : "",
           ));
         }
-        kids.push(el("div", { class: "state", style: "margin: 2px 4px 10px" }, t("order")));
+        const isDay = run.kind === "day";
+        if (isDay && run.on_break_since) {
+          kids.push(el(
+            "div",
+            { class: "banner clock" },
+            el("div", {}, `${t("on_break")} ${clock(run.on_break_since)}`),
+            el("button", {
+              class: "big good",
+              type: "button",
+              style: "margin-top:10px",
+              onclick: () => tap("break_in", {}),
+            }, t("break_in")),
+          ));
+        } else if (
+          isDay && !run.finished_at && !(run.breaks_taken > 0) && run.worked_since &&
+          Date.now() - new Date(run.worked_since) > (run.break_due_hours || 6) * 3600000
+        ) {
+          kids.push(el("div", { class: "banner clock" }, t("break_due")));
+        }
+        kids.push(
+          el(
+            "div",
+            { class: "state", style: "margin: 2px 4px 10px" },
+            t(isDay ? "order_day" : "order"),
+          ),
+        );
         const shown = urgent ? [urgent, ...run.stops.filter((s) => s !== urgent)] : run.stops;
         for (const s of shown) kids.push(stopCard(s, next));
         if (!next && !run.finished_at) {
@@ -791,6 +899,13 @@
               },
             }, t("finish")),
           );
+        }
+        if (isDay && !run.on_break_since && !run.finished_at) {
+          kids.push(el("button", {
+            class: "plain",
+            type: "button",
+            onclick: () => tap("break_out", {}),
+          }, t("break_out")));
         }
         kids.push(el(
           "button",
@@ -964,7 +1079,10 @@
           el(
             "div",
             {},
-            el("div", { class: "where" }, s.label),
+            el("div", { class: "where" }, run.kind === "day" && s.title ? s.title : s.label),
+            run.kind === "day"
+              ? el("div", { class: "state" }, [s.client, s.label].filter(Boolean).join(" · "))
+              : "",
             el(
               "div",
               { class: "state" },
@@ -976,6 +1094,28 @@
         const card = el("div", { class: "card " + cls }, head);
         if (open !== s.position) return card;
         const body = el("div", { class: "body" });
+        const mustRead = !!s.instructions && !s.instructions_seen && !s.outcome;
+        if (s.instructions) {
+          body.append(el(
+            "div",
+            { class: "banner clock" },
+            el("div", {}, t("instr")),
+            el(
+              "div",
+              { style: "font-weight:400;white-space:pre-wrap;margin-top:6px" },
+              lang === "es" ? s.instructions_es || s.instructions : s.instructions,
+            ),
+            s.needs_photo ? el("div", { style: "margin-top:8px" }, "📷 " + t("photo_needed")) : "",
+            mustRead
+              ? el("button", {
+                class: "big good",
+                type: "button",
+                style: "margin-top:10px",
+                onclick: () => tap("seen", { position: s.position }),
+              }, t("instr_ok"))
+              : "",
+          ));
+        }
         if (s.salt === "calcium_chloride") {
           body.append(el("div", { class: "salt special" }, "⚠ " + t("salt_special")));
         } else if (s.salt) body.append(el("div", { class: "salt" }, t("salt_regular")));
@@ -997,7 +1137,9 @@
           card.append(body);
           return card;
         }
-        if (!s.started_at) {
+        if (mustRead) {
+          body.append(el("div", { class: "state" }, t("instr_wait")));
+        } else if (!s.started_at) {
           body.append(
             el("button", {
               class: "big",
@@ -1034,7 +1176,9 @@
             }, t("back")),
           );
         } else {
-          const d = draft[s.position] ||= { cleared: false, salted: false, note: "" };
+          const isDay = run.kind === "day";
+          const d = draft[s.position] ||= { cleared: isDay, salted: false, note: "" };
+          const needPhoto = !!s.needs_photo && !(s.photos > 0);
           const checks = el("div", { class: "checks" });
           const check = (key, label) =>
             el(
@@ -1052,7 +1196,8 @@
               el("div", { class: "box" }, d[key] ? "✓" : ""),
               label,
             );
-          if (run.crew !== "salt") {
+          if (isDay) checks.append(check("cleared", t("work_done")));
+          else if (run.crew !== "salt") {
             checks.append(
               check("cleared", t(run.crew === "plow" ? "cleared_plow" : "cleared_res")),
             );
@@ -1066,12 +1211,45 @@
           const hint = el(
             "div",
             { class: "state", style: "margin-top:8px" },
-            d.cleared || d.salted ? (noSalt ? t("why_nosalt") : "") : t("pick"),
+            d.cleared || d.salted
+              ? (needPhoto ? t("photo_first") : noSalt ? t("why_nosalt") : "")
+              : t("pick"),
+          );
+          const picker = el("input", {
+            type: "file",
+            accept: "image/*",
+            capture: "environment",
+            style: "display:none",
+          });
+          picker.addEventListener("change", () => {
+            if (picker.files && picker.files[0]) sendPhoto(picker.files[0], s.position);
+          });
+          const photoRow = el(
+            "div",
+            {},
+            picker,
+            el("button", {
+              class: "big",
+              type: "button",
+              style: "background:#1a66d1",
+              disabled: photoBusy === s.position,
+              onclick: () => picker.click(),
+            }, photoBusy === s.position ? t("photo_sending") : "📷 " + t("photo_take")),
+            s.photos > 0
+              ? el(
+                "div",
+                { class: "state", style: "margin:6px 0" },
+                `${t("photos")}: ${s.photos} ✓`,
+              )
+              : "",
+            photoError === s.position
+              ? el("div", { class: "banner clock", style: "margin-top:8px" }, t("photo_fail"))
+              : "",
           );
           const doneBtn = el("button", {
             class: "big good",
             type: "button",
-            disabled: !(d.cleared || d.salted) || (noSalt && !d.note.trim()),
+            disabled: !(d.cleared || d.salted) || (noSalt && !d.note.trim()) || needPhoto,
             onclick: () => {
               open = null;
               tap("done", {
@@ -1084,11 +1262,12 @@
           }, t("done"));
           note.addEventListener("input", () => {
             d.note = note.value;
-            doneBtn.disabled = !(d.cleared || d.salted) || (noSalt && !d.note.trim());
-            if (noSalt) hint.hidden = !!d.note.trim();
+            doneBtn.disabled = !(d.cleared || d.salted) || (noSalt && !d.note.trim()) || needPhoto;
+            if (noSalt && !needPhoto) hint.hidden = !!d.note.trim();
           });
-          if (noSalt) hint.hidden = !!d.note.trim();
+          if (noSalt && !needPhoto) hint.hidden = !!d.note.trim();
           body.append(
+            isDay || s.needs_photo ? photoRow : "",
             checks,
             note,
             doneBtn,
