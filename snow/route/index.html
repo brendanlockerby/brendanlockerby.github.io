@@ -456,6 +456,23 @@
           photo_take: "Take photo",
           photo_sending: "Sending photo…",
           photo_fail: "The photo did not send. Check your signal and try again.",
+          walk_start: "TRUCK PHOTOS BEFORE YOU START",
+          walk_end: "TRUCK PHOTOS BEFORE YOU FINISH",
+          trailer_q: "Are you pulling a trailer today?",
+          yes: "Yes",
+          no: "No",
+          walk_wait: "Take the truck photos at the top of this page. Then you can start.",
+          walk_left: "photos left",
+          truck_front: "Truck: front",
+          truck_back: "Truck: back",
+          truck_left: "Truck: driver side",
+          truck_right: "Truck: passenger side",
+          truck_inside: "Truck: inside (clean, no garbage)",
+          trailer_front: "Trailer: front",
+          trailer_back: "Trailer: back",
+          trailer_left: "Trailer: driver side",
+          trailer_right: "Trailer: passenger side",
+          trailer_inside: "Trailer: inside (clean and organized)",
           photo_first: "Take the required photo before DONE.",
           photos: "Photos",
           work_done: "Work done",
@@ -532,6 +549,24 @@
           photo_take: "Tomar foto",
           photo_sending: "Enviando foto…",
           photo_fail: "La foto no se envió. Revisa tu señal e intenta otra vez.",
+          walk_start: "FOTOS DE LA CAMIONETA ANTES DE EMPEZAR",
+          walk_end: "FOTOS DE LA CAMIONETA ANTES DE TERMINAR",
+          trailer_q: "¿Llevan tráiler hoy?",
+          yes: "Sí",
+          no: "No",
+          walk_wait:
+            "Tomen las fotos de la camioneta al inicio de esta página. Después pueden empezar.",
+          walk_left: "fotos faltan",
+          truck_front: "Camioneta: frente",
+          truck_back: "Camioneta: atrás",
+          truck_left: "Camioneta: lado del chofer",
+          truck_right: "Camioneta: lado del pasajero",
+          truck_inside: "Camioneta: interior (limpia, sin basura)",
+          trailer_front: "Tráiler: frente",
+          trailer_back: "Tráiler: atrás",
+          trailer_left: "Tráiler: lado del chofer",
+          trailer_right: "Tráiler: lado del pasajero",
+          trailer_inside: "Tráiler: interior (limpio y ordenado)",
           photo_first: "Toma la foto requerida antes de TERMINADO.",
           photos: "Fotos",
           work_done: "Trabajo hecho",
@@ -679,6 +714,7 @@
         }
         if (action === "finish") run.finished_at = run.finished_at || b.at;
         if (action === "seen" && s) s.instructions_seen = true;
+        if (action === "trailer" && run.walk) run.walk.trailer = !!b.trailer;
         if (action === "break_out") run.on_break_since = run.on_break_since || b.at;
         if (action === "break_in" && run.on_break_since) {
           run.on_break_since = null;
@@ -703,7 +739,81 @@
           img.src = URL.createObjectURL(file);
         });
       }
-      async function sendPhoto(file, position) {
+      // What the walk-around still needs: the truck, the trailer if there is one,
+      // and at the end of the day the inside of the truck.
+      function walkNeed(which) {
+        const w = run.walk || {};
+        if (!w.required) return { ok: true, left: [], need: [] };
+        const need = ["truck_front", "truck_back", "truck_left", "truck_right"];
+        if (w.trailer) {
+          need.push(
+            "trailer_front",
+            "trailer_back",
+            "trailer_left",
+            "trailer_right",
+            "trailer_inside",
+          );
+        }
+        if (which === "end") need.push("truck_inside");
+        const have = w[which + "_have"] || [];
+        const left = need.filter((x) => !have.includes(x));
+        return { ok: w.trailer != null && left.length === 0, left, need };
+      }
+      function walkCard(which) {
+        const w = run.walk || {};
+        const { left, need } = walkNeed(which);
+        const box = el("div", { class: "banner clock" }, el("div", {}, t("walk_" + which)));
+        const pick = (val, label) =>
+          el("button", {
+            class: "big" + (w.trailer === val ? " good" : ""),
+            type: "button",
+            style: "margin-top:8px",
+            onclick: () => tap("trailer", { trailer: val }),
+          }, (w.trailer === val ? "✓ " : "") + label);
+        box.append(
+          el("div", { style: "font-weight:400;margin-top:8px" }, t("trailer_q")),
+          pick(true, t("yes")),
+          pick(false, t("no")),
+        );
+        if (w.trailer == null) return box;
+        for (const slot of need) {
+          const key = which + ":" + slot;
+          const done = !left.includes(slot);
+          const picker = el("input", {
+            type: "file",
+            accept: "image/*",
+            capture: "environment",
+            style: "display:none",
+          });
+          picker.addEventListener("change", () => {
+            if (picker.files && picker.files[0]) {
+              sendPhoto(picker.files[0], key, { kind: "walk_" + which, slot });
+            }
+          });
+          box.append(
+            picker,
+            el("button", {
+              class: "big" + (done ? " good" : ""),
+              type: "button",
+              style: "margin-top:8px" + (done ? "" : ";background:#1a66d1"),
+              disabled: photoBusy === key,
+              onclick: () => picker.click(),
+            }, photoBusy === key ? t("photo_sending") : (done ? "✓ " : "📷 ") + t(slot)),
+            photoError === key ? el("div", { style: "margin-top:6px" }, t("photo_fail")) : "",
+          );
+        }
+        if (left.length) {
+          box.append(
+            el(
+              "div",
+              { style: "font-weight:400;margin-top:8px" },
+              `${left.length} ${t("walk_left")}`,
+            ),
+          );
+        }
+        return box;
+      }
+      async function sendPhoto(file, position, walk) {
         photoBusy = position;
         photoError = null;
         render();
@@ -712,15 +822,17 @@
           const gps = await where();
           const out = await call({
             action: "photo",
-            kind: "proof",
-            position,
+            ...(walk ? walk : { kind: "proof", position }),
             image,
             ...gps,
             at: new Date().toISOString(),
           });
           if (out && out.ok) {
             if (!queue.length) run = out.run;
-            else {
+            else if (walk) {
+              const side = walk.kind === "walk_end" ? "end_have" : "start_have";
+              if (run.walk) run.walk[side] = [...(run.walk[side] || []), walk.slot];
+            } else {
               const st = run.stops.find((x) => x.position === position);
               if (st) st.photos = (st.photos || 0) + 1;
             }
@@ -879,6 +991,7 @@
         ) {
           kids.push(el("div", { class: "banner clock" }, t("break_due")));
         }
+        if (isDay && !run.finished_at && !walkNeed("start").ok) kids.push(walkCard("start"));
         kids.push(
           el(
             "div",
@@ -888,7 +1001,9 @@
         );
         const shown = urgent ? [urgent, ...run.stops.filter((s) => s !== urgent)] : run.stops;
         for (const s of shown) kids.push(stopCard(s, next));
-        if (!next && !run.finished_at) {
+        if (!next && !run.finished_at && isDay && !walkNeed("end").ok) {
+          kids.push(walkCard("end"));
+        } else if (!next && !run.finished_at) {
           kids.push(
             el("button", {
               class: "big good",
@@ -1139,6 +1254,8 @@
         }
         if (mustRead) {
           body.append(el("div", { class: "state" }, t("instr_wait")));
+        } else if (!s.started_at && run.kind === "day" && !walkNeed("start").ok) {
+          body.append(el("div", { class: "state" }, t("walk_wait")));
         } else if (!s.started_at) {
           body.append(
             el("button", {
