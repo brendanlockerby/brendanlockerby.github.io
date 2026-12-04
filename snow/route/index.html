@@ -184,15 +184,23 @@
         font: inherit;
         font-size: 20px;
         font-weight: 700;
-        background: var(--brand);
-        color: var(--cream);
+        background: #1e8a3c;
+        color: #fff;
       }
       button.big:disabled {
         opacity: 0.45;
       }
       button.big.good {
-        background: var(--good);
+        background: #1f2a44;
         color: #fff;
+      }
+      button.big.bad {
+        background: #b3261e;
+        color: #fff;
+      }
+      button.plain.bad {
+        border-color: #b3261e;
+        color: #b3261e;
       }
       button.plain {
         display: block;
@@ -256,6 +264,26 @@
         font-weight: 700;
         color: var(--brand);
       }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0 0 14px;
+      }
+      .chip {
+        font: inherit;
+        font-weight: 650;
+        padding: 12px 16px;
+        border-radius: 999px;
+        border: 1.5px solid var(--line);
+        background: #fff;
+        color: var(--ink);
+      }
+      .chip.on {
+        background: #1e8a3c;
+        border-color: #1e8a3c;
+        color: #fff;
+      }
       .stepper {
         display: flex;
         align-items: center;
@@ -304,12 +332,13 @@
         display: block;
         margin: 0 0 30px;
         padding: 12px;
-        border: 1.5px solid var(--brand);
         border-radius: 12px;
         text-align: center;
         text-decoration: none;
-        color: var(--brand);
-        font-weight: 650;
+        background: #1a66d1;
+        color: #fff;
+        font-size: 18px;
+        font-weight: 700;
       }
       .banner.clock {
         background: #fde8e4;
@@ -393,8 +422,12 @@
           salt_special: "CALCIUM CHLORIDE ONLY. Do NOT use regular salt.",
           crew_title: "Who is in the truck?",
           crew_size: "Crew size, counting you",
-          crew_names: "Names of everyone in the truck (required)",
-          crew_need: "Type the names to start the route.",
+          crew_names: "Someone not on the list? Type their name",
+          crew_need: "Pick or type at least one name to start the route.",
+          crew_pick: "Tap everyone in the truck, yourself too",
+          crew_ph: "First and last name",
+          crew_none:
+            "Nobody is clocked in yet. Everyone must scan the QR code at the shop to start their clock.",
           crew_go: "Start route",
           crew_change: "Crew",
           finish: "FINISH ROUTE",
@@ -445,8 +478,12 @@
           salt_special: "SOLO CLORURO DE CALCIO. NO use sal regular.",
           crew_title: "¿Quién va en la camioneta?",
           crew_size: "Tamaño del equipo, contándote a ti",
-          crew_names: "Nombres de todos en la camioneta (obligatorio)",
-          crew_need: "Escribe los nombres para empezar la ruta.",
+          crew_names: "¿Alguien no está en la lista? Escribe su nombre",
+          crew_need: "Elige o escribe al menos un nombre para empezar la ruta.",
+          crew_pick: "Toca a todos los que van en la camioneta, tú también",
+          crew_ph: "Nombre y apellido",
+          crew_none:
+            "Nadie ha marcado entrada todavía. Todos deben escanear el código QR en el taller para empezar su reloj.",
           crew_go: "Empezar ruta",
           crew_change: "Equipo",
           finish: "TERMINAR RUTA",
@@ -558,7 +595,8 @@
         const s = run.stops.find((x) => x.position === b.position);
         if (action === "crew") {
           run.crew_size = b.size;
-          run.crew_names = b.names || null;
+          run.crew_names = b.label || b.names || null;
+          run.crew_worker_ids = b.workers || [];
         }
         if (action === "start" && s && !s.started_at) s.started_at = b.at;
         if (action === "done" && s) {
@@ -592,6 +630,7 @@
           queue.shift();
           store.set("queue", queue);
           if (out.ok && !queue.length) run = out.run;
+          if (out.ok && out.clocked_in) clockedIn = out.clocked_in;
           // the stop is no longer on this route (Brendan moved it): show the route as it is now
           if (!out.ok && out.code === "unknown_stop") stale = true;
           if (!out.ok && ["expired", "unknown", "closed"].includes(out.code)) {
@@ -642,6 +681,7 @@
         if (OWNER) overview = out.overview;
         else {
           run = out.run;
+          clockedIn = out.clocked_in || clockedIn;
           for (const q of queue) apply(q.action, q);
         }
         render();
@@ -704,37 +744,83 @@
         ));
         main.replaceChildren(...kids);
       }
+      // The crew is picked from the people clocked in on the snow time clock right now.
+      let clockedIn = [], pick = null, typedNames = null, sizeByHand = null;
       function crewCard() {
-        let size = run.crew_size || 2;
-        const count = el("b", {}, String(size));
+        if (pick === null) {
+          pick = new Set(
+            (run.crew_worker_ids || []).filter((id) => clockedIn.some((c) => c.id === id)),
+          );
+        }
+        if (typedNames === null) {
+          typedNames = (run.crew_worker_ids || []).length ? "" : (run.crew_names || "");
+        }
+        const typedCount = () => typedNames.split(",").map((s) => s.trim()).filter(Boolean).length;
+        const size = () => {
+          const auto = pick.size + typedCount();
+          return Math.min(6, Math.max(1, sizeByHand ?? (auto || run.crew_size || 2)));
+        };
+        const count = el("b", {}, String(size()));
         const names = el("input", {
           type: "text",
-          placeholder: t("crew_names"),
-          value: run.crew_names || "",
+          placeholder: t("crew_ph"),
+          value: typedNames,
           autocomplete: "off",
         });
-        // nobody starts a route until the names are typed
         const need = el("p", { class: "state", style: "margin-top:8px" }, t("crew_need"));
         const go = el("button", {
           class: "big",
           type: "button",
           onclick: () => {
-            if (names.value.trim().length < 2) return names.focus();
+            const typed = typedNames.trim();
+            if (!pick.size && typed.length < 2) return names.focus();
+            const picked = clockedIn.filter((c) => pick.has(c.id));
+            const body = {
+              size: size(),
+              names: typed,
+              workers: picked.map((c) => c.id),
+              label: [...picked.map((c) => c.name), typed].filter(Boolean).join(", "),
+            };
+            pick = null;
+            typedNames = null;
+            sizeByHand = null;
             store.set("crew_ok", true);
-            tap("crew", { size, names: names.value.trim() });
+            tap("crew", body);
           },
         }, t("crew_go"));
         const check = () => {
-          const ok = names.value.trim().length >= 2;
+          const ok = pick.size > 0 || typedNames.trim().length >= 2;
           go.disabled = !ok;
           need.hidden = ok;
+          count.textContent = String(size());
         };
-        names.addEventListener("input", check);
-        check();
+        names.addEventListener("input", () => {
+          typedNames = names.value;
+          sizeByHand = null;
+          check();
+        });
         const step = (d) => {
-          size = Math.min(6, Math.max(1, size + d));
-          count.textContent = String(size);
+          sizeByHand = Math.min(6, Math.max(1, size() + d));
+          count.textContent = String(size());
         };
+        const chips = el("div", { class: "chips" });
+        for (const c of clockedIn) {
+          const chip = el("button", {
+            type: "button",
+            class: "chip" + (pick.has(c.id) ? " on" : ""),
+            "aria-pressed": String(pick.has(c.id)),
+            onclick: () => {
+              if (pick.has(c.id)) pick.delete(c.id);
+              else if (pick.size < 6) pick.add(c.id);
+              chip.className = "chip" + (pick.has(c.id) ? " on" : "");
+              chip.setAttribute("aria-pressed", String(pick.has(c.id)));
+              sizeByHand = null;
+              check();
+            },
+          }, c.name);
+          chips.append(chip);
+        }
+        check();
         return el(
           "div",
           { class: "card" },
@@ -742,6 +828,12 @@
             "div",
             { class: "body", style: "padding-top:16px" },
             el("div", { class: "where", style: "margin-bottom:10px" }, t("crew_title")),
+            clockedIn.length
+              ? el("p", { class: "label" }, t("crew_pick"))
+              : el("div", { class: "banner" }, t("crew_none")),
+            clockedIn.length ? chips : null,
+            el("p", { class: "label" }, t("crew_names")),
+            names,
             el("p", { class: "label" }, t("crew_size")),
             el(
               "div",
@@ -750,8 +842,6 @@
               count,
               el("button", { type: "button", onclick: () => step(1) }, "+"),
             ),
-            el("p", { class: "label" }, t("crew_names")),
-            names,
             go,
             need,
           ),
@@ -835,7 +925,7 @@
           body.append(
             why,
             el("button", {
-              class: "big",
+              class: "big bad",
               type: "button",
               onclick: () => {
                 if (!why.value.trim()) return why.focus();
@@ -912,7 +1002,7 @@
             }, t("done")),
             hint,
             el("button", {
-              class: "plain",
+              class: "plain bad",
               type: "button",
               onclick: () => {
                 cannotFor = s.position;
