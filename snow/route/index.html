@@ -441,6 +441,8 @@
           back: "Back",
           maps: "Open in Maps",
           notes: "Notes",
+          sop_btn: "How to do this job",
+          sop_hide: "Hide the steps",
           next: "Next",
           waiting: "Not started",
           on_site: "On site",
@@ -548,6 +550,8 @@
           back: "Atrás",
           maps: "Abrir en Mapas",
           notes: "Notas",
+          sop_btn: "Cómo hacer este trabajo",
+          sop_hide: "Ocultar los pasos",
           next: "Siguiente",
           waiting: "Sin empezar",
           on_site: "En el sitio",
@@ -666,6 +670,7 @@
         }
       })();
       const t = (k) => T[lang][k] ?? T.en[k] ?? k;
+      let sopShown = null;
       let run = null,
         overview = null,
         open = null,
@@ -1324,6 +1329,39 @@
               }, t("instr_ok"))
               : "",
           ));
+        }
+        if (s.sop && Array.isArray(s.sop.steps)) {
+          const es = lang === "es";
+          const steps = es && Array.isArray(s.sop.steps_es) && s.sop.steps_es.length
+            ? s.sop.steps_es
+            : s.sop.steps;
+          const shown = sopShown === s.position;
+          body.append(el("button", {
+            class: "big",
+            type: "button",
+            style: "margin:8px 0",
+            onclick: () => {
+              sopShown = shown ? null : s.position;
+              render();
+            },
+          }, shown ? t("sop_hide") : "📋 " + t("sop_btn")));
+          if (shown) {
+            body.append(el(
+              "div",
+              { class: "notes" },
+              el("div", { style: "font-weight:700" }, (es && s.sop.title_es) || s.sop.title),
+              el(
+                "div",
+                { style: "font-weight:700;margin:8px 0" },
+                "⚠ " + ((es && s.sop.client_first_es) || s.sop.client_first || ""),
+              ),
+              el(
+                "ol",
+                { style: "margin:0;padding-left:22px" },
+                ...steps.map((x) => el("li", { style: "margin:6px 0" }, String(x))),
+              ),
+            ));
+          }
         }
         if (s.salt === "calcium_chloride") {
           body.append(el("div", { class: "salt special" }, "⚠ " + t("salt_special")));
