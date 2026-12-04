@@ -452,7 +452,11 @@
           instr: "READ THIS FIRST",
           instr_ok: "I read it",
           instr_wait: "Read the instructions above and tap I read it. Then you can start.",
-          photo_needed: "A photo is required to finish this visit.",
+          photo_needed: "A photo is required to prove this instruction was done.",
+          photo_proof: "Photo: proof the instruction was done",
+          yard_front: "Photo: the WHOLE front yard",
+          yard_back: "Photo: the WHOLE back yard",
+          yard_why: "Every visit needs a photo of the whole front yard and the whole back yard.",
           photo_take: "Take photo",
           photo_sending: "Sending photo…",
           photo_fail: "The photo did not send. Check your signal and try again.",
@@ -461,7 +465,7 @@
           walk_trailer_yes: "With trailer",
           walk_trailer_no: "No trailer today",
           walk_note_q:
-            "Anything about your truck, trailer or equipment your manager should know? (optional)",
+            "Anything about your truck, trailer or machines your manager should know? (optional)",
           walk_note_send: "Send note",
           walk_note_sent: "Note sent to your manager",
           photo_optional: "Add a photo (optional)",
@@ -483,7 +487,7 @@
           trailer_left: "Trailer: driver side",
           trailer_right: "Trailer: passenger side",
           trailer_inside: "Trailer: inside (clean and organized)",
-          photo_first: "Take the required photo before DONE.",
+          photo_first: "Take the required photos before DONE.",
           photos: "Photos",
           work_done: "Work done",
           order_day: "Today's visits. Open each one and read it.",
@@ -555,7 +559,12 @@
           instr: "LEE ESTO PRIMERO",
           instr_ok: "Ya lo leí",
           instr_wait: "Lee las instrucciones de arriba y toca Ya lo leí. Después puedes empezar.",
-          photo_needed: "Se necesita una foto para terminar esta visita.",
+          photo_needed: "Se necesita una foto para comprobar que se hizo esta instrucción.",
+          photo_proof: "Foto: prueba de que se hizo la instrucción",
+          yard_front: "Foto: TODO el jardín de enfrente",
+          yard_back: "Foto: TODO el jardín de atrás",
+          yard_why:
+            "Cada visita necesita una foto de todo el jardín de enfrente y de todo el de atrás.",
           photo_take: "Tomar foto",
           photo_sending: "Enviando foto…",
           photo_fail: "La foto no se envió. Revisa tu señal e intenta otra vez.",
@@ -564,7 +573,7 @@
           walk_trailer_yes: "Con tráiler",
           walk_trailer_no: "Sin tráiler hoy",
           walk_note_q:
-            "¿Algo de la camioneta, el tráiler o el equipo que su jefe deba saber? (opcional)",
+            "¿Algo de la camioneta, el tráiler o las máquinas que su jefe deba saber? (opcional)",
           walk_note_send: "Enviar nota",
           walk_note_sent: "Nota enviada a su jefe",
           photo_optional: "Agregar una foto (opcional)",
@@ -587,7 +596,7 @@
           trailer_left: "Tráiler: lado del chofer",
           trailer_right: "Tráiler: lado del pasajero",
           trailer_inside: "Tráiler: interior (limpio y ordenado)",
-          photo_first: "Toma la foto requerida antes de TERMINADO.",
+          photo_first: "Tomen las fotos requeridas antes de TERMINADO.",
           photos: "Fotos",
           work_done: "Trabajo hecho",
           order_day: "Las visitas de hoy. Abre cada una y léela.",
@@ -905,7 +914,10 @@
           });
           if (out && out.ok) {
             if (!queue.length) run = out.run;
-            else if (walk) {
+            else if (walk && walk.kind === "yard") {
+              const st = run.stops.find((x) => x.position === walk.position);
+              if (st) st.yard = { ...(st.yard || {}), [walk.slot]: true };
+            } else if (walk) {
               const side = walk.kind === "walk_end" ? "end_have" : "start_have";
               if (run.walk) run.walk[side] = [...(run.walk[side] || []), walk.slot];
             } else {
@@ -1377,7 +1389,9 @@
         } else {
           const isDay = run.kind === "day";
           const d = draft[s.position] ||= { cleared: isDay, salted: false, note: "" };
-          const needPhoto = !!s.needs_photo && !(s.photos > 0);
+          const yard = s.yard || {};
+          const needYard = isDay && !!yard.required && !(yard.front && yard.back);
+          const needPhoto = (!!s.needs_photo && !(s.photos > 0)) || needYard;
           const checks = el("div", { class: "checks" });
           const check = (key, label) =>
             el(
@@ -1423,9 +1437,49 @@
           picker.addEventListener("change", () => {
             if (picker.files && picker.files[0]) sendPhoto(picker.files[0], s.position);
           });
+          const yardShot = (side) => {
+            const key = `yard:${s.position}:${side}`;
+            const pick = el("input", {
+              type: "file",
+              accept: "image/*",
+              capture: "environment",
+              style: "display:none",
+            });
+            pick.addEventListener("change", () => {
+              if (pick.files && pick.files[0]) {
+                sendPhoto(pick.files[0], key, { kind: "yard", slot: side, position: s.position });
+              }
+            });
+            return [
+              pick,
+              el(
+                "button",
+                {
+                  class: "big" + (yard[side] ? " good" : ""),
+                  type: "button",
+                  style: "margin-bottom:8px" + (yard[side] ? "" : ";background:#1a66d1"),
+                  disabled: photoBusy === key,
+                  onclick: () => pick.click(),
+                },
+                photoBusy === key
+                  ? t("photo_sending")
+                  : (yard[side] ? "✓ " : "📷 ") + t("yard_" + side),
+              ),
+              photoError === key
+                ? el("div", { class: "banner clock", style: "margin-bottom:8px" }, t("photo_fail"))
+                : "",
+            ];
+          };
           const photoRow = el(
             "div",
             {},
+            ...(isDay && yard.required
+              ? [
+                el("div", { class: "state", style: "margin:4px 0 8px" }, t("yard_why")),
+                ...yardShot("front"),
+                ...yardShot("back"),
+              ]
+              : []),
             picker,
             el(
               "button",
@@ -1438,7 +1492,8 @@
               },
               photoBusy === s.position
                 ? t("photo_sending")
-                : "📷 " + t(s.needs_photo ? "photo_take" : "photo_optional"),
+                : (s.needs_photo && s.photos > 0 ? "✓ " : "📷 ") +
+                  t(s.needs_photo ? "photo_proof" : "photo_optional"),
             ),
             s.photos > 0
               ? el(
