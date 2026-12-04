@@ -448,6 +448,7 @@
           missed: "Not done",
           salt_regular: "SALT this stop",
           added: "Added from",
+          go_next: "GO HERE NEXT",
           salt_special: "CALCIUM CHLORIDE ONLY. Do NOT use regular salt.",
           crew_title: "Who is in the truck?",
           crew_size: "Crew size, counting you",
@@ -508,6 +509,7 @@
           missed: "No se hizo",
           salt_regular: "Aplicar SAL en esta parada",
           added: "Agregada de",
+          go_next: "VAYA AQUÍ AHORA",
           salt_special: "SOLO CLORURO DE CALCIO. NO use sal regular.",
           crew_title: "¿Quién va en la camioneta?",
           crew_size: "Tamaño del equipo, contándote a ti",
@@ -730,6 +732,7 @@
         if (queue.length) flush();
       }
 
+      let urgentSeen = null;
       function render() {
         document.documentElement.lang = lang;
         document.getElementById("lang").textContent = t("other");
@@ -754,10 +757,29 @@
           kids.push(el("div", { class: "banner clock" }, t("finished_route")));
         }
         const live = run.stops.find((s) => s.started_at && !s.done_at);
-        const next = live || run.stops.find((s) => !s.outcome);
+        // a stop Brendan marked urgent comes before everything not yet started
+        const urgent = run.stops.find((s) => s.urgent && !s.outcome);
+        const next = live || urgent || run.stops.find((s) => !s.outcome);
+        if (urgent && urgentSeen !== urgent.position) {
+          urgentSeen = urgent.position;
+          if (!live) open = urgent.position;
+          try {
+            navigator.vibrate?.([300, 150, 300]);
+          } catch { /* no vibration on this phone */ }
+        }
+        if (!urgent) urgentSeen = null;
         if (open === null && next) open = next.position;
+        if (urgent) {
+          kids.push(el(
+            "div",
+            { class: "banner clock" },
+            el("div", {}, `${t("go_next")}: ${urgent.label}`),
+            urgent.urgent_note ? el("div", { style: "font-weight:400" }, urgent.urgent_note) : "",
+          ));
+        }
         kids.push(el("div", { class: "state", style: "margin: 2px 4px 10px" }, t("order")));
-        for (const s of run.stops) kids.push(stopCard(s, next));
+        const shown = urgent ? [urgent, ...run.stops.filter((s) => s !== urgent)] : run.stops;
+        for (const s of shown) kids.push(stopCard(s, next));
         if (!next && !run.finished_at) {
           kids.push(
             el("button", {
@@ -946,7 +968,8 @@
             el(
               "div",
               { class: "state" },
-              state + (s.added_from ? " · " + t("added") + " " + s.added_from : ""),
+              (s.urgent && !s.outcome ? t("go_next") + " · " : "") + state +
+                (s.added_from ? " · " + t("added") + " " + s.added_from : ""),
             ),
           ),
         );
