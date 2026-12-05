@@ -442,6 +442,18 @@
           maps: "Open in Maps",
           notes: "Notes",
           sop_btn: "How to do this job",
+          ask_btn: "Ask a question",
+          ask_ph: "Type your question. Example: Should I cut this back?",
+          ask_photo: "Add a photo",
+          ask_photo_ok: "Photo added",
+          ask_send: "Send question",
+          ask_wait: "Looking at it. One moment.",
+          ask_fail: "No answer right now. Do not cut. Ask your supervisor.",
+          ask_many: "Too many questions today. Ask your supervisor.",
+          ask_note: "If the answer is not clear, ask your supervisor before you cut.",
+          v_go_ahead: "Yes",
+          v_do_not: "No, do not do it",
+          v_ask_supervisor: "Ask your supervisor first",
           yards: "Yards of mulch used (roughly)",
           yards_first: "Type in roughly how many yards of mulch you used.",
           sop_hide: "Hide the steps",
@@ -553,6 +565,18 @@
           maps: "Abrir en Mapas",
           notes: "Notas",
           sop_btn: "Cómo hacer este trabajo",
+          ask_btn: "Hacer una pregunta",
+          ask_ph: "Escribe tu pregunta. Ejemplo: ¿Corto esta planta?",
+          ask_photo: "Agregar una foto",
+          ask_photo_ok: "Foto agregada",
+          ask_send: "Enviar pregunta",
+          ask_wait: "Revisando. Un momento.",
+          ask_fail: "No hay respuesta ahora. No cortes. Pregunta a tu supervisor.",
+          ask_many: "Demasiadas preguntas hoy. Pregunta a tu supervisor.",
+          ask_note: "Si la respuesta no es clara, pregunta a tu supervisor antes de cortar.",
+          v_go_ahead: "Sí",
+          v_do_not: "No, no lo hagas",
+          v_ask_supervisor: "Pregunta primero a tu supervisor",
           yards: "Yardas de mulch usadas (más o menos)",
           yards_first: "Escribe más o menos cuántas yardas de mulch usaste.",
           sop_hide: "Ocultar los pasos",
@@ -675,6 +699,40 @@
       })();
       const t = (k) => T[lang][k] ?? T.en[k] ?? k;
       let sopShown = null;
+      // A question from a stop: asked while online, answered on the spot, never queued.
+      const askState = {
+        open: null,
+        text: "",
+        image: null,
+        busy: false,
+        error: null,
+        answer: null,
+      };
+      async function sendAsk(position) {
+        if (askState.busy || !(askState.text.trim() || askState.image)) return;
+        askState.busy = true;
+        askState.error = null;
+        askState.answer = null;
+        render();
+        try {
+          const out = await call({
+            action: "ask",
+            position,
+            question: askState.text.trim(),
+            image: askState.image,
+            lang,
+          });
+          if (out && out.ok && out.answer) {
+            askState.answer = out.answer;
+            askState.text = "";
+            askState.image = null;
+          } else askState.error = out && out.code === "too_many" ? "ask_many" : "ask_fail";
+        } catch {
+          askState.error = "ask_fail";
+        }
+        askState.busy = false;
+        render();
+      }
       let run = null,
         overview = null,
         open = null,
@@ -1364,6 +1422,83 @@
                 { style: "margin:0;padding-left:22px" },
                 ...steps.map((x) => el("li", { style: "margin:6px 0" }, String(x))),
               ),
+            ));
+          }
+        }
+        if (run.helper && run.kind === "day" && !s.outcome) {
+          const shown = askState.open === s.position;
+          body.append(el("button", {
+            class: "big",
+            type: "button",
+            style: "margin:8px 0",
+            onclick: () => {
+              askState.open = shown ? null : s.position;
+              askState.answer = null;
+              askState.error = null;
+              render();
+            },
+          }, "❓ " + t("ask_btn")));
+          if (shown) {
+            const q = el("textarea", { rows: "2", placeholder: t("ask_ph") });
+            q.value = askState.text;
+            q.addEventListener("input", () => {
+              askState.text = q.value;
+            });
+            const pick = el("input", {
+              type: "file",
+              accept: "image/*",
+              capture: "environment",
+              hidden: true,
+              onchange: async () => {
+                const f = pick.files && pick.files[0];
+                if (!f) return;
+                try {
+                  askState.image = await shrink(f);
+                } catch {
+                  askState.image = null;
+                }
+                render();
+              },
+            });
+            const a = askState.answer;
+            body.append(el(
+              "div",
+              { class: "notes" },
+              q,
+              pick,
+              el("button", {
+                class: "plain",
+                type: "button",
+                disabled: askState.busy,
+                onclick: () => pick.click(),
+              }, askState.image ? "✓ " + t("ask_photo_ok") : "📷 " + t("ask_photo")),
+              el("button", {
+                class: "big good",
+                type: "button",
+                style: "margin-top:8px",
+                disabled: askState.busy,
+                onclick: () => sendAsk(s.position),
+              }, askState.busy ? t("ask_wait") : t("ask_send")),
+              askState.error
+                ? el("div", { class: "banner clock", style: "margin-top:8px" }, t(askState.error))
+                : "",
+              a
+                ? el(
+                  "div",
+                  { class: "banner clock", style: "margin-top:8px" },
+                  el("div", {}, t("v_" + a.verdict) + (a.plant ? " · " + a.plant : "")),
+                  el(
+                    "div",
+                    { style: "font-weight:400;white-space:pre-wrap;margin-top:6px" },
+                    lang === "es" ? a.es || a.en : a.en,
+                  ),
+                  el(
+                    "div",
+                    { style: "font-weight:400;margin-top:8px;font-size:14px" },
+                    t("ask_note"),
+                  ),
+                )
+                : "",
             ));
           }
         }
