@@ -442,6 +442,8 @@
           maps: "Open in Maps",
           notes: "Notes",
           sop_btn: "How to do this job",
+          route_locked: "Take the truck photos above first. Your route shows when they are all in.",
+          route_locked_n: "stops waiting",
           ask_btn: "Ask a question",
           ask_ph: "Type your question. Example: Should I cut this back?",
           ask_photo: "Add a photo",
@@ -565,6 +567,9 @@
           maps: "Abrir en Mapas",
           notes: "Notas",
           sop_btn: "Cómo hacer este trabajo",
+          route_locked:
+            "Primero toma las fotos de la troca de arriba. Tu ruta aparece cuando estén todas.",
+          route_locked_n: "paradas en espera",
           ask_btn: "Hacer una pregunta",
           ask_ph: "Escribe tu pregunta. Ejemplo: ¿Corto esta planta?",
           ask_photo: "Agregar una foto",
@@ -699,6 +704,7 @@
       })();
       const t = (k) => T[lang][k] ?? T.en[k] ?? k;
       let sopShown = null;
+      let unlocking = false;
       // A question from a stop: asked while online, answered on the spot, never queued.
       const askState = {
         open: null,
@@ -1159,7 +1165,30 @@
         ) {
           kids.push(el("div", { class: "banner clock" }, t("break_due")));
         }
-        if (isDay && !run.finished_at && !walkNeed("start").ok) kids.push(walkCard("start"));
+        if (!run.finished_at && !walkNeed("start").ok) kids.push(walkCard("start"));
+        if (run.stops_hidden != null && !run.stops.length) {
+          // the route is not sent to this phone until the truck photos are in
+          if (walkNeed("start").ok && !unlocking) {
+            unlocking = true;
+            load().finally(() => {
+              unlocking = false;
+            });
+          }
+          kids.push(
+            el(
+              "div",
+              { class: "banner clock" },
+              el("div", {}, "🔒 " + t("route_locked")),
+              el(
+                "div",
+                { style: "font-weight:400;margin-top:6px" },
+                run.stops_hidden + " " + t("route_locked_n"),
+              ),
+            ),
+          );
+          main.replaceChildren(...kids);
+          return;
+        }
         kids.push(
           el(
             "div",
@@ -1525,7 +1554,7 @@
         }
         if (mustRead) {
           body.append(el("div", { class: "state" }, t("instr_wait")));
-        } else if (!s.started_at && run.kind === "day" && !walkNeed("start").ok) {
+        } else if (!s.started_at && !walkNeed("start").ok) {
           body.append(el("div", { class: "state" }, t("walk_wait")));
         } else if (!s.started_at) {
           body.append(
