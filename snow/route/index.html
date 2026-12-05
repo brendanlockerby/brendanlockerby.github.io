@@ -442,6 +442,8 @@
           maps: "Open in Maps",
           notes: "Notes",
           sop_btn: "How to do this job",
+          yards: "Yards of mulch used (roughly)",
+          yards_first: "Type in roughly how many yards of mulch you used.",
           sop_hide: "Hide the steps",
           next: "Next",
           waiting: "Not started",
@@ -551,6 +553,8 @@
           maps: "Abrir en Mapas",
           notes: "Notas",
           sop_btn: "Cómo hacer este trabajo",
+          yards: "Yardas de mulch usadas (más o menos)",
+          yards_first: "Escribe más o menos cuántas yardas de mulch usaste.",
           sop_hide: "Ocultar los pasos",
           next: "Siguiente",
           waiting: "Sin empezar",
@@ -1426,7 +1430,21 @@
           );
         } else {
           const isDay = run.kind === "day";
-          const d = draft[s.position] ||= { cleared: isDay, salted: false, note: "" };
+          const d = draft[s.position] ||= { cleared: isDay, salted: false, note: "", yards: "" };
+          const mulch = isDay && !!(s.mulch && s.mulch.required);
+          const yardsOk = () =>
+            !mulch || !d.cleared || (Number(d.yards) > 0 && Number(d.yards) <= 300);
+          const yards = el("input", {
+            type: "number",
+            inputmode: "decimal",
+            min: "0",
+            max: "300",
+            step: "0.5",
+            placeholder: t("yards"),
+            style:
+              "width:100%;box-sizing:border-box;font:inherit;padding:14px;border-radius:12px;border:2px solid #1f2a44;margin-bottom:10px",
+          });
+          yards.value = d.yards;
           const yard = s.yard || {};
           const needYard = isDay && !!yard.required && !(yard.front && yard.back);
           const needPhoto = (!!s.needs_photo && !(s.photos > 0)) || needYard;
@@ -1547,7 +1565,8 @@
           const doneBtn = el("button", {
             class: "big good",
             type: "button",
-            disabled: !(d.cleared || d.salted) || (noSalt && !d.note.trim()) || needPhoto,
+            disabled: !(d.cleared || d.salted) || (noSalt && !d.note.trim()) || needPhoto ||
+              !yardsOk(),
             onclick: () => {
               open = null;
               tap("done", {
@@ -1555,18 +1574,29 @@
                 cleared: d.cleared,
                 salted: d.salted,
                 note: d.note.trim(),
+                ...(mulch && d.cleared ? { yards: Number(d.yards) } : {}),
               });
             },
           }, t("done"));
+          yards.addEventListener("input", () => {
+            d.yards = yards.value;
+            doneBtn.disabled = !(d.cleared || d.salted) || (noSalt && !d.note.trim()) ||
+              needPhoto ||
+              !yardsOk();
+          });
           note.addEventListener("input", () => {
             d.note = note.value;
-            doneBtn.disabled = !(d.cleared || d.salted) || (noSalt && !d.note.trim()) || needPhoto;
+            doneBtn.disabled = !(d.cleared || d.salted) || (noSalt && !d.note.trim()) ||
+              needPhoto ||
+              !yardsOk();
             if (noSalt && !needPhoto) hint.hidden = !!d.note.trim();
           });
           if (noSalt && !needPhoto) hint.hidden = !!d.note.trim();
           body.append(
             isDay || s.needs_photo ? photoRow : "",
             checks,
+            mulch && d.cleared ? el("p", { class: "label" }, t("yards_first")) : "",
+            mulch && d.cleared ? yards : "",
             note,
             doneBtn,
             hint,
