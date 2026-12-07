@@ -268,6 +268,8 @@
           "Necesitamos tu ubicación para registrar. Activa el GPS, permite la ubicación e intenta otra vez.",
         rule_flag: "Se guardó, pero queda marcado para revisión.",
         go_day: "Abrir mi día de trabajo",
+        end_photos:
+          "Antes de registrar tu salida, toma las fotos del fin del día de la camioneta (y del tráiler si lo llevaron) en tu página del día. Luego vuelve y registra tu SALIDA.",
         reg_title: "Primera vez: escribe tus datos",
         first: "Nombre",
         last: "Apellido",
@@ -312,6 +314,8 @@
         no_location: "We need your location to clock. Turn on GPS, allow location and try again.",
         rule_flag: "Saved, but flagged for review.",
         go_day: "Open my work day",
+        end_photos:
+          "Before you clock out, take the end-of-day truck photos (and the trailer, if you took one) on your work day page. Then come back and tap Clock OUT.",
         reg_title: "First time: enter your info",
         first: "First name",
         last: "Last name",
@@ -584,6 +588,9 @@
         if (j.code === "not_in" && j.last_out) {
           lastOut = j.last_out;
           msg(t("already_out", fmtTime(j.last_out)), "ok");
+        } else if (j.code === "end_photos") {
+          msg(t("end_photos"), "warn");
+          dayLink(j.day_url);
         } else msg(errText(j), j.code === "not_in" ? "warn" : "bad");
       }
       renderHome();
