@@ -357,17 +357,27 @@
         background: var(--warnbg);
         color: var(--warn);
       }
-      .mapl {
-        display: block;
-        margin: 0 0 30px;
-        padding: 12px;
-        border-radius: 12px;
-        text-align: center;
+      /* Small, quiet controls: Open in Maps and How to do this job. */
+      .mini {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-height: 36px;
+        padding: 4px 12px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: #fff;
+        color: var(--ink);
+        font: inherit;
+        font-size: 15px;
+        font-weight: 600;
         text-decoration: none;
-        background: #1a66d1;
-        color: #fff;
-        font-size: 18px;
-        font-weight: 700;
+      }
+      .minirow {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0 0 12px;
       }
       .banner.clock {
         background: #fde8e4;
@@ -399,6 +409,170 @@
         border-top: 1px solid var(--line);
         vertical-align: top;
       }
+      /* ---- Soft look (Brendan, 2026-12-06): rounded font, soft cards, pastel accents,
+         closer to a modern phone app. Only colours, corners and shadows change. ---- */
+      :root {
+        --brand: #2b2a3a;
+        --bg: #f3f2f7;
+        --ink: #1c1b24;
+        --soft: #6b6a78;
+        --line: #e4e2ec;
+        --good: #2f9e6e;
+        --warn: #c2412d;
+        --warnbg: #fdeee9;
+        --mint: #e3f5ec;
+        --lav: #ece9fb;
+        --lavink: #5b4fcf;
+        --amber: #fff3dc;
+      }
+      html, body {
+        font-family:
+          ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Nunito", "Segoe UI",
+          Roboto, sans-serif;
+        background: linear-gradient(180deg, #ebe8f6 0, var(--bg) 320px) fixed;
+        -webkit-font-smoothing: antialiased;
+      }
+      header {
+        background: rgba(246, 245, 251, 0.82);
+        -webkit-backdrop-filter: saturate(180%) blur(18px);
+        backdrop-filter: saturate(180%) blur(18px);
+        color: var(--ink);
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        padding-bottom: 12px;
+      }
+      header h1 {
+        font-size: 22px;
+        font-weight: 750;
+        letter-spacing: -0.01em;
+      }
+      header .sub {
+        color: var(--soft);
+        opacity: 1;
+      }
+      .lang {
+        border: 0;
+        background: #fff;
+        color: var(--ink);
+        box-shadow: 0 1px 4px rgba(30, 20, 60, 0.12);
+        padding: 7px 14px;
+      }
+      .bar {
+        background: var(--line);
+        height: 8px;
+        border-radius: 4px;
+      }
+      .bar i {
+        background: linear-gradient(90deg, #a99cf2, #5cc797);
+      }
+      main {
+        padding-top: 16px;
+      }
+      .card {
+        border: 0;
+        border-radius: 24px;
+        margin-bottom: 14px;
+        box-shadow: 0 1px 2px rgba(30, 20, 60, 0.04), 0 6px 20px rgba(30, 20, 60, 0.06);
+      }
+      .card.live {
+        box-shadow: 0 0 0 2px #a99cf2 inset, 0 6px 20px rgba(91, 79, 207, 0.12);
+      }
+      .head {
+        padding: 16px;
+      }
+      .n {
+        background: var(--lav);
+        color: var(--lavink);
+      }
+      .card.live .n, .card.next .n {
+        background: var(--lavink);
+        color: #fff;
+      }
+      .card.done .n {
+        background: var(--mint);
+        color: var(--good);
+      }
+      .where {
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      .body {
+        padding: 0 16px 16px;
+      }
+      .notes {
+        background: #f6f5fa;
+        border-radius: 16px;
+        padding: 12px 14px;
+      }
+      .banner {
+        background: var(--amber);
+        border: 0;
+        border-radius: 18px;
+      }
+      .banner.clock {
+        background: var(--warnbg);
+        border: 0;
+        border-radius: 18px;
+        color: #8a2a1c;
+        box-shadow: 0 0 0 1.5px #f2b8ab inset;
+      }
+      .salt {
+        background: #eef3fb;
+        border: 0;
+        border-radius: 16px;
+      }
+      button.big {
+        border-radius: 18px;
+        background: var(--good);
+        box-shadow: 0 6px 16px rgba(47, 158, 110, 0.25);
+        letter-spacing: 0.01em;
+      }
+      .hbtns {
+        display: flex;
+        gap: 8px;
+        flex: none;
+      }
+      .lang.brkh {
+        background: var(--amber);
+        color: #8a5a00;
+      }
+      button.big:disabled {
+        background: #c9c7d3;
+        box-shadow: none;
+      }
+      button.big.good {
+        background: var(--brand);
+        box-shadow: 0 6px 16px rgba(43, 42, 58, 0.2);
+      }
+      button.big.bad {
+        background: var(--warn);
+        box-shadow: 0 6px 16px rgba(194, 65, 45, 0.22);
+      }
+      button.plain {
+        border: 0;
+        border-radius: 16px;
+        background: #f6f5fa;
+      }
+      button.plain.bad {
+        background: var(--warnbg);
+      }
+      .mini {
+        border: 0;
+        background: #f3f1fa;
+        color: var(--lavink);
+      }
+      .pill {
+        background: var(--lav);
+        color: var(--lavink);
+      }
+      .pill.good {
+        background: var(--mint);
+      }
+      .prog {
+        background: var(--line);
+      }
+      .prog i {
+        background: linear-gradient(90deg, #a99cf2, #5cc797);
+      }
     </style>
   </head>
   <body>
@@ -408,7 +582,10 @@
           <h1 id="title">Polaris Snow</h1>
           <div class="sub" id="sub"></div>
         </div>
-        <button class="lang" id="lang" type="button">Español</button>
+        <div class="hbtns">
+          <button class="lang brkh" id="brk" type="button" hidden>Break</button>
+          <button class="lang" id="lang" type="button">Español</button>
+        </div>
       </div>
       <div class="bar" id="bar" hidden><i></i></div>
     </header>
@@ -470,6 +647,11 @@
           instr: "READ THIS FIRST",
           instr_ok: "I read it",
           scope: "SCOPE OF WORK",
+          pt_commercial: "COMMERCIAL",
+          pt_residential: "RESIDENTIAL",
+          pt_commercial_why:
+            "Complete care every visit: mow, trim, edge, weeds pulled in every bed, blow off.",
+          pt_residential_why: "Mowing only. Pull weeds only if the instructions say so.",
           files: "PLANS AND FILES",
           file_wait: "Opening…",
           file_fail: "Could not open the file. Check your signal and try again.",
@@ -520,6 +702,7 @@
           work_done: "Work done",
           order_day: "Today's visits. Open each one and read it.",
           break_out: "Start 30 minute break",
+          break_short: "☕ Break",
           break_in: "BACK FROM BREAK",
           on_break: "On break since",
           break_due: "You have worked more than 6 hours. Take your required 30 minute break now.",
@@ -606,6 +789,12 @@
           instr: "LEE ESTO PRIMERO",
           instr_ok: "Ya lo leí",
           scope: "TRABAJO A HACER",
+          pt_commercial: "COMERCIAL",
+          pt_residential: "RESIDENCIAL",
+          pt_commercial_why:
+            "Cuidado completo en cada visita: cortar, recortar, orillar, sacar la hierba mala de todas las camas, soplar.",
+          pt_residential_why:
+            "Solo cortar el pasto. Sacar la hierba mala solo si las instrucciones lo dicen.",
           files: "PLANOS Y ARCHIVOS",
           file_wait: "Abriendo…",
           file_fail: "No se pudo abrir el archivo. Revisa tu señal y vuelve a intentar.",
@@ -658,6 +847,7 @@
           work_done: "Trabajo hecho",
           order_day: "Las visitas de hoy. Abre cada una y léela.",
           break_out: "Empezar descanso de 30 minutos",
+          break_short: "☕ Descanso",
           break_in: "REGRESÉ DEL DESCANSO",
           on_break: "En descanso desde",
           break_due:
@@ -724,6 +914,21 @@
       })();
       const t = (k) => T[lang][k] ?? T.en[k] ?? k;
       let sopShown = null;
+      // Commercial or residential, from the property in Jobber, on a maintenance stop.
+      const PT_COLOR = { commercial: "#1a66d1", residential: "#c62828" };
+      const ptKind = (s) => {
+        const v = String(s.property_type || "").toLowerCase();
+        return v === "commercial" || v === "residential" ? v : null;
+      };
+      const ptChip = (s) => {
+        const k = ptKind(s);
+        return k
+          ? el("span", {
+            style: `display:inline-block;background:${PT_COLOR[k]};color:#fff;font-weight:800;` +
+              "font-size:12px;letter-spacing:.04em;border-radius:999px;padding:2px 10px;margin-bottom:4px",
+          }, t(`pt_${k}`))
+          : "";
+      };
       // A plan or file opens in a new tab with a link that lasts an hour. The tab is opened
       // at the tap, so the phone does not block it, and pointed at the file once the link comes.
       let fileBusy = null, fileError = false;
@@ -1190,17 +1395,16 @@
               onclick: () => tap("break_in", {}),
             }, t("break_in")),
           ));
-        } else if (isDay && !run.finished_at) {
-          kids.push(el("button", {
-            class: "big",
-            type: "button",
-            style: "background:#444;margin-bottom:10px",
-            onclick: () => {
-              tap("break_out", {});
-              scrollTo(0, 0);
-            },
-          }, t("break_out") + (run.breaks_taken > 0 ? ` (${t("break_taken")} ✓)` : "")));
         }
+        // Starting a break is a small button in the top bar, not a tile in the list.
+        const brk = document.getElementById("brk");
+        brk.hidden = !(isDay && !run.finished_at && !run.on_break_since);
+        brk.textContent = t("break_short") + (run.breaks_taken > 0 ? " ✓" : "");
+        brk.setAttribute("aria-label", t("break_out"));
+        brk.onclick = () => {
+          tap("break_out", {});
+          scrollTo(0, 0);
+        };
         if (
           isDay && !run.on_break_since && !run.finished_at && !(run.breaks_taken > 0) &&
           run.worked_since &&
@@ -1427,6 +1631,7 @@
           el(
             "div",
             {},
+            ptChip(s),
             el("div", { class: "where" }, run.kind === "day" && s.title ? s.title : s.label),
             run.kind === "day"
               ? el("div", { class: "state" }, [s.client, s.label].filter(Boolean).join(" · "))
@@ -1446,7 +1651,29 @@
         const card = el("div", { class: "card " + cls }, head);
         if (open !== s.position) return card;
         const body = el("div", { class: "body" });
+        body.append(el(
+          "div",
+          { class: "minirow" },
+          el("a", {
+            class: "mini",
+            target: "_blank",
+            rel: "noopener noreferrer",
+            href: "https://maps.apple.com/?q=" + encodeURIComponent(s.label),
+          }, "📍 " + t("maps")),
+        ));
         const mustRead = !!s.instructions && !s.instructions_seen && !s.outcome;
+        const pt = ptKind(s);
+        // The what-to-expect line is about the weekly visit, so only mowing stops carry it.
+        if (pt && /mow/i.test(s.title || "")) {
+          body.append(el(
+            "div",
+            {
+              class: "notes",
+              style: `margin:0 0 8px;font-weight:700;border-left:6px solid ${PT_COLOR[pt]}`,
+            },
+            t(`pt_${pt}_why`),
+          ));
+        }
         if (s.instructions) {
           body.append(el(
             "div",
@@ -1517,9 +1744,9 @@
             : s.sop.steps;
           const shown = sopShown === s.position;
           body.append(el("button", {
-            class: "big",
+            class: "mini",
             type: "button",
-            style: "margin:8px 0",
+            style: "margin:4px 0 8px",
             onclick: () => {
               sopShown = shown ? null : s.position;
               render();
@@ -1629,14 +1856,6 @@
             el("div", { class: "notes" }, s.notes),
           );
         }
-        body.append(
-          el("a", {
-            class: "mapl",
-            target: "_blank",
-            rel: "noopener noreferrer",
-            href: "https://maps.apple.com/?q=" + encodeURIComponent(s.label),
-          }, t("maps")),
-        );
         if (s.outcome) {
           card.append(body);
           return card;
