@@ -8,571 +8,622 @@
     <meta name="color-scheme" content="only light">
     <title>Polaris Snow</title>
     <style>
-      :root {
-        /* plain and high contrast: black on white, green goes, blue is the map, red warns */
-        --brand: #111827;
-        --cream: #ffffff;
-        --bg: #eef0f3;
-        --ink: #0b0f19;
-        --soft: #3f4856;
-        --line: #b9c0cb;
-        --card: #ffffff;
-        --good: #1e8a3c;
-        --warn: #a32418;
-        --warnbg: #fbe9e6;
-      }
-      * {
-        box-sizing: border-box;
-        -webkit-tap-highlight-color: transparent;
-      }
-      html, body {
-        margin: 0;
-        background: var(--bg);
-        color: var(--ink);
-        font: 18px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      }
-      header {
-        position: sticky;
-        top: 0;
-        z-index: 5;
-        background: var(--brand);
-        color: var(--cream);
-        padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
-      }
-      header .row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-      }
-      header h1 {
-        margin: 0;
-        font-size: 20px;
-        font-weight: 700;
-      }
-      header .sub {
-        font-size: 16px;
-        opacity: 0.9;
-      }
-      .lang {
-        border: 1.5px solid var(--cream);
-        background: transparent;
-        color: var(--cream);
-        border-radius: 999px;
-        padding: 6px 12px;
-        font-size: 16px;
-        font-weight: 600;
-      }
-      .bar {
-        height: 6px;
-        background: rgba(247, 241, 232, 0.3);
-        border-radius: 3px;
-        margin-top: 8px;
-        overflow: hidden;
-      }
-      .bar i {
-        display: block;
-        height: 100%;
-        background: var(--bg);
-        width: 0;
-        transition: width 0.3s;
-      }
-      main {
-        padding: 12px 12px calc(40px + env(safe-area-inset-bottom));
-        max-width: 640px;
-        margin: 0 auto;
-      }
-      .banner {
-        background: #fff4d6;
-        border: 1px solid #e8d08a;
-        border-radius: 10px;
-        padding: 10px 12px;
-        font-size: 17px;
-        margin-bottom: 10px;
-      }
-      .card {
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        margin-bottom: 10px;
-        overflow: hidden;
-      }
-      .head {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 14px;
-        width: 100%;
-        border: 0;
-        background: none;
-        text-align: left;
-        font: inherit;
-        color: inherit;
-      }
-      .n {
-        flex: none;
-        width: 38px;
-        height: 38px;
-        border-radius: 50%;
-        display: grid;
-        place-items: center;
-        font-weight: 700;
-        background: var(--line);
-        color: var(--ink);
-      }
-      .card.done .n {
-        background: var(--good);
-        color: #fff;
-      }
-      .card.missed .n {
-        background: var(--warn);
-        color: #fff;
-      }
-      .card.live .n, .card.next .n {
-        background: var(--brand);
-        color: var(--cream);
-      }
-      .card.live {
-        border-color: var(--brand);
-        box-shadow: 0 0 0 2px var(--brand) inset;
-      }
-      .where {
-        font-weight: 650;
-        font-size: 18px;
-        line-height: 1.25;
-      }
-      .state {
-        font-size: 16px;
-        color: var(--soft);
-      }
-      .body {
-        padding: 0 14px 14px;
-      }
-      .salt {
-        border-radius: 10px;
-        padding: 10px 12px;
-        font-weight: 700;
-        margin-bottom: 10px;
-        background: #eaf1f7;
-        border: 1px solid #b9cde0;
-      }
-      .salt.special {
-        background: var(--warnbg);
-        border: 2px solid var(--warn);
-        color: var(--warn);
-        font-size: 18px;
-      }
-      .notes {
-        white-space: pre-wrap;
-        background: var(--bg);
-        border-radius: 10px;
-        padding: 10px 12px;
-        font-size: 16px;
-        margin-bottom: 10px;
-      }
-      .label {
-        font-size: 15px;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: var(--soft);
-        margin: 0 0 4px;
-      }
-      button.big {
-        display: block;
-        width: 100%;
-        min-height: 60px;
-        border: 0;
-        border-radius: 12px;
-        font: inherit;
-        font-size: 20px;
-        font-weight: 700;
-        background: #1e8a3c;
-        color: #fff;
-      }
-      button.big:disabled {
-        background: #8b94a1;
-        color: #fff;
-      }
-      button.big.good {
-        background: #1f2a44;
-        color: #fff;
-      }
-      button.big.bad {
-        background: #b3261e;
-        color: #fff;
-      }
-      button.plain.bad {
-        border-color: #b3261e;
-        color: #b3261e;
-      }
-      button.plain {
-        display: block;
-        width: 100%;
-        min-height: 48px;
-        margin-top: 8px;
-        border: 1.5px solid var(--line);
-        border-radius: 12px;
-        background: #fff;
-        font: inherit;
-        font-weight: 600;
-        color: var(--ink);
-      }
-      .checks {
-        display: grid;
-        gap: 8px;
-        margin-bottom: 10px;
-      }
-      .check {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        min-height: 60px;
-        padding: 0 14px;
-        border: 2px solid var(--line);
-        border-radius: 12px;
-        background: #fff;
-        font-size: 19px;
-        font-weight: 650;
-      }
-      .check.on {
-        border-color: var(--good);
-        background: #eaf4ec;
-      }
-      .check .box {
-        width: 28px;
-        height: 28px;
-        border-radius: 7px;
-        border: 2px solid var(--soft);
-        display: grid;
-        place-items: center;
-        font-size: 20px;
-        color: #fff;
-      }
-      .check.on .box {
-        background: var(--good);
-        border-color: var(--good);
-      }
-      textarea, input[type="text"] {
-        width: 100%;
-        border: 1.5px solid var(--line);
-        border-radius: 12px;
-        padding: 12px;
-        font: inherit;
-        background: #fff;
-        color: var(--ink);
-        margin-bottom: 10px;
-      }
-      .timer {
-        font-variant-numeric: tabular-nums;
-        font-weight: 700;
-        color: var(--brand);
-      }
-      .people {
-        display: grid;
-        gap: 6px;
-        margin: 0 0 14px;
-      }
-      .person {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        width: 100%;
-        min-height: 52px;
-        padding: 6px 12px;
-        border: 2px solid var(--line);
-        border-radius: 12px;
-        background: #fff;
-        color: var(--ink);
-        font: inherit;
-        font-size: 19px;
-        font-weight: 650;
-        text-align: left;
-      }
-      .person .box {
-        flex: none;
-        width: 28px;
-        height: 28px;
-        border: 2px solid var(--soft);
-        border-radius: 6px;
-        color: transparent;
-        text-align: center;
-        line-height: 24px;
-      }
-      .person.on {
-        border-color: #1e8a3c;
-        background: #e6f4ea;
-      }
-      .person.on .box {
-        background: #1e8a3c;
-        border-color: #1e8a3c;
-        color: #fff;
-      }
-      .person small {
-        display: block;
-        font-size: 15px;
-        font-weight: 500;
-        color: var(--soft);
-      }
-      .stepper {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 22px;
-        margin: 6px 0 14px;
-      }
-      .stepper button {
-        width: 64px;
-        height: 64px;
-        border-radius: 50%;
-        border: 2px solid var(--brand);
-        background: #fff;
-        color: var(--brand);
-        font-size: 32px;
-        font-weight: 700;
-      }
-      .stepper b {
-        font-size: 44px;
-        min-width: 50px;
-        text-align: center;
-      }
-      .center {
-        text-align: center;
-        padding: 40px 16px;
-        color: var(--soft);
-      }
-      .pill {
-        display: inline-block;
-        border-radius: 999px;
-        padding: 2px 10px;
-        font-size: 15px;
-        font-weight: 650;
-        background: var(--line);
-        margin-right: 6px;
-      }
-      .pill.good {
-        background: #dcebdf;
-        color: var(--good);
-      }
-      .pill.warn {
-        background: var(--warnbg);
-        color: var(--warn);
-      }
-      /* Small, quiet controls: Open in Maps and How to do this job. */
-      .mini {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        min-height: 36px;
-        padding: 4px 12px;
-        border: 1px solid var(--line);
-        border-radius: 999px;
-        background: #fff;
-        color: var(--ink);
-        font: inherit;
-        font-size: 15px;
-        font-weight: 600;
-        text-decoration: none;
-      }
-      .minirow {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin: 0 0 12px;
-      }
-      .banner.clock {
-        background: #fde8e4;
-        border: 2px solid #a12c1f;
-        color: #7c1d12;
-        font-size: 18px;
-        font-weight: 650;
-        padding: 14px;
-      }
-      .prog {
-        height: 8px;
-        background: var(--line);
-        border-radius: 4px;
-        overflow: hidden;
-        margin: 8px 0;
-      }
-      .prog i {
-        display: block;
-        height: 100%;
-        background: var(--good);
-      }
-      table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 17px;
-      }
-      td {
-        padding: 6px 4px;
-        border-top: 1px solid var(--line);
-        vertical-align: top;
-      }
-      /* ---- Soft look (Brendan, 2026-12-06): rounded font, soft cards, pastel accents,
-         closer to a modern phone app. Only colours, corners and shadows change. ---- */
-      :root {
-        --brand: #2b2a3a;
-        --bg: #f3f2f7;
-        --ink: #1c1b24;
-        --soft: #6b6a78;
-        --line: #e4e2ec;
-        --good: #2f9e6e;
-        --warn: #c2412d;
-        --warnbg: #fdeee9;
-        --mint: #e3f5ec;
-        --lav: #ece9fb;
-        --lavink: #5b4fcf;
-        --amber: #fff3dc;
-      }
-      html, body {
-        font-family:
-          ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Nunito", "Segoe UI",
-          Roboto, sans-serif;
-        background: linear-gradient(180deg, #ebe8f6 0, var(--bg) 320px) fixed;
-        -webkit-font-smoothing: antialiased;
-      }
-      header {
-        background: rgba(246, 245, 251, 0.82);
-        -webkit-backdrop-filter: saturate(180%) blur(18px);
-        backdrop-filter: saturate(180%) blur(18px);
-        color: var(--ink);
-        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-        padding-bottom: 12px;
-      }
-      header h1 {
-        font-size: 22px;
-        font-weight: 750;
-        letter-spacing: -0.01em;
-      }
-      header .sub {
-        color: var(--soft);
-        opacity: 1;
-      }
-      .lang {
-        border: 0;
-        background: #fff;
-        color: var(--ink);
-        box-shadow: 0 1px 4px rgba(30, 20, 60, 0.12);
-        padding: 7px 14px;
-      }
-      .bar {
-        background: var(--line);
-        height: 8px;
-        border-radius: 4px;
-      }
-      .bar i {
-        background: linear-gradient(90deg, #a99cf2, #5cc797);
-      }
-      main {
-        padding-top: 16px;
-      }
-      .card {
-        border: 0;
-        border-radius: 24px;
-        margin-bottom: 14px;
-        box-shadow: 0 1px 2px rgba(30, 20, 60, 0.04), 0 6px 20px rgba(30, 20, 60, 0.06);
-      }
-      .card.live {
-        box-shadow: 0 0 0 2px #a99cf2 inset, 0 6px 20px rgba(91, 79, 207, 0.12);
-      }
-      .head {
-        padding: 16px;
-      }
-      .n {
-        background: var(--lav);
-        color: var(--lavink);
-      }
-      .card.live .n, .card.next .n {
-        background: var(--lavink);
-        color: #fff;
-      }
-      .card.done .n {
-        background: var(--mint);
-        color: var(--good);
-      }
-      .where {
-        font-weight: 700;
-        letter-spacing: -0.01em;
-      }
-      .body {
-        padding: 0 16px 16px;
-      }
-      .notes {
-        background: #f6f5fa;
-        border-radius: 16px;
-        padding: 12px 14px;
-      }
-      .banner {
-        background: var(--amber);
-        border: 0;
-        border-radius: 18px;
-      }
-      .banner.clock {
-        background: var(--warnbg);
-        border: 0;
-        border-radius: 18px;
-        color: #8a2a1c;
-        box-shadow: 0 0 0 1.5px #f2b8ab inset;
-      }
-      .salt {
-        background: #eef3fb;
-        border: 0;
-        border-radius: 16px;
-      }
-      button.big {
-        border-radius: 18px;
-        background: var(--good);
-        box-shadow: 0 6px 16px rgba(47, 158, 110, 0.25);
-        letter-spacing: 0.01em;
-      }
-      .hbtns {
-        display: flex;
-        gap: 8px;
-        flex: none;
-      }
-      .lang.brkh {
-        background: var(--amber);
-        color: #8a5a00;
-      }
-      button.big:disabled {
-        background: #c9c7d3;
-        box-shadow: none;
-      }
-      button.big.good {
-        background: var(--brand);
-        box-shadow: 0 6px 16px rgba(43, 42, 58, 0.2);
-      }
-      button.big.bad {
-        background: var(--warn);
-        box-shadow: 0 6px 16px rgba(194, 65, 45, 0.22);
-      }
-      button.plain {
-        border: 0;
-        border-radius: 16px;
-        background: #f6f5fa;
-      }
-      button.plain.bad {
-        background: var(--warnbg);
-      }
-      .mini {
-        border: 0;
-        background: #f3f1fa;
-        color: var(--lavink);
-      }
-      .pill {
-        background: var(--lav);
-        color: var(--lavink);
-      }
-      .pill.good {
-        background: var(--mint);
-      }
-      .prog {
-        background: var(--line);
-      }
-      .prog i {
-        background: linear-gradient(90deg, #a99cf2, #5cc797);
-      }
+    :root {
+      /* plain and high contrast: black on white, green goes, blue is the map, red warns */
+      --brand: #111827;
+      --cream: #ffffff;
+      --bg: #eef0f3;
+      --ink: #0b0f19;
+      --soft: #3f4856;
+      --line: #b9c0cb;
+      --card: #ffffff;
+      --good: #1e8a3c;
+      --warn: #a32418;
+      --warnbg: #fbe9e6;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html,
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 18px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: var(--brand);
+      color: var(--cream);
+      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    }
+    header .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    header .sub {
+      font-size: 16px;
+      opacity: 0.9;
+    }
+    .lang {
+      border: 1.5px solid var(--cream);
+      background: transparent;
+      color: var(--cream);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .bar {
+      height: 6px;
+      background: rgba(247, 241, 232, 0.3);
+      border-radius: 3px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+    .bar i {
+      display: block;
+      height: 100%;
+      background: var(--bg);
+      width: 0;
+      transition: width 0.3s;
+    }
+    main {
+      padding: 12px 12px calc(40px + env(safe-area-inset-bottom));
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .banner {
+      background: #fff4d6;
+      border: 1px solid #e8d08a;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 17px;
+      margin-bottom: 10px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      width: 100%;
+      border: 0;
+      background: none;
+      text-align: left;
+      font: inherit;
+      color: inherit;
+    }
+    .n {
+      flex: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      background: var(--line);
+      color: var(--ink);
+    }
+    .card.done .n {
+      background: var(--good);
+      color: #fff;
+    }
+    .card.missed .n {
+      background: var(--warn);
+      color: #fff;
+    }
+    .card.live .n,
+    .card.next .n {
+      background: var(--brand);
+      color: var(--cream);
+    }
+    .card.live {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 2px var(--brand) inset;
+    }
+    .where {
+      font-weight: 650;
+      font-size: 18px;
+      line-height: 1.25;
+    }
+    .state {
+      font-size: 16px;
+      color: var(--soft);
+    }
+    .body {
+      padding: 0 14px 14px;
+    }
+    .salt {
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      background: #eaf1f7;
+      border: 1px solid #b9cde0;
+    }
+    .salt.special {
+      background: var(--warnbg);
+      border: 2px solid var(--warn);
+      color: var(--warn);
+      font-size: 18px;
+    }
+    .notes {
+      white-space: pre-wrap;
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+    .label {
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--soft);
+      margin: 0 0 4px;
+    }
+    button.big {
+      display: block;
+      width: 100%;
+      min-height: 60px;
+      border: 0;
+      border-radius: 12px;
+      font: inherit;
+      font-size: 20px;
+      font-weight: 700;
+      background: #1e8a3c;
+      color: #fff;
+    }
+    button.big:disabled {
+      background: #8b94a1;
+      color: #fff;
+    }
+    button.big.good {
+      background: #1f2a44;
+      color: #fff;
+    }
+    button.big.bad {
+      background: #b3261e;
+      color: #fff;
+    }
+    button.plain.bad {
+      border-color: #b3261e;
+      color: #b3261e;
+    }
+    button.plain {
+      display: block;
+      width: 100%;
+      min-height: 48px;
+      margin-top: 8px;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      font: inherit;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .checks {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 60px;
+      padding: 0 14px;
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      font-size: 19px;
+      font-weight: 650;
+    }
+    .check.on {
+      border-color: var(--good);
+      background: #eaf4ec;
+    }
+    .check .box {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 2px solid var(--soft);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      color: #fff;
+    }
+    .check.on .box {
+      background: var(--good);
+      border-color: var(--good);
+    }
+    textarea,
+    input[type="text"] {
+      width: 100%;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      font: inherit;
+      background: #fff;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+    .timer {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: var(--brand);
+    }
+    .people {
+      display: grid;
+      gap: 6px;
+      margin: 0 0 14px;
+    }
+    .person {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 52px;
+      padding: 6px 12px;
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 19px;
+      font-weight: 650;
+      text-align: left;
+    }
+    .person .box {
+      flex: none;
+      width: 28px;
+      height: 28px;
+      border: 2px solid var(--soft);
+      border-radius: 6px;
+      color: transparent;
+      text-align: center;
+      line-height: 24px;
+    }
+    .person.on {
+      border-color: #1e8a3c;
+      background: #e6f4ea;
+    }
+    .person.on .box {
+      background: #1e8a3c;
+      border-color: #1e8a3c;
+      color: #fff;
+    }
+    .person small {
+      display: block;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--soft);
+    }
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      margin: 6px 0 14px;
+    }
+    .stepper button {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 2px solid var(--brand);
+      background: #fff;
+      color: var(--brand);
+      font-size: 32px;
+      font-weight: 700;
+    }
+    .stepper b {
+      font-size: 44px;
+      min-width: 50px;
+      text-align: center;
+    }
+    .center {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--soft);
+    }
+    .pill {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 15px;
+      font-weight: 650;
+      background: var(--line);
+      margin-right: 6px;
+    }
+    .pill.good {
+      background: #dcebdf;
+      color: var(--good);
+    }
+    .pill.warn {
+      background: var(--warnbg);
+      color: var(--warn);
+    }
+    /* Small, quiet controls: Open in Maps and How to do this job. */
+    .mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 36px;
+      padding: 4px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .minirow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 12px;
+    }
+    .banner.clock {
+      background: #fde8e4;
+      border: 2px solid #a12c1f;
+      color: #7c1d12;
+      font-size: 18px;
+      font-weight: 650;
+      padding: 14px;
+    }
+    .prog {
+      height: 8px;
+      background: var(--line);
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .prog i {
+      display: block;
+      height: 100%;
+      background: var(--good);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 17px;
+    }
+    td {
+      padding: 6px 4px;
+      border-top: 1px solid var(--line);
+      vertical-align: top;
+    }
+    /* ---- Soft look (Brendan, 2026-12-06): rounded font, soft cards, pastel accents,
+       closer to a modern phone app. Only colours, corners and shadows change. ---- */
+    :root {
+      --brand: #2b2a3a;
+      --bg: #f3f2f7;
+      --ink: #1c1b24;
+      --soft: #6b6a78;
+      --line: #e4e2ec;
+      --good: #2f9e6e;
+      --warn: #c2412d;
+      --warnbg: #fdeee9;
+      --mint: #e3f5ec;
+      --lav: #ece9fb;
+      --lavink: #5b4fcf;
+      --amber: #fff3dc;
+    }
+    html,
+    body {
+      font-family:
+        ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Nunito", "Segoe UI",
+        Roboto, sans-serif;
+      background: linear-gradient(180deg, #ebe8f6 0, var(--bg) 320px) fixed;
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      background: rgba(246, 245, 251, 0.82);
+      -webkit-backdrop-filter: saturate(180%) blur(18px);
+      backdrop-filter: saturate(180%) blur(18px);
+      color: var(--ink);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      padding-bottom: 12px;
+    }
+    header h1 {
+      font-size: 22px;
+      font-weight: 750;
+      letter-spacing: -0.01em;
+    }
+    header .sub {
+      color: var(--soft);
+      opacity: 1;
+    }
+    .lang {
+      border: 0;
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(30, 20, 60, 0.12);
+      padding: 7px 14px;
+    }
+    .bar {
+      background: var(--line);
+      height: 8px;
+      border-radius: 4px;
+    }
+    .bar i {
+      background: linear-gradient(90deg, #a99cf2, #5cc797);
+    }
+    main {
+      padding-top: 16px;
+    }
+    .card {
+      border: 0;
+      border-radius: 24px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 2px rgba(30, 20, 60, 0.04), 0 6px 20px rgba(30, 20, 60, 0.06);
+    }
+    .card.live {
+      box-shadow: 0 0 0 2px #a99cf2 inset, 0 6px 20px rgba(91, 79, 207, 0.12);
+    }
+    .head {
+      padding: 16px;
+    }
+    .n {
+      background: var(--lav);
+      color: var(--lavink);
+    }
+    .card.live .n,
+    .card.next .n {
+      background: var(--lavink);
+      color: #fff;
+    }
+    .card.done .n {
+      background: var(--mint);
+      color: var(--good);
+    }
+    .where {
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .body {
+      padding: 0 16px 16px;
+    }
+    .notes {
+      background: #f6f5fa;
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+    .banner {
+      background: var(--amber);
+      border: 0;
+      border-radius: 18px;
+    }
+    .banner.clock {
+      background: var(--warnbg);
+      border: 0;
+      border-radius: 18px;
+      color: #8a2a1c;
+      box-shadow: 0 0 0 1.5px #f2b8ab inset;
+    }
+    .salt {
+      background: #eef3fb;
+      border: 0;
+      border-radius: 16px;
+    }
+    button.big {
+      border-radius: 18px;
+      background: var(--good);
+      box-shadow: 0 6px 16px rgba(47, 158, 110, 0.25);
+      letter-spacing: 0.01em;
+    }
+    .hbtns {
+      display: flex;
+      gap: 8px;
+      flex: none;
+    }
+    .lang.brkh {
+      background: var(--amber);
+      color: #8a5a00;
+    }
+    button.big:disabled {
+      background: #c9c7d3;
+      box-shadow: none;
+    }
+    button.big.good {
+      background: var(--brand);
+      box-shadow: 0 6px 16px rgba(43, 42, 58, 0.2);
+    }
+    button.big.bad {
+      background: var(--warn);
+      box-shadow: 0 6px 16px rgba(194, 65, 45, 0.22);
+    }
+    button.plain {
+      border: 0;
+      border-radius: 16px;
+      background: #f6f5fa;
+    }
+    button.plain.bad {
+      background: var(--warnbg);
+    }
+    .mini {
+      border: 0;
+      background: #f3f1fa;
+      color: var(--lavink);
+    }
+    .pill {
+      background: var(--lav);
+      color: var(--lavink);
+    }
+    .pill.good {
+      background: var(--mint);
+    }
+    .prog {
+      background: var(--line);
+    }
+    .prog i {
+      background: linear-gradient(90deg, #a99cf2, #5cc797);
+    }
+    .bud {
+      margin-top: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #5b4fcf;
+    }
+    .bud.ok {
+      color: #2f9e6e;
+    }
+    .bud.over {
+      color: #c2410c;
+    }
+    .bud.live {
+      color: #3b3470;
+    }
+    .bud.live.warn {
+      color: #b45309;
+    }
+    .bud.live.over {
+      color: #c2410c;
+    }
+    .budtxt {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .budbar {
+      margin-top: 4px;
+      height: 8px;
+      border-radius: 99px;
+      background: #e9e6f7;
+      overflow: hidden;
+    }
+    .budbar i {
+      display: block;
+      height: 100%;
+      border-radius: 99px;
+      background: #7c6fe0;
+      transition: width .6s;
+    }
+    .bud.warn .budbar i {
+      background: #f59e0b;
+    }
+    .bud.over .budbar i {
+      background: #ea580c;
+    }
     </style>
   </head>
   <body>
@@ -589,1658 +640,1709 @@
       </div>
       <div class="bar" id="bar" hidden><i></i></div>
     </header>
-    <main id="main"><div class="center">…</div></main>
+    <main id="main">
+      <div class="center">…</div>
+    </main>
     <script>
-      "use strict";
-      // On a developer's own machine the page can be pointed at a stand-in for testing.
-      const API =
-        (location.hostname === "localhost" && new URLSearchParams(location.search).get("api")) ||
-        "https://xjcxhayetbbqimvoifzq.supabase.co/functions/v1/snow";
-      const TOKEN = decodeURIComponent(location.hash.replace(/^#/, ""));
-      const OWNER = TOKEN.startsWith("o.");
-      const KEY = "polaris-snow:" + TOKEN.slice(0, 40);
+    "use strict";
+    // On a developer's own machine the page can be pointed at a stand-in for testing.
+    const API =
+      (location.hostname === "localhost" && new URLSearchParams(location.search).get("api")) ||
+      "https://xjcxhayetbbqimvoifzq.supabase.co/functions/v1/snow";
+    const TOKEN = decodeURIComponent(location.hash.replace(/^#/, ""));
+    const OWNER = TOKEN.startsWith("o.");
+    const KEY = "polaris-snow:" + TOKEN.slice(0, 40);
 
-      const T = {
-        en: {
-          other: "Español",
-          loading: "Loading…",
-          stop: "Stop",
-          of: "of",
-          start: "START",
-          done: "DONE",
-          cleared_plow: "Plowed",
-          cleared_res: "Snow cleared",
-          salted: "Salted",
-          note: "Note for the office (optional)",
-          cannot: "Could not do this stop",
-          cannot_why: "Why could it not be done? (required)",
-          cannot_save: "Save: not done",
-          back: "Back",
-          maps: "Open in Maps",
-          notes: "Notes",
-          sop_btn: "How to do this job",
-          route_locked: "Take the truck photos above first. Your route shows when they are all in.",
-          route_locked_n: "stops waiting",
-          ask_btn: "Ask a question",
-          ask_ph: "Type your question. Example: Should I cut this back?",
-          ask_photo: "Add a photo",
-          ask_photo_ok: "Photo added",
-          ask_send: "Send question",
-          ask_wait: "Looking at it. One moment.",
-          ask_fail: "No answer right now. Do not cut. Ask your supervisor.",
-          ask_many: "Too many questions today. Ask your supervisor.",
-          ask_note: "If the answer is not clear, ask your supervisor before you cut.",
-          v_go_ahead: "Yes",
-          v_do_not: "No, do not do it",
-          v_ask_supervisor: "Ask your supervisor first",
-          yards: "Yards of mulch used (roughly)",
-          yards_first: "Type in roughly how many yards of mulch you used.",
-          sop_hide: "Hide the steps",
-          next: "Next",
-          waiting: "Not started",
-          on_site: "On site",
-          finished: "Done",
-          missed: "Not done",
-          salt_regular: "SALT this stop",
-          added: "Added from",
-          go_next: "GO HERE NEXT",
-          instr: "READ THIS FIRST",
-          instr_ok: "I read it",
-          scope: "SCOPE OF WORK",
-          pt_commercial: "COMMERCIAL",
-          pt_residential: "RESIDENTIAL",
-          pt_commercial_why:
-            "Complete care every visit: mow, trim, edge, weeds pulled in every bed, blow off.",
-          pt_residential_why: "Mowing only. Pull weeds only if the instructions say so.",
-          files: "PLANS AND FILES",
-          file_wait: "Opening…",
-          file_fail: "Could not open the file. Check your signal and try again.",
-          scope_qty: "Quantity",
-          span_day: "Day",
-          done_today: "DONE FOR TODAY",
-          done_today_why: "Tap JOB FINISHED if the whole job is done today.",
-          job_finished: "JOB FINISHED",
-          job_finished_why: "Finishes the job in Jobber.",
-          instr_wait: "Read the instructions above and tap I read it. Then you can start.",
-          photo_needed: "A photo is required to prove this instruction was done.",
-          photo_proof: "Photo: proof the instruction was done",
-          yard_front: "Photo: the WHOLE front yard",
-          yard_back: "Photo: the WHOLE back yard",
-          yard_why: "Every visit needs a photo of the whole front yard and the whole back yard.",
-          photo_take: "Take photo",
-          photo_sending: "Sending photo…",
-          photo_fail: "The photo did not send. Check your signal and try again.",
-          walk_start: "TRUCK PHOTOS BEFORE YOU START",
-          walk_end: "END OF DAY: TRUCK PHOTOS BEFORE YOU FINISH",
-          walk_trailer_yes: "With trailer",
-          walk_trailer_no: "No trailer today",
-          walk_note_q:
-            "Anything about your truck, trailer or machines your manager should know? (optional)",
-          walk_note_send: "Send note",
-          walk_note_sent: "Note sent to your manager",
-          photo_optional: "Add a photo (optional)",
-          break_left: "left of your break",
-          break_over: "BREAK IS OVER",
-          break_taken: "break taken",
-          trailer_q: "Are you pulling a trailer today?",
-          yes: "Yes",
-          no: "No",
-          walk_wait: "Take the truck photos at the top of this page. Then you can start.",
-          walk_left: "photos left",
-          truck_front: "Truck: front",
-          truck_back: "Truck: back",
-          truck_left: "Truck: driver side",
-          truck_right: "Truck: passenger side",
-          truck_inside: "Truck: inside (clean, no garbage)",
-          trailer_front: "Trailer: front",
-          trailer_back: "Trailer: back",
-          trailer_left: "Trailer: driver side",
-          trailer_right: "Trailer: passenger side",
-          trailer_inside: "Trailer: inside (clean and organized)",
-          photo_first: "Take the required photos before DONE.",
-          photos: "Photos",
-          work_done: "Work done",
-          order_day: "Today's visits. Open each one and read it.",
-          break_out: "Start 30 minute break",
-          break_short: "☕ Break",
-          break_in: "BACK FROM BREAK",
-          on_break: "On break since",
-          break_due: "You have worked more than 6 hours. Take your required 30 minute break now.",
-          salt_special: "CALCIUM CHLORIDE ONLY. Do NOT use regular salt.",
-          crew_title: "Who is in the truck?",
-          crew_size: "Crew size, counting you",
-          crew_names: "Someone not on the list? Type their name",
-          crew_need:
-            "Pick at least one person who is clocked in. Not on the list? Scan the QR code at the shop first.",
-          crew_on: "on",
-          crew_move: "Move this person to your truck?",
-          crew_pick: "Tap everyone in the truck, yourself too",
-          crew_ph: "First and last name",
-          crew_none:
-            "Nobody is clocked in yet. Everyone must scan the QR code at the shop to start their clock. The route cannot start until then.",
-          crew_go: "Start route",
-          crew_change: "Crew",
-          finish: "FINISH ROUTE",
-          finished_route:
-            "Route finished. Thank you. Please remember to scan the QR code at the office to stop your clock, otherwise you will not get paid.",
-          left: "left",
-          saving: "No signal. Your taps are saved on this phone and will send when signal is back.",
-          pick: "Tick what you did before tapping DONE.",
-          why_nosalt: "No salt put down? Write why (required).",
-          bad_link: "This link does not work. Ask Brendan for a new one.",
-          expired: "This link has ended. Ask Brendan for a new one.",
-          closed: "The snow page is switched off right now.",
-          trouble: "Something went wrong. Pull down to reload.",
-          order: "Stops are in route order. Do them in this order.",
-          min: "min",
-          overview: "Storm overview",
-          not_opened: "Link not opened yet",
-          crew: "crew",
-          on_now: "On now",
-          all_done: "Finished",
-          stops_done: "stops done",
-          could_not: "Could not do",
-          since: "since",
-        },
-        es: {
-          other: "English",
-          loading: "Cargando…",
-          stop: "Parada",
-          of: "de",
-          start: "EMPEZAR",
-          done: "TERMINADO",
-          cleared_plow: "Nieve removida (plow)",
-          cleared_res: "Nieve removida",
-          salted: "Sal aplicada",
-          note: "Nota para la oficina (opcional)",
-          cannot: "No se pudo hacer esta parada",
-          cannot_why: "¿Por qué no se pudo hacer? (obligatorio)",
-          cannot_save: "Guardar: no se hizo",
-          back: "Atrás",
-          maps: "Abrir en Mapas",
-          notes: "Notas",
-          sop_btn: "Cómo hacer este trabajo",
-          route_locked:
-            "Primero toma las fotos de la troca de arriba. Tu ruta aparece cuando estén todas.",
-          route_locked_n: "paradas en espera",
-          ask_btn: "Hacer una pregunta",
-          ask_ph: "Escribe tu pregunta. Ejemplo: ¿Corto esta planta?",
-          ask_photo: "Agregar una foto",
-          ask_photo_ok: "Foto agregada",
-          ask_send: "Enviar pregunta",
-          ask_wait: "Revisando. Un momento.",
-          ask_fail: "No hay respuesta ahora. No cortes. Pregunta a tu supervisor.",
-          ask_many: "Demasiadas preguntas hoy. Pregunta a tu supervisor.",
-          ask_note: "Si la respuesta no es clara, pregunta a tu supervisor antes de cortar.",
-          v_go_ahead: "Sí",
-          v_do_not: "No, no lo hagas",
-          v_ask_supervisor: "Pregunta primero a tu supervisor",
-          yards: "Yardas de mulch usadas (más o menos)",
-          yards_first: "Escribe más o menos cuántas yardas de mulch usaste.",
-          sop_hide: "Ocultar los pasos",
-          next: "Siguiente",
-          waiting: "Sin empezar",
-          on_site: "En el sitio",
-          finished: "Terminado",
-          missed: "No se hizo",
-          salt_regular: "Aplicar SAL en esta parada",
-          added: "Agregada de",
-          go_next: "VAYA AQUÍ AHORA",
-          instr: "LEE ESTO PRIMERO",
-          instr_ok: "Ya lo leí",
-          scope: "TRABAJO A HACER",
-          pt_commercial: "COMERCIAL",
-          pt_residential: "RESIDENCIAL",
-          pt_commercial_why:
-            "Cuidado completo en cada visita: cortar, recortar, orillar, sacar la hierba mala de todas las camas, soplar.",
-          pt_residential_why:
-            "Solo cortar el pasto. Sacar la hierba mala solo si las instrucciones lo dicen.",
-          files: "PLANOS Y ARCHIVOS",
-          file_wait: "Abriendo…",
-          file_fail: "No se pudo abrir el archivo. Revisa tu señal y vuelve a intentar.",
-          scope_qty: "Cantidad",
-          span_day: "Día",
-          done_today: "TERMINADO POR HOY",
-          done_today_why: "Toca TRABAJO TERMINADO si todo el trabajo quedó hoy.",
-          job_finished: "TRABAJO TERMINADO",
-          job_finished_why: "Termina el trabajo en Jobber.",
-          instr_wait: "Lee las instrucciones de arriba y toca Ya lo leí. Después puedes empezar.",
-          photo_needed: "Se necesita una foto para comprobar que se hizo esta instrucción.",
-          photo_proof: "Foto: prueba de que se hizo la instrucción",
-          yard_front: "Foto: TODO el jardín de enfrente",
-          yard_back: "Foto: TODO el jardín de atrás",
-          yard_why:
-            "Cada visita necesita una foto de todo el jardín de enfrente y de todo el de atrás.",
-          photo_take: "Tomar foto",
-          photo_sending: "Enviando foto…",
-          photo_fail: "La foto no se envió. Revisa tu señal e intenta otra vez.",
-          walk_start: "FOTOS DE LA CAMIONETA ANTES DE EMPEZAR",
-          walk_end: "FIN DEL DÍA: FOTOS DE LA CAMIONETA ANTES DE TERMINAR",
-          walk_trailer_yes: "Con tráiler",
-          walk_trailer_no: "Sin tráiler hoy",
-          walk_note_q:
-            "¿Algo de la camioneta, el tráiler o las máquinas que su jefe deba saber? (opcional)",
-          walk_note_send: "Enviar nota",
-          walk_note_sent: "Nota enviada a su jefe",
-          photo_optional: "Agregar una foto (opcional)",
-          break_left: "quedan de su descanso",
-          break_over: "SE ACABÓ EL DESCANSO",
-          break_taken: "descanso tomado",
-          trailer_q: "¿Llevan tráiler hoy?",
-          yes: "Sí",
-          no: "No",
-          walk_wait:
-            "Tomen las fotos de la camioneta al inicio de esta página. Después pueden empezar.",
-          walk_left: "fotos faltan",
-          truck_front: "Camioneta: frente",
-          truck_back: "Camioneta: atrás",
-          truck_left: "Camioneta: lado del chofer",
-          truck_right: "Camioneta: lado del pasajero",
-          truck_inside: "Camioneta: interior (limpia, sin basura)",
-          trailer_front: "Tráiler: frente",
-          trailer_back: "Tráiler: atrás",
-          trailer_left: "Tráiler: lado del chofer",
-          trailer_right: "Tráiler: lado del pasajero",
-          trailer_inside: "Tráiler: interior (limpio y ordenado)",
-          photo_first: "Tomen las fotos requeridas antes de TERMINADO.",
-          photos: "Fotos",
-          work_done: "Trabajo hecho",
-          order_day: "Las visitas de hoy. Abre cada una y léela.",
-          break_out: "Empezar descanso de 30 minutos",
-          break_short: "☕ Descanso",
-          break_in: "REGRESÉ DEL DESCANSO",
-          on_break: "En descanso desde",
-          break_due:
-            "Llevan más de 6 horas trabajando. Tomen ahora su descanso obligatorio de 30 minutos.",
-          salt_special: "SOLO CLORURO DE CALCIO. NO use sal regular.",
-          crew_title: "¿Quién va en la camioneta?",
-          crew_size: "Tamaño del equipo, contándote a ti",
-          crew_names: "¿Alguien no está en la lista? Escribe su nombre",
-          crew_need:
-            "Elige al menos una persona que marcó entrada. ¿No estás en la lista? Escanea primero el código QR en el taller.",
-          crew_on: "en",
-          crew_move: "¿Pasar a esta persona a tu camioneta?",
-          crew_pick: "Toca a todos los que van en la camioneta, tú también",
-          crew_ph: "Nombre y apellido",
-          crew_none:
-            "Nadie ha marcado entrada todavía. Todos deben escanear el código QR en el taller para empezar su reloj. La ruta no puede empezar hasta entonces.",
-          crew_go: "Empezar ruta",
-          crew_change: "Equipo",
-          finish: "TERMINAR RUTA",
-          finished_route:
-            "Ruta terminada. Gracias. Recuerda escanear el código QR en la oficina para parar tu reloj; si no, no se te pagará.",
-          left: "faltan",
-          saving:
-            "Sin señal. Tus toques están guardados en este teléfono y se enviarán cuando vuelva la señal.",
-          pick: "Marca lo que hiciste antes de tocar TERMINADO.",
-          why_nosalt: "¿No se aplicó sal? Escribe por qué (obligatorio).",
-          bad_link: "Este enlace no funciona. Pídele uno nuevo a Brendan.",
-          expired: "Este enlace ya terminó. Pídele uno nuevo a Brendan.",
-          closed: "La página de nieve está apagada en este momento.",
-          trouble: "Algo salió mal. Desliza hacia abajo para recargar.",
-          order: "Las paradas están en orden de ruta. Hazlas en este orden.",
-          min: "min",
-          overview: "Resumen de la tormenta",
-          not_opened: "Enlace sin abrir",
-          crew: "equipo",
-          on_now: "Ahora en",
-          all_done: "Terminada",
-          stops_done: "paradas hechas",
-          could_not: "No se pudo",
-          since: "desde",
-        },
-      };
-      const store = {
-        get(k, d) {
-          try {
-            const v = localStorage.getItem(KEY + ":" + k);
-            return v === null ? d : JSON.parse(v);
-          } catch {
-            return d;
-          }
-        },
-        set(k, v) {
-          try {
-            localStorage.setItem(KEY + ":" + k, JSON.stringify(v));
-          } catch { /* private window */ }
-        },
-      };
-      let lang = (() => {
+    const T = {
+      en: {
+        other: "Español",
+        loading: "Loading…",
+        stop: "Stop",
+        of: "of",
+        start: "START",
+        done: "DONE",
+        cleared_plow: "Plowed",
+        cleared_res: "Snow cleared",
+        salted: "Salted",
+        note: "Note for the office (optional)",
+        cannot: "Could not do this stop",
+        cannot_why: "Why could it not be done? (required)",
+        cannot_save: "Save: not done",
+        back: "Back",
+        maps: "Open in Maps",
+        notes: "Notes",
+        sop_btn: "How to do this job",
+        route_locked: "Take the truck photos above first. Your route shows when they are all in.",
+        route_locked_n: "stops waiting",
+        ask_btn: "Ask a question",
+        ask_ph: "Type your question. Example: Should I cut this back?",
+        ask_photo: "Add a photo",
+        ask_photo_ok: "Photo added",
+        ask_send: "Send question",
+        ask_wait: "Looking at it. One moment.",
+        ask_fail: "No answer right now. Do not cut. Ask your supervisor.",
+        ask_many: "Too many questions today. Ask your supervisor.",
+        ask_note: "If the answer is not clear, ask your supervisor before you cut.",
+        v_go_ahead: "Yes",
+        v_do_not: "No, do not do it",
+        v_ask_supervisor: "Ask your supervisor first",
+        yards: "Yards of mulch used (roughly)",
+        yards_first: "Type in roughly how many yards of mulch you used.",
+        sop_hide: "Hide the steps",
+        next: "Next",
+        waiting: "Not started",
+        on_site: "On site",
+        bud: "Time on site",
+        bud_left: "left",
+        bud_over: "Over by",
+        bud_took: "Took",
+        bud_of: "of",
+        finished: "Done",
+        missed: "Not done",
+        salt_regular: "SALT this stop",
+        added: "Added from",
+        go_next: "GO HERE NEXT",
+        instr: "READ THIS FIRST",
+        instr_ok: "I read it",
+        scope: "SCOPE OF WORK",
+        pt_commercial: "COMMERCIAL",
+        pt_residential: "RESIDENTIAL",
+        pt_commercial_why:
+          "Complete care every visit: mow, trim, edge, weeds pulled in every bed, blow off.",
+        pt_residential_why: "Mowing only. Pull weeds only if the instructions say so.",
+        files: "PLANS AND FILES",
+        file_wait: "Opening…",
+        file_fail: "Could not open the file. Check your signal and try again.",
+        scope_qty: "Quantity",
+        span_day: "Day",
+        done_today: "DONE FOR TODAY",
+        done_today_why: "Tap JOB FINISHED if the whole job is done today.",
+        job_finished: "JOB FINISHED",
+        job_finished_why: "Finishes the job in Jobber.",
+        instr_wait: "Read the instructions above and tap I read it. Then you can start.",
+        photo_needed: "A photo is required to prove this instruction was done.",
+        photo_proof: "Photo: proof the instruction was done",
+        yard_front: "Photo: the WHOLE front yard",
+        yard_back: "Photo: the WHOLE back yard",
+        yard_why: "Every visit needs a photo of the whole front yard and the whole back yard.",
+        photo_take: "Take photo",
+        photo_sending: "Sending photo…",
+        photo_fail: "The photo did not send. Check your signal and try again.",
+        walk_start: "TRUCK PHOTOS BEFORE YOU START",
+        walk_end: "END OF DAY: TRUCK PHOTOS BEFORE YOU FINISH",
+        walk_trailer_yes: "With trailer",
+        walk_trailer_no: "No trailer today",
+        walk_note_q:
+          "Anything about your truck, trailer or machines your manager should know? (optional)",
+        walk_note_send: "Send note",
+        walk_note_sent: "Note sent to your manager",
+        photo_optional: "Add a photo (optional)",
+        break_left: "left of your break",
+        break_over: "BREAK IS OVER",
+        break_taken: "break taken",
+        trailer_q: "Are you pulling a trailer today?",
+        yes: "Yes",
+        no: "No",
+        walk_wait: "Take the truck photos at the top of this page. Then you can start.",
+        walk_left: "photos left",
+        truck_front: "Truck: front",
+        truck_back: "Truck: back",
+        truck_left: "Truck: driver side",
+        truck_right: "Truck: passenger side",
+        truck_inside: "Truck: inside (clean, no garbage)",
+        trailer_front: "Trailer: front",
+        trailer_back: "Trailer: back",
+        trailer_left: "Trailer: driver side",
+        trailer_right: "Trailer: passenger side",
+        trailer_inside: "Trailer: inside (clean and organized)",
+        photo_first: "Take the required photos before DONE.",
+        photos: "Photos",
+        work_done: "Work done",
+        order_day: "Today's visits. Open each one and read it.",
+        break_out: "Start 30 minute break",
+        break_short: "☕ Break",
+        break_in: "BACK FROM BREAK",
+        on_break: "On break since",
+        break_due: "You have worked more than 6 hours. Take your required 30 minute break now.",
+        salt_special: "CALCIUM CHLORIDE ONLY. Do NOT use regular salt.",
+        crew_title: "Who is in the truck?",
+        crew_size: "Crew size, counting you",
+        crew_names: "Someone not on the list? Type their name",
+        crew_need:
+          "Pick at least one person who is clocked in. Not on the list? Scan the QR code at the shop first.",
+        crew_on: "on",
+        crew_move: "Move this person to your truck?",
+        crew_pick: "Tap everyone in the truck, yourself too",
+        crew_ph: "First and last name",
+        crew_none:
+          "Nobody is clocked in yet. Everyone must scan the QR code at the shop to start their clock. The route cannot start until then.",
+        crew_go: "Start route",
+        crew_change: "Crew",
+        finish: "FINISH ROUTE",
+        finished_route:
+          "Route finished. Thank you. Please remember to scan the QR code at the office to stop your clock, otherwise you will not get paid.",
+        left: "left",
+        saving: "No signal. Your taps are saved on this phone and will send when signal is back.",
+        pick: "Tick what you did before tapping DONE.",
+        why_nosalt: "No salt put down? Write why (required).",
+        bad_link: "This link does not work. Ask Brendan for a new one.",
+        expired: "This link has ended. Ask Brendan for a new one.",
+        closed: "The snow page is switched off right now.",
+        trouble: "Something went wrong. Pull down to reload.",
+        order: "Stops are in route order. Do them in this order.",
+        min: "min",
+        overview: "Storm overview",
+        not_opened: "Link not opened yet",
+        crew: "crew",
+        on_now: "On now",
+        all_done: "Finished",
+        stops_done: "stops done",
+        could_not: "Could not do",
+        since: "since",
+      },
+      es: {
+        other: "English",
+        loading: "Cargando…",
+        stop: "Parada",
+        of: "de",
+        start: "EMPEZAR",
+        done: "TERMINADO",
+        cleared_plow: "Nieve removida (plow)",
+        cleared_res: "Nieve removida",
+        salted: "Sal aplicada",
+        note: "Nota para la oficina (opcional)",
+        cannot: "No se pudo hacer esta parada",
+        cannot_why: "¿Por qué no se pudo hacer? (obligatorio)",
+        cannot_save: "Guardar: no se hizo",
+        back: "Atrás",
+        maps: "Abrir en Mapas",
+        notes: "Notas",
+        sop_btn: "Cómo hacer este trabajo",
+        route_locked:
+          "Primero toma las fotos de la troca de arriba. Tu ruta aparece cuando estén todas.",
+        route_locked_n: "paradas en espera",
+        ask_btn: "Hacer una pregunta",
+        ask_ph: "Escribe tu pregunta. Ejemplo: ¿Corto esta planta?",
+        ask_photo: "Agregar una foto",
+        ask_photo_ok: "Foto agregada",
+        ask_send: "Enviar pregunta",
+        ask_wait: "Revisando. Un momento.",
+        ask_fail: "No hay respuesta ahora. No cortes. Pregunta a tu supervisor.",
+        ask_many: "Demasiadas preguntas hoy. Pregunta a tu supervisor.",
+        ask_note: "Si la respuesta no es clara, pregunta a tu supervisor antes de cortar.",
+        v_go_ahead: "Sí",
+        v_do_not: "No, no lo hagas",
+        v_ask_supervisor: "Pregunta primero a tu supervisor",
+        yards: "Yardas de mulch usadas (más o menos)",
+        yards_first: "Escribe más o menos cuántas yardas de mulch usaste.",
+        sop_hide: "Ocultar los pasos",
+        next: "Siguiente",
+        waiting: "Sin empezar",
+        on_site: "En el sitio",
+        bud: "Tiempo en el sitio",
+        bud_left: "restantes",
+        bud_over: "Pasados por",
+        bud_took: "Tomó",
+        bud_of: "de",
+        finished: "Terminado",
+        missed: "No se hizo",
+        salt_regular: "Aplicar SAL en esta parada",
+        added: "Agregada de",
+        go_next: "VAYA AQUÍ AHORA",
+        instr: "LEE ESTO PRIMERO",
+        instr_ok: "Ya lo leí",
+        scope: "TRABAJO A HACER",
+        pt_commercial: "COMERCIAL",
+        pt_residential: "RESIDENCIAL",
+        pt_commercial_why:
+          "Cuidado completo en cada visita: cortar, recortar, orillar, sacar la hierba mala de todas las camas, soplar.",
+        pt_residential_why:
+          "Solo cortar el pasto. Sacar la hierba mala solo si las instrucciones lo dicen.",
+        files: "PLANOS Y ARCHIVOS",
+        file_wait: "Abriendo…",
+        file_fail: "No se pudo abrir el archivo. Revisa tu señal y vuelve a intentar.",
+        scope_qty: "Cantidad",
+        span_day: "Día",
+        done_today: "TERMINADO POR HOY",
+        done_today_why: "Toca TRABAJO TERMINADO si todo el trabajo quedó hoy.",
+        job_finished: "TRABAJO TERMINADO",
+        job_finished_why: "Termina el trabajo en Jobber.",
+        instr_wait: "Lee las instrucciones de arriba y toca Ya lo leí. Después puedes empezar.",
+        photo_needed: "Se necesita una foto para comprobar que se hizo esta instrucción.",
+        photo_proof: "Foto: prueba de que se hizo la instrucción",
+        yard_front: "Foto: TODO el jardín de enfrente",
+        yard_back: "Foto: TODO el jardín de atrás",
+        yard_why: "Cada visita necesita una foto de todo el jardín de enfrente y de todo el de atrás.",
+        photo_take: "Tomar foto",
+        photo_sending: "Enviando foto…",
+        photo_fail: "La foto no se envió. Revisa tu señal e intenta otra vez.",
+        walk_start: "FOTOS DE LA CAMIONETA ANTES DE EMPEZAR",
+        walk_end: "FIN DEL DÍA: FOTOS DE LA CAMIONETA ANTES DE TERMINAR",
+        walk_trailer_yes: "Con tráiler",
+        walk_trailer_no: "Sin tráiler hoy",
+        walk_note_q:
+          "¿Algo de la camioneta, el tráiler o las máquinas que su jefe deba saber? (opcional)",
+        walk_note_send: "Enviar nota",
+        walk_note_sent: "Nota enviada a su jefe",
+        photo_optional: "Agregar una foto (opcional)",
+        break_left: "quedan de su descanso",
+        break_over: "SE ACABÓ EL DESCANSO",
+        break_taken: "descanso tomado",
+        trailer_q: "¿Llevan tráiler hoy?",
+        yes: "Sí",
+        no: "No",
+        walk_wait: "Tomen las fotos de la camioneta al inicio de esta página. Después pueden empezar.",
+        walk_left: "fotos faltan",
+        truck_front: "Camioneta: frente",
+        truck_back: "Camioneta: atrás",
+        truck_left: "Camioneta: lado del chofer",
+        truck_right: "Camioneta: lado del pasajero",
+        truck_inside: "Camioneta: interior (limpia, sin basura)",
+        trailer_front: "Tráiler: frente",
+        trailer_back: "Tráiler: atrás",
+        trailer_left: "Tráiler: lado del chofer",
+        trailer_right: "Tráiler: lado del pasajero",
+        trailer_inside: "Tráiler: interior (limpio y ordenado)",
+        photo_first: "Tomen las fotos requeridas antes de TERMINADO.",
+        photos: "Fotos",
+        work_done: "Trabajo hecho",
+        order_day: "Las visitas de hoy. Abre cada una y léela.",
+        break_out: "Empezar descanso de 30 minutos",
+        break_short: "☕ Descanso",
+        break_in: "REGRESÉ DEL DESCANSO",
+        on_break: "En descanso desde",
+        break_due:
+          "Llevan más de 6 horas trabajando. Tomen ahora su descanso obligatorio de 30 minutos.",
+        salt_special: "SOLO CLORURO DE CALCIO. NO use sal regular.",
+        crew_title: "¿Quién va en la camioneta?",
+        crew_size: "Tamaño del equipo, contándote a ti",
+        crew_names: "¿Alguien no está en la lista? Escribe su nombre",
+        crew_need:
+          "Elige al menos una persona que marcó entrada. ¿No estás en la lista? Escanea primero el código QR en el taller.",
+        crew_on: "en",
+        crew_move: "¿Pasar a esta persona a tu camioneta?",
+        crew_pick: "Toca a todos los que van en la camioneta, tú también",
+        crew_ph: "Nombre y apellido",
+        crew_none:
+          "Nadie ha marcado entrada todavía. Todos deben escanear el código QR en el taller para empezar su reloj. La ruta no puede empezar hasta entonces.",
+        crew_go: "Empezar ruta",
+        crew_change: "Equipo",
+        finish: "TERMINAR RUTA",
+        finished_route:
+          "Ruta terminada. Gracias. Recuerda escanear el código QR en la oficina para parar tu reloj; si no, no se te pagará.",
+        left: "faltan",
+        saving:
+          "Sin señal. Tus toques están guardados en este teléfono y se enviarán cuando vuelva la señal.",
+        pick: "Marca lo que hiciste antes de tocar TERMINADO.",
+        why_nosalt: "¿No se aplicó sal? Escribe por qué (obligatorio).",
+        bad_link: "Este enlace no funciona. Pídele uno nuevo a Brendan.",
+        expired: "Este enlace ya terminó. Pídele uno nuevo a Brendan.",
+        closed: "La página de nieve está apagada en este momento.",
+        trouble: "Algo salió mal. Desliza hacia abajo para recargar.",
+        order: "Las paradas están en orden de ruta. Hazlas en este orden.",
+        min: "min",
+        overview: "Resumen de la tormenta",
+        not_opened: "Enlace sin abrir",
+        crew: "equipo",
+        on_now: "Ahora en",
+        all_done: "Terminada",
+        stops_done: "paradas hechas",
+        could_not: "No se pudo",
+        since: "desde",
+      },
+    };
+    const store = {
+      get(k, d) {
         try {
-          return localStorage.getItem("polaris-snow-lang") || "en";
+          const v = localStorage.getItem(KEY + ":" + k);
+          return v === null ? d : JSON.parse(v);
         } catch {
-          return "en";
+          return d;
         }
-      })();
-      const t = (k) => T[lang][k] ?? T.en[k] ?? k;
-      let sopShown = null;
-      // Commercial or residential, from the property in Jobber, on a maintenance stop.
-      const PT_COLOR = { commercial: "#1a66d1", residential: "#c62828" };
-      const ptKind = (s) => {
-        const v = String(s.property_type || "").toLowerCase();
-        return v === "commercial" || v === "residential" ? v : null;
-      };
-      const ptChip = (s) => {
-        const k = ptKind(s);
-        return k
-          ? el("span", {
-            style: `display:inline-block;background:${PT_COLOR[k]};color:#fff;font-weight:800;` +
-              "font-size:12px;letter-spacing:.04em;border-radius:999px;padding:2px 10px;margin-bottom:4px",
-          }, t(`pt_${k}`))
-          : "";
-      };
-      // A plan or file opens in a new tab with a link that lasts an hour. The tab is opened
-      // at the tap, so the phone does not block it, and pointed at the file once the link comes.
-      let fileBusy = null, fileError = false;
-      async function openFile(id) {
-        const win = window.open("", "_blank");
-        fileBusy = id;
-        fileError = false;
-        render();
-        let out = null;
+      },
+      set(k, v) {
         try {
-          out = await call({ action: "file", file: id });
-        } catch { /* no signal */ }
-        fileBusy = null;
-        if (out && out.ok && out.url) {
-          if (win) win.location.href = out.url;
-          else location.href = out.url;
-        } else {
-          if (win) win.close();
-          fileError = true;
-        }
-        render();
+          localStorage.setItem(KEY + ":" + k, JSON.stringify(v));
+        } catch { /* private window */ }
+      },
+    };
+    let lang = (() => {
+      try {
+        return localStorage.getItem("polaris-snow-lang") || "en";
+      } catch {
+        return "en";
       }
-      let unlocking = false;
-      // A question from a stop: asked while online, answered on the spot, never queued.
-      const askState = {
-        open: null,
-        text: "",
-        image: null,
-        busy: false,
-        error: null,
-        answer: null,
-      };
-      async function sendAsk(position) {
-        if (askState.busy || !(askState.text.trim() || askState.image)) return;
-        askState.busy = true;
-        askState.error = null;
-        askState.answer = null;
-        render();
-        try {
-          const out = await call({
-            action: "ask",
-            position,
-            question: askState.text.trim(),
-            image: askState.image,
-            lang,
+    })();
+    const t = (k) => T[lang][k] ?? T.en[k] ?? k;
+    let sopShown = null;
+    // Commercial or residential, from the property in Jobber, on a maintenance stop.
+    const PT_COLOR = { commercial: "#1a66d1", residential: "#c62828" };
+    const ptKind = (s) => {
+      const v = String(s.property_type || "").toLowerCase();
+      return v === "commercial" || v === "residential" ? v : null;
+    };
+    const ptChip = (s) => {
+      const k = ptKind(s);
+      return k
+        ? el("span", {
+          style: `display:inline-block;background:${PT_COLOR[k]};color:#fff;font-weight:800;` +
+            "font-size:12px;letter-spacing:.04em;border-radius:999px;padding:2px 10px;margin-bottom:4px",
+        }, t(`pt_${k}`))
+        : "";
+    };
+    // A plan or file opens in a new tab with a link that lasts an hour. The tab is opened
+    // at the tap, so the phone does not block it, and pointed at the file once the link comes.
+    let fileBusy = null, fileError = false;
+    async function openFile(id) {
+      const win = window.open("", "_blank");
+      fileBusy = id;
+      fileError = false;
+      render();
+      let out = null;
+      try {
+        out = await call({ action: "file", file: id });
+      } catch { /* no signal */ }
+      fileBusy = null;
+      if (out && out.ok && out.url) {
+        if (win) win.location.href = out.url;
+        else location.href = out.url;
+      } else {
+        if (win) win.close();
+        fileError = true;
+      }
+      render();
+    }
+    let unlocking = false;
+    // A question from a stop: asked while online, answered on the spot, never queued.
+    const askState = {
+      open: null,
+      text: "",
+      image: null,
+      busy: false,
+      error: null,
+      answer: null,
+    };
+    async function sendAsk(position) {
+      if (askState.busy || !(askState.text.trim() || askState.image)) return;
+      askState.busy = true;
+      askState.error = null;
+      askState.answer = null;
+      render();
+      try {
+        const out = await call({
+          action: "ask",
+          position,
+          question: askState.text.trim(),
+          image: askState.image,
+          lang,
+        });
+        if (out && out.ok && out.answer) {
+          askState.answer = out.answer;
+          askState.text = "";
+          askState.image = null;
+        } else askState.error = out && out.code === "too_many" ? "ask_many" : "ask_fail";
+      } catch {
+        askState.error = "ask_fail";
+      }
+      askState.busy = false;
+      render();
+    }
+    let run = null,
+      overview = null,
+      open = null,
+      draft = {},
+      cannotFor = null,
+      queue = store.get("queue", []);
+    let offline = false, flushing = false;
+
+    const el = (tag, props, ...kids) => {
+      const e = document.createElement(tag);
+      for (const [k, v] of Object.entries(props || {})) {
+        if (k === "class") e.className = v;
+        else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+        else if (v !== false && v != null) e.setAttribute(k, v === true ? "" : v);
+      }
+      for (const kid of kids.flat()) if (kid != null && kid !== false) e.append(kid);
+      return e;
+    };
+    const clock = (iso) =>
+      iso ? new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "";
+    const mins = (a, b) => Math.max(0, Math.round((new Date(b) - new Date(a)) / 60000));
+    // The budgeted time on site for a stop: man-hours for the visit over the crew size.
+    // Drive time is not in it. None for a stop with no figure or one booked over days.
+    function budMin(s) {
+      const h = Number(s.budget_hours);
+      if (!(h > 0) || s.span_days > 1) return null;
+      return Math.max(1, Math.round((h * 60) / Math.max(1, s.crew_size || run.crew_size || 2)));
+    }
+    const hm = (m) => {
+      m = Math.abs(Math.round(m));
+      const h = Math.floor(m / 60), r = m % 60;
+      return h ? `${h} h${r ? ` ${r} min` : ""}` : `${r} min`;
+    };
+    function budBox(s) {
+      const b = budMin(s);
+      if (!b) return "";
+      if (s.outcome === "done" && s.started_at && s.done_at) {
+        const used = mins(s.started_at, s.done_at);
+        return el(
+          "div",
+          { class: "bud " + (used > b ? "over" : "ok") },
+          `⏱ ${t("bud_took")} ${hm(used)} ${t("bud_of")} ${hm(b)}`,
+        );
+      }
+      if (s.outcome) return "";
+      if (!s.started_at) return el("div", { class: "bud" }, `⏱ ${t("bud")}: ${hm(b)}`);
+      const box = el("div", { class: "bud live", "data-start": s.started_at, "data-min": b });
+      budFill(box);
+      return box;
+    }
+    function budFill(box) {
+      const b = Number(box.dataset.min);
+      const used = (Date.now() - new Date(box.dataset.start)) / 60000;
+      const pct = Math.min(100, Math.max(0, (used / b) * 100));
+      const over = used > b;
+      box.className = "bud live" + (over ? " over" : pct >= 80 ? " warn" : "");
+      box.replaceChildren(
+        el(
+          "div",
+          { class: "budtxt" },
+          over ? `⏱ ${t("bud_over")} ${hm(used - b)}` : `⏱ ${hm(b - used)} ${t("bud_left")}`,
+          el("span", {}, `${Math.round((used / b) * 100)}%`),
+        ),
+        el("div", { class: "budbar" }, el("i", { style: `width:${pct}%` })),
+      );
+    }
+    setInterval(() => document.querySelectorAll(".bud.live").forEach(budFill), 15000);
+
+    async function call(body) {
+      const res = await fetch(API, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ t: TOKEN, ...body }),
+      });
+      const out = await res.json().catch(() => ({ ok: false, code: "server_error" }));
+      return out;
+    }
+    function where() {
+      return new Promise((resolve) => {
+        if (!navigator.geolocation) return resolve({});
+        const timer = setTimeout(() => resolve({}), 4500);
+        navigator.geolocation.getCurrentPosition((p) => {
+          clearTimeout(timer);
+          resolve({
+            lat: p.coords.latitude,
+            lon: p.coords.longitude,
+            accuracy: p.coords.accuracy,
           });
-          if (out && out.ok && out.answer) {
-            askState.answer = out.answer;
-            askState.text = "";
-            askState.image = null;
-          } else askState.error = out && out.code === "too_many" ? "ask_many" : "ask_fail";
-        } catch {
-          askState.error = "ask_fail";
-        }
-        askState.busy = false;
-        render();
+        }, () => {
+          clearTimeout(timer);
+          resolve({});
+        }, { enableHighAccuracy: true, timeout: 4000, maximumAge: 30000 });
+      });
+    }
+    // A tap changes the screen at once, is saved on the phone, and is sent in order.
+    async function tap(action, body) {
+      const at = new Date().toISOString();
+      apply(action, { ...body, at });
+      render();
+      const gps = await where();
+      queue.push({ action, ...body, ...gps, at });
+      store.set("queue", queue);
+      flush();
+    }
+    function apply(action, b) {
+      if (!run) return;
+      const s = run.stops.find((x) => x.position === b.position);
+      if (action === "crew") {
+        run.crew_size = b.size;
+        run.crew_names = b.label || b.names || null;
+        run.crew_worker_ids = b.workers || [];
       }
-      let run = null,
-        overview = null,
-        open = null,
-        draft = {},
-        cannotFor = null,
-        queue = store.get("queue", []);
-      let offline = false, flushing = false;
-
-      const el = (tag, props, ...kids) => {
-        const e = document.createElement(tag);
-        for (const [k, v] of Object.entries(props || {})) {
-          if (k === "class") e.className = v;
-          else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
-          else if (v !== false && v != null) e.setAttribute(k, v === true ? "" : v);
+      if (action === "start" && s && !s.started_at) s.started_at = b.at;
+      if (action === "done" && s) {
+        s.started_at = s.started_at || b.at;
+        s.done_at = s.done_at || b.at;
+        s.cleared = !!b.cleared;
+        s.salted = !!b.salted;
+        s.driver_note = b.note || null;
+        s.outcome = b.cleared || b.salted ? "done" : "not_done";
+        if (b.finished) s.last_day = true;
+      }
+      if (action === "finish") run.finished_at = run.finished_at || b.at;
+      if (action === "seen" && s) s.instructions_seen = true;
+      if (action === "trailer" && run.walk) run.walk.trailer = !!b.trailer;
+      if (action === "break_out") run.on_break_since = run.on_break_since || b.at;
+      if (action === "break_in" && run.on_break_since) {
+        run.on_break_since = null;
+        run.breaks_taken = (run.breaks_taken || 0) + 1;
+      }
+    }
+    // A photo is made small on the phone, then sent right away: it is too big to wait in line.
+    let photoBusy = null, photoError = null;
+    function shrink(file) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+          const c = document.createElement("canvas");
+          c.width = Math.round(img.width * k);
+          c.height = Math.round(img.height * k);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(img.src);
+          resolve(c.toDataURL("image/jpeg", 0.8));
+        };
+        img.onerror = reject;
+        img.src = URL.createObjectURL(file);
+      });
+    }
+    // What the walk-around still needs: the truck, the trailer if there is one,
+    // and at the end of the day the inside of the truck.
+    function walkNeed(which) {
+      const w = run.walk || {};
+      if (!w.required) return { ok: true, left: [], need: [] };
+      const need = ["truck_front", "truck_back", "truck_left", "truck_right"];
+      if (w.trailer) {
+        need.push(
+          "trailer_front",
+          "trailer_back",
+          "trailer_left",
+          "trailer_right",
+          "trailer_inside",
+        );
+      }
+      if (which === "end") need.push("truck_inside");
+      const have = w[which + "_have"] || [];
+      const left = need.filter((x) => !have.includes(x));
+      return { ok: w.trailer != null && left.length === 0, left, need };
+    }
+    const noteSent = {}, noteDraft = {};
+    // the break counts down from 30 minutes, and says so when it is over
+    let breakBuzzed = null;
+    function breakText() {
+      if (!run || !run.on_break_since) return "";
+      const left = (run.break_minutes || 30) * 60 -
+        Math.floor((Date.now() - new Date(run.on_break_since)) / 1000);
+      if (left <= 0) {
+        if (breakBuzzed !== run.on_break_since) {
+          breakBuzzed = run.on_break_since;
+          try {
+            navigator.vibrate?.([400, 200, 400, 200, 400]);
+          } catch { /* no vibration on this phone */ }
         }
-        for (const kid of kids.flat()) if (kid != null && kid !== false) e.append(kid);
-        return e;
-      };
-      const clock = (iso) =>
-        iso ? new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "";
-      const mins = (a, b) => Math.max(0, Math.round((new Date(b) - new Date(a)) / 60000));
-
-      async function call(body) {
-        const res = await fetch(API, {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ t: TOKEN, ...body }),
+        return t("break_over");
+      }
+      const m = Math.floor(left / 60), sec = String(left % 60).padStart(2, "0");
+      return `${m}:${sec} ${t("break_left")}`;
+    }
+    setInterval(() => {
+      const box = document.getElementById("breakclock");
+      if (box) box.textContent = breakText();
+    }, 1000);
+    function walkCard(which) {
+      const w = run.walk || {};
+      const { left, need } = walkNeed(which);
+      const box = el("div", { class: "banner clock" }, el("div", {}, t("walk_" + which)));
+      const pick = (val, label) =>
+        el("button", {
+          class: "big" + (w.trailer === val ? " good" : ""),
+          type: "button",
+          style: "margin-top:8px",
+          onclick: () => tap("trailer", { trailer: val }),
+        }, (w.trailer === val ? "✓ " : "") + label);
+      if (which === "start" || w.trailer == null) {
+        box.append(
+          el("div", { style: "font-weight:400;margin-top:8px" }, t("trailer_q")),
+          pick(true, t("yes")),
+          pick(false, t("no")),
+        );
+      } else {
+        box.append(el(
+          "div",
+          { style: "font-weight:400;margin-top:8px" },
+          t(w.trailer ? "walk_trailer_yes" : "walk_trailer_no"),
+        ));
+      }
+      if (w.trailer == null) return box;
+      for (const slot of need) {
+        const key = which + ":" + slot;
+        const done = !left.includes(slot);
+        const picker = el("input", {
+          type: "file",
+          accept: "image/*",
+          capture: "environment",
+          style: "display:none",
         });
-        const out = await res.json().catch(() => ({ ok: false, code: "server_error" }));
-        return out;
-      }
-      function where() {
-        return new Promise((resolve) => {
-          if (!navigator.geolocation) return resolve({});
-          const timer = setTimeout(() => resolve({}), 4500);
-          navigator.geolocation.getCurrentPosition((p) => {
-            clearTimeout(timer);
-            resolve({
-              lat: p.coords.latitude,
-              lon: p.coords.longitude,
-              accuracy: p.coords.accuracy,
-            });
-          }, () => {
-            clearTimeout(timer);
-            resolve({});
-          }, { enableHighAccuracy: true, timeout: 4000, maximumAge: 30000 });
-        });
-      }
-      // A tap changes the screen at once, is saved on the phone, and is sent in order.
-      async function tap(action, body) {
-        const at = new Date().toISOString();
-        apply(action, { ...body, at });
-        render();
-        const gps = await where();
-        queue.push({ action, ...body, ...gps, at });
-        store.set("queue", queue);
-        flush();
-      }
-      function apply(action, b) {
-        if (!run) return;
-        const s = run.stops.find((x) => x.position === b.position);
-        if (action === "crew") {
-          run.crew_size = b.size;
-          run.crew_names = b.label || b.names || null;
-          run.crew_worker_ids = b.workers || [];
-        }
-        if (action === "start" && s && !s.started_at) s.started_at = b.at;
-        if (action === "done" && s) {
-          s.started_at = s.started_at || b.at;
-          s.done_at = s.done_at || b.at;
-          s.cleared = !!b.cleared;
-          s.salted = !!b.salted;
-          s.driver_note = b.note || null;
-          s.outcome = b.cleared || b.salted ? "done" : "not_done";
-          if (b.finished) s.last_day = true;
-        }
-        if (action === "finish") run.finished_at = run.finished_at || b.at;
-        if (action === "seen" && s) s.instructions_seen = true;
-        if (action === "trailer" && run.walk) run.walk.trailer = !!b.trailer;
-        if (action === "break_out") run.on_break_since = run.on_break_since || b.at;
-        if (action === "break_in" && run.on_break_since) {
-          run.on_break_since = null;
-          run.breaks_taken = (run.breaks_taken || 0) + 1;
-        }
-      }
-      // A photo is made small on the phone, then sent right away: it is too big to wait in line.
-      let photoBusy = null, photoError = null;
-      function shrink(file) {
-        return new Promise((resolve, reject) => {
-          const img = new Image();
-          img.onload = () => {
-            const k = Math.min(1, 1600 / Math.max(img.width, img.height));
-            const c = document.createElement("canvas");
-            c.width = Math.round(img.width * k);
-            c.height = Math.round(img.height * k);
-            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-            URL.revokeObjectURL(img.src);
-            resolve(c.toDataURL("image/jpeg", 0.8));
-          };
-          img.onerror = reject;
-          img.src = URL.createObjectURL(file);
-        });
-      }
-      // What the walk-around still needs: the truck, the trailer if there is one,
-      // and at the end of the day the inside of the truck.
-      function walkNeed(which) {
-        const w = run.walk || {};
-        if (!w.required) return { ok: true, left: [], need: [] };
-        const need = ["truck_front", "truck_back", "truck_left", "truck_right"];
-        if (w.trailer) {
-          need.push(
-            "trailer_front",
-            "trailer_back",
-            "trailer_left",
-            "trailer_right",
-            "trailer_inside",
-          );
-        }
-        if (which === "end") need.push("truck_inside");
-        const have = w[which + "_have"] || [];
-        const left = need.filter((x) => !have.includes(x));
-        return { ok: w.trailer != null && left.length === 0, left, need };
-      }
-      const noteSent = {}, noteDraft = {};
-      // the break counts down from 30 minutes, and says so when it is over
-      let breakBuzzed = null;
-      function breakText() {
-        if (!run || !run.on_break_since) return "";
-        const left = (run.break_minutes || 30) * 60 -
-          Math.floor((Date.now() - new Date(run.on_break_since)) / 1000);
-        if (left <= 0) {
-          if (breakBuzzed !== run.on_break_since) {
-            breakBuzzed = run.on_break_since;
-            try {
-              navigator.vibrate?.([400, 200, 400, 200, 400]);
-            } catch { /* no vibration on this phone */ }
+        picker.addEventListener("change", () => {
+          if (picker.files && picker.files[0]) {
+            sendPhoto(picker.files[0], key, { kind: "walk_" + which, slot });
           }
-          return t("break_over");
-        }
-        const m = Math.floor(left / 60), sec = String(left % 60).padStart(2, "0");
-        return `${m}:${sec} ${t("break_left")}`;
-      }
-      setInterval(() => {
-        const box = document.getElementById("breakclock");
-        if (box) box.textContent = breakText();
-      }, 1000);
-      function walkCard(which) {
-        const w = run.walk || {};
-        const { left, need } = walkNeed(which);
-        const box = el("div", { class: "banner clock" }, el("div", {}, t("walk_" + which)));
-        const pick = (val, label) =>
+        });
+        box.append(
+          picker,
           el("button", {
-            class: "big" + (w.trailer === val ? " good" : ""),
+            class: "big" + (done ? " good" : ""),
             type: "button",
-            style: "margin-top:8px",
-            onclick: () => tap("trailer", { trailer: val }),
-          }, (w.trailer === val ? "✓ " : "") + label);
-        if (which === "start" || w.trailer == null) {
-          box.append(
-            el("div", { style: "font-weight:400;margin-top:8px" }, t("trailer_q")),
-            pick(true, t("yes")),
-            pick(false, t("no")),
-          );
-        } else {
-          box.append(el(
-            "div",
-            { style: "font-weight:400;margin-top:8px" },
-            t(w.trailer ? "walk_trailer_yes" : "walk_trailer_no"),
-          ));
-        }
-        if (w.trailer == null) return box;
-        for (const slot of need) {
-          const key = which + ":" + slot;
-          const done = !left.includes(slot);
-          const picker = el("input", {
-            type: "file",
-            accept: "image/*",
-            capture: "environment",
-            style: "display:none",
-          });
-          picker.addEventListener("change", () => {
-            if (picker.files && picker.files[0]) {
-              sendPhoto(picker.files[0], key, { kind: "walk_" + which, slot });
-            }
-          });
-          box.append(
-            picker,
-            el("button", {
-              class: "big" + (done ? " good" : ""),
-              type: "button",
-              style: "margin-top:8px" + (done ? "" : ";background:#1a66d1"),
-              disabled: photoBusy === key,
-              onclick: () => picker.click(),
-            }, photoBusy === key ? t("photo_sending") : (done ? "✓ " : "📷 ") + t(slot)),
-            photoError === key ? el("div", { style: "margin-top:6px" }, t("photo_fail")) : "",
-          );
-        }
-        const noteKey = "walknote:" + which;
-        if (noteSent[noteKey]) {
-          box.append(
-            el("div", { style: "font-weight:400;margin-top:10px" }, "✓ " + t("walk_note_sent")),
-          );
-        } else {
-          const words = el("textarea", { rows: "2", placeholder: t("walk_note_q") });
-          words.value = noteDraft[noteKey] || "";
-          words.addEventListener("input", () => noteDraft[noteKey] = words.value);
-          box.append(
-            el("div", { style: "font-weight:400;margin-top:12px" }, t("walk_note_q")),
-            words,
-            el("button", {
-              class: "plain",
-              type: "button",
-              onclick: () => {
-                const note = words.value.trim();
-                if (note.length < 2) return;
-                noteSent[noteKey] = true;
-                noteDraft[noteKey] = "";
-                tap("walk_note", { which, note });
-              },
-            }, t("walk_note_send")),
-          );
-        }
-        if (left.length) {
-          box.append(
-            el(
-              "div",
-              { style: "font-weight:400;margin-top:8px" },
-              `${left.length} ${t("walk_left")}`,
-            ),
-          );
-        }
-        return box;
+            style: "margin-top:8px" + (done ? "" : ";background:#1a66d1"),
+            disabled: photoBusy === key,
+            onclick: () => picker.click(),
+          }, photoBusy === key ? t("photo_sending") : (done ? "✓ " : "📷 ") + t(slot)),
+          photoError === key ? el("div", { style: "margin-top:6px" }, t("photo_fail")) : "",
+        );
       }
-      async function sendPhoto(file, position, walk) {
-        photoBusy = position;
-        photoError = null;
-        render();
-        try {
-          const image = await shrink(file);
-          const gps = await where();
-          const out = await call({
-            action: "photo",
-            ...(walk ? walk : { kind: "proof", position }),
-            image,
-            ...gps,
-            at: new Date().toISOString(),
-          });
-          if (out && out.ok) {
-            if (!queue.length) run = out.run;
-            else if (walk && walk.kind === "yard") {
-              const st = run.stops.find((x) => x.position === walk.position);
-              if (st) st.yard = { ...(st.yard || {}), [walk.slot]: true };
-            } else if (walk) {
-              const side = walk.kind === "walk_end" ? "end_have" : "start_have";
-              if (run.walk) run.walk[side] = [...(run.walk[side] || []), walk.slot];
-            } else {
-              const st = run.stops.find((x) => x.position === position);
-              if (st) st.photos = (st.photos || 0) + 1;
-            }
-          } else photoError = position;
-        } catch {
-          photoError = position;
-        }
-        photoBusy = null;
-        render();
+      const noteKey = "walknote:" + which;
+      if (noteSent[noteKey]) {
+        box.append(
+          el("div", { style: "font-weight:400;margin-top:10px" }, "✓ " + t("walk_note_sent")),
+        );
+      } else {
+        const words = el("textarea", { rows: "2", placeholder: t("walk_note_q") });
+        words.value = noteDraft[noteKey] || "";
+        words.addEventListener("input", () => noteDraft[noteKey] = words.value);
+        box.append(
+          el("div", { style: "font-weight:400;margin-top:12px" }, t("walk_note_q")),
+          words,
+          el("button", {
+            class: "plain",
+            type: "button",
+            onclick: () => {
+              const note = words.value.trim();
+              if (note.length < 2) return;
+              noteSent[noteKey] = true;
+              noteDraft[noteKey] = "";
+              tap("walk_note", { which, note });
+            },
+          }, t("walk_note_send")),
+        );
       }
-      let stale = false;
-      async function flush() {
-        if (flushing) return;
-        flushing = true;
-        while (queue.length) {
-          let out;
-          try {
-            out = await call(queue[0]);
-          } catch {
-            out = null;
-          }
-          if (!out || (out.ok !== true && ["server_error", "rate_limited"].includes(out.code))) {
-            offline = true;
-            render();
-            flushing = false;
-            setTimeout(flush, 10000);
-            return;
-          }
-          queue.shift();
-          store.set("queue", queue);
-          if (out.ok && !queue.length) run = out.run;
-          if (out.ok && out.clocked_in) clockedIn = out.clocked_in;
-          // the stop is no longer on this route (Brendan moved it): show the route as it is now
-          if (!out.ok && out.code === "unknown_stop") stale = true;
-          // the crew was refused (nobody on it is clocked in): back to the crew screen
-          if (!out.ok && out.code === "need_clocked_in") {
-            store.set("crew_ok", false);
-            stale = true;
-          }
-          if (!out.ok && ["expired", "unknown", "closed"].includes(out.code)) {
-            fail(out.code);
-            break;
-          }
-        }
-        offline = false;
-        flushing = false;
-        render();
-        if (stale) {
-          stale = false;
-          load();
-        }
-      }
-      function fail(code) {
-        run = null;
-        overview = null;
-        document.getElementById("main").replaceChildren(
+      if (left.length) {
+        box.append(
           el(
             "div",
-            { class: "center" },
-            t(
-              code === "expired"
-                ? "expired"
-                : code === "closed"
-                ? "closed"
-                : code === "unknown"
-                ? "bad_link"
-                : "trouble",
-            ),
+            { style: "font-weight:400;margin-top:8px" },
+            `${left.length} ${t("walk_left")}`,
           ),
         );
       }
-      async function load() {
-        if (!TOKEN) return fail("unknown");
+      return box;
+    }
+    async function sendPhoto(file, position, walk) {
+      photoBusy = position;
+      photoError = null;
+      render();
+      try {
+        const image = await shrink(file);
+        const gps = await where();
+        const out = await call({
+          action: "photo",
+          ...(walk ? walk : { kind: "proof", position }),
+          image,
+          ...gps,
+          at: new Date().toISOString(),
+        });
+        if (out && out.ok) {
+          if (!queue.length) run = out.run;
+          else if (walk && walk.kind === "yard") {
+            const st = run.stops.find((x) => x.position === walk.position);
+            if (st) st.yard = { ...(st.yard || {}), [walk.slot]: true };
+          } else if (walk) {
+            const side = walk.kind === "walk_end" ? "end_have" : "start_have";
+            if (run.walk) run.walk[side] = [...(run.walk[side] || []), walk.slot];
+          } else {
+            const st = run.stops.find((x) => x.position === position);
+            if (st) st.photos = (st.photos || 0) + 1;
+          }
+        } else photoError = position;
+      } catch {
+        photoError = position;
+      }
+      photoBusy = null;
+      render();
+    }
+    let stale = false;
+    async function flush() {
+      if (flushing) return;
+      flushing = true;
+      while (queue.length) {
         let out;
         try {
-          out = await call({ action: "load" });
+          out = await call(queue[0]);
         } catch {
           out = null;
         }
-        if (!out) {
-          if (!run && !overview) fail("trouble");
+        if (!out || (out.ok !== true && ["server_error", "rate_limited"].includes(out.code))) {
+          offline = true;
+          render();
+          flushing = false;
+          setTimeout(flush, 10000);
           return;
         }
-        if (!out.ok) return fail(out.code);
-        if (OWNER) overview = out.overview;
-        else {
-          run = out.run;
-          clockedIn = out.clocked_in || clockedIn;
-          for (const q of queue) apply(q.action, q);
+        queue.shift();
+        store.set("queue", queue);
+        if (out.ok && !queue.length) run = out.run;
+        if (out.ok && out.clocked_in) clockedIn = out.clocked_in;
+        // the stop is no longer on this route (Brendan moved it): show the route as it is now
+        if (!out.ok && out.code === "unknown_stop") stale = true;
+        // the crew was refused (nobody on it is clocked in): back to the crew screen
+        if (!out.ok && out.code === "need_clocked_in") {
+          store.set("crew_ok", false);
+          stale = true;
         }
-        render();
-        if (queue.length) flush();
+        if (!out.ok && ["expired", "unknown", "closed"].includes(out.code)) {
+          fail(out.code);
+          break;
+        }
       }
+      offline = false;
+      flushing = false;
+      render();
+      if (stale) {
+        stale = false;
+        load();
+      }
+    }
+    function fail(code) {
+      run = null;
+      overview = null;
+      document.getElementById("main").replaceChildren(
+        el(
+          "div",
+          { class: "center" },
+          t(
+            code === "expired"
+              ? "expired"
+              : code === "closed"
+              ? "closed"
+              : code === "unknown"
+              ? "bad_link"
+              : "trouble",
+          ),
+        ),
+      );
+    }
+    async function load() {
+      if (!TOKEN) return fail("unknown");
+      let out;
+      try {
+        out = await call({ action: "load" });
+      } catch {
+        out = null;
+      }
+      if (!out) {
+        if (!run && !overview) fail("trouble");
+        return;
+      }
+      if (!out.ok) return fail(out.code);
+      if (OWNER) overview = out.overview;
+      else {
+        run = out.run;
+        clockedIn = out.clocked_in || clockedIn;
+        for (const q of queue) apply(q.action, q);
+      }
+      render();
+      if (queue.length) flush();
+    }
 
-      let urgentSeen = null;
-      function render() {
-        document.documentElement.lang = lang;
-        document.getElementById("lang").textContent = t("other");
-        if (OWNER) return overview && renderOverview();
-        if (!run) return;
-        const main = document.getElementById("main");
-        const handled = run.stops.filter((s) => s.outcome).length;
-        document.getElementById("title").textContent = run.route;
-        document.getElementById("sub").textContent = `${run.date} · ${handled} ${
-          t("of")
-        } ${run.stops.length}`;
-        const bar = document.getElementById("bar");
-        bar.hidden = false;
-        bar.firstChild.style.width = (100 * handled / Math.max(1, run.stops.length)) + "%";
-        const kids = [];
-        if (offline || queue.length > 1) kids.push(el("div", { class: "banner" }, t("saving")));
-        if (!store.get("crew_ok", false) || !(run.crew_worker_ids || []).length) {
-          main.replaceChildren(...kids, crewCard());
-          return;
-        }
-        if (run.finished_at) {
-          kids.push(el("div", { class: "banner clock" }, t("finished_route")));
-        }
-        const live = run.stops.find((s) => s.started_at && !s.done_at);
-        // a stop Brendan marked urgent comes before everything not yet started
-        const urgent = run.stops.find((s) => s.urgent && !s.outcome);
-        const next = live || urgent || run.stops.find((s) => !s.outcome);
-        if (urgent && urgentSeen !== urgent.position) {
-          urgentSeen = urgent.position;
-          if (!live) open = urgent.position;
-          try {
-            navigator.vibrate?.([300, 150, 300]);
-          } catch { /* no vibration on this phone */ }
-        }
-        if (!urgent) urgentSeen = null;
-        if (open === null && next) open = next.position;
-        if (urgent) {
-          kids.push(el(
-            "div",
-            { class: "banner clock" },
-            el("div", {}, `${t("go_next")}: ${urgent.label}`),
-            urgent.urgent_note ? el("div", { style: "font-weight:400" }, urgent.urgent_note) : "",
-          ));
-        }
-        const isDay = run.kind === "day";
-        if (isDay && run.on_break_since) {
-          kids.push(el(
-            "div",
-            { class: "banner clock" },
-            el("div", {}, `${t("on_break")} ${clock(run.on_break_since)}`),
-            el("div", { id: "breakclock", style: "font-size:34px;margin-top:6px" }, breakText()),
-            el("button", {
-              class: "big good",
-              type: "button",
-              style: "margin-top:10px",
-              onclick: () => tap("break_in", {}),
-            }, t("break_in")),
-          ));
-        }
-        // Starting a break is a small button in the top bar, not a tile in the list.
-        const brk = document.getElementById("brk");
-        brk.hidden = !(isDay && !run.finished_at && !run.on_break_since);
-        brk.textContent = t("break_short") + (run.breaks_taken > 0 ? " ✓" : "");
-        brk.setAttribute("aria-label", t("break_out"));
-        brk.onclick = () => {
-          tap("break_out", {});
-          scrollTo(0, 0);
-        };
-        if (
-          isDay && !run.on_break_since && !run.finished_at && !(run.breaks_taken > 0) &&
-          run.worked_since &&
-          Date.now() - new Date(run.worked_since) > (run.break_due_hours || 6) * 3600000
-        ) {
-          kids.push(el("div", { class: "banner clock" }, t("break_due")));
-        }
-        if (!run.finished_at && !walkNeed("start").ok) kids.push(walkCard("start"));
-        if (run.stops_hidden != null && !run.stops.length) {
-          // the route is not sent to this phone until the truck photos are in
-          if (walkNeed("start").ok && !unlocking) {
-            unlocking = true;
-            load().finally(() => {
-              unlocking = false;
-            });
-          }
-          kids.push(
-            el(
-              "div",
-              { class: "banner clock" },
-              el("div", {}, "🔒 " + t("route_locked")),
-              el(
-                "div",
-                { style: "font-weight:400;margin-top:6px" },
-                run.stops_hidden + " " + t("route_locked_n"),
-              ),
-            ),
-          );
-          main.replaceChildren(...kids);
-          return;
+    let urgentSeen = null;
+    function render() {
+      document.documentElement.lang = lang;
+      document.getElementById("lang").textContent = t("other");
+      if (OWNER) return overview && renderOverview();
+      if (!run) return;
+      const main = document.getElementById("main");
+      const handled = run.stops.filter((s) => s.outcome).length;
+      document.getElementById("title").textContent = run.route;
+      document.getElementById("sub").textContent = `${run.date} · ${handled} ${
+        t("of")
+      } ${run.stops.length}`;
+      const bar = document.getElementById("bar");
+      bar.hidden = false;
+      bar.firstChild.style.width = (100 * handled / Math.max(1, run.stops.length)) + "%";
+      const kids = [];
+      if (offline || queue.length > 1) kids.push(el("div", { class: "banner" }, t("saving")));
+      if (!store.get("crew_ok", false) || !(run.crew_worker_ids || []).length) {
+        main.replaceChildren(...kids, crewCard());
+        return;
+      }
+      if (run.finished_at) {
+        kids.push(el("div", { class: "banner clock" }, t("finished_route")));
+      }
+      const live = run.stops.find((s) => s.started_at && !s.done_at);
+      // a stop Brendan marked urgent comes before everything not yet started
+      const urgent = run.stops.find((s) => s.urgent && !s.outcome);
+      const next = live || urgent || run.stops.find((s) => !s.outcome);
+      if (urgent && urgentSeen !== urgent.position) {
+        urgentSeen = urgent.position;
+        if (!live) open = urgent.position;
+        try {
+          navigator.vibrate?.([300, 150, 300]);
+        } catch { /* no vibration on this phone */ }
+      }
+      if (!urgent) urgentSeen = null;
+      if (open === null && next) open = next.position;
+      if (urgent) {
+        kids.push(el(
+          "div",
+          { class: "banner clock" },
+          el("div", {}, `${t("go_next")}: ${urgent.label}`),
+          urgent.urgent_note ? el("div", { style: "font-weight:400" }, urgent.urgent_note) : "",
+        ));
+      }
+      const isDay = run.kind === "day";
+      if (isDay && run.on_break_since) {
+        kids.push(el(
+          "div",
+          { class: "banner clock" },
+          el("div", {}, `${t("on_break")} ${clock(run.on_break_since)}`),
+          el("div", { id: "breakclock", style: "font-size:34px;margin-top:6px" }, breakText()),
+          el("button", {
+            class: "big good",
+            type: "button",
+            style: "margin-top:10px",
+            onclick: () => tap("break_in", {}),
+          }, t("break_in")),
+        ));
+      }
+      // Starting a break is a small button in the top bar, not a tile in the list.
+      const brk = document.getElementById("brk");
+      brk.hidden = !(isDay && !run.finished_at && !run.on_break_since);
+      brk.textContent = t("break_short") + (run.breaks_taken > 0 ? " ✓" : "");
+      brk.setAttribute("aria-label", t("break_out"));
+      brk.onclick = () => {
+        tap("break_out", {});
+        scrollTo(0, 0);
+      };
+      if (
+        isDay && !run.on_break_since && !run.finished_at && !(run.breaks_taken > 0) &&
+        run.worked_since &&
+        Date.now() - new Date(run.worked_since) > (run.break_due_hours || 6) * 3600000
+      ) {
+        kids.push(el("div", { class: "banner clock" }, t("break_due")));
+      }
+      if (!run.finished_at && !walkNeed("start").ok) kids.push(walkCard("start"));
+      if (run.stops_hidden != null && !run.stops.length) {
+        // the route is not sent to this phone until the truck photos are in
+        if (walkNeed("start").ok && !unlocking) {
+          unlocking = true;
+          load().finally(() => {
+            unlocking = false;
+          });
         }
         kids.push(
           el(
             "div",
-            { class: "state", style: "margin: 2px 4px 10px" },
-            t(isDay ? "order_day" : "order"),
+            { class: "banner clock" },
+            el("div", {}, "🔒 " + t("route_locked")),
+            el(
+              "div",
+              { style: "font-weight:400;margin-top:6px" },
+              run.stops_hidden + " " + t("route_locked_n"),
+            ),
           ),
         );
-        const shown = urgent ? [urgent, ...run.stops.filter((s) => s !== urgent)] : run.stops;
-        for (const s of shown) kids.push(stopCard(s, next));
-        if (!next && !run.finished_at && isDay && !walkNeed("end").ok) {
-          kids.push(walkCard("end"));
-        } else if (!next && !run.finished_at) {
-          kids.push(
-            el("button", {
-              class: "big good",
-              type: "button",
-              onclick: () => {
-                tap("finish", {});
-                scrollTo(0, 0);
-              },
-            }, t("finish")),
-          );
-        }
-        kids.push(el(
-          "button",
-          {
-            class: "plain",
+        main.replaceChildren(...kids);
+        return;
+      }
+      kids.push(
+        el(
+          "div",
+          { class: "state", style: "margin: 2px 4px 10px" },
+          t(isDay ? "order_day" : "order"),
+        ),
+      );
+      const shown = urgent ? [urgent, ...run.stops.filter((s) => s !== urgent)] : run.stops;
+      for (const s of shown) kids.push(stopCard(s, next));
+      if (!next && !run.finished_at && isDay && !walkNeed("end").ok) {
+        kids.push(walkCard("end"));
+      } else if (!next && !run.finished_at) {
+        kids.push(
+          el("button", {
+            class: "big good",
             type: "button",
             onclick: () => {
-              store.set("crew_ok", false);
-              render();
+              tap("finish", {});
+              scrollTo(0, 0);
             },
-          },
-          `${t("crew_change")}: ${run.crew_size ?? "?"}${
-            run.crew_names ? " · " + run.crew_names : ""
-          }`,
-        ));
-        main.replaceChildren(...kids);
+          }, t("finish")),
+        );
       }
-      // The crew is picked from the people clocked in on the snow time clock right now.
-      let clockedIn = [], pick = null, typedNames = null, sizeByHand = null;
-      function crewCard() {
-        if (pick === null) {
-          pick = new Set(
-            (run.crew_worker_ids || []).filter((id) => clockedIn.some((c) => c.id === id)),
-          );
-        }
-        if (typedNames === null) {
-          typedNames = "";
-        }
-        const typedCount = () => typedNames.split(",").map((s) => s.trim()).filter(Boolean).length;
-        const size = () => {
-          const auto = pick.size + typedCount();
-          return Math.min(6, Math.max(1, sizeByHand ?? (auto || run.crew_size || 2)));
-        };
-        const count = el("b", {}, String(size()));
-        const names = el("input", {
-          type: "text",
-          placeholder: t("crew_ph"),
-          value: typedNames,
-          autocomplete: "off",
-        });
-        const need = el("p", { class: "state", style: "margin-top:8px" }, t("crew_need"));
-        const go = el("button", {
-          class: "big",
+      kids.push(el(
+        "button",
+        {
+          class: "plain",
           type: "button",
           onclick: () => {
-            const typed = typedNames.trim();
-            if (!pick.size) return;
-            const picked = clockedIn.filter((c) => pick.has(c.id));
-            const body = {
-              size: size(),
-              names: typed,
-              workers: picked.map((c) => c.id),
-              label: [...picked.map((c) => c.name), typed].filter(Boolean).join(", "),
-            };
-            pick = null;
-            typedNames = null;
-            sizeByHand = null;
-            store.set("crew_ok", true);
-            tap("crew", body);
+            store.set("crew_ok", false);
+            render();
           },
-        }, t("crew_go"));
-        const check = () => {
-          const ok = pick.size > 0;
-          go.disabled = !ok;
-          need.hidden = ok;
-          count.textContent = String(size());
-        };
-        names.addEventListener("input", () => {
-          typedNames = names.value;
-          sizeByHand = null;
-          check();
-        });
-        const step = (d) => {
-          sizeByHand = Math.min(6, Math.max(1, size() + d));
-          count.textContent = String(size());
-        };
-        // one person per line, so ten or twenty names stay easy to read and tap;
-        // people not yet on a route come first
-        const chips = el("div", { class: "people" });
-        const free = (c) => !c.route || c.route === run.route;
-        const listed = [...clockedIn.filter(free), ...clockedIn.filter((c) => !free(c))];
-        for (const c of listed) {
-          const row = el(
-            "button",
-            {
-              type: "button",
-              class: "person" + (pick.has(c.id) ? " on" : ""),
-              "aria-pressed": String(pick.has(c.id)),
-              onclick: () => {
-                if (pick.has(c.id)) pick.delete(c.id);
-                else if (pick.size < 6) {
-                  // someone on another truck is only taken on purpose
-                  if (
-                    !free(c) && !confirm(`${c.name}: ${t("crew_on")} ${c.route}. ${t("crew_move")}`)
-                  ) {
-                    return;
-                  }
-                  pick.add(c.id);
-                }
-                row.className = "person" + (pick.has(c.id) ? " on" : "");
-                row.setAttribute("aria-pressed", String(pick.has(c.id)));
-                sizeByHand = null;
-                check();
-              },
-            },
-            el("span", { class: "box" }, "✓"),
-            el(
-              "span",
-              { class: "who" },
-              c.name,
-              free(c) ? null : el("small", {}, `${t("crew_on")} ${c.route}`),
-            ),
-          );
-          chips.append(row);
-        }
-        check();
-        return el(
-          "div",
-          { class: "card" },
-          el(
-            "div",
-            { class: "body", style: "padding-top:16px" },
-            el("div", { class: "where", style: "margin-bottom:10px" }, t("crew_title")),
-            clockedIn.length
-              ? el("p", { class: "label" }, t("crew_pick"))
-              : el("div", { class: "banner" }, t("crew_none")),
-            clockedIn.length ? chips : null,
-            el("p", { class: "label" }, t("crew_size")),
-            el(
-              "div",
-              { class: "stepper" },
-              el("button", { type: "button", onclick: () => step(-1) }, "−"),
-              count,
-              el("button", { type: "button", onclick: () => step(1) }, "+"),
-            ),
-            go,
-            need,
-          ),
+        },
+        `${t("crew_change")}: ${run.crew_size ?? "?"}${run.crew_names ? " · " + run.crew_names : ""}`,
+      ));
+      main.replaceChildren(...kids);
+    }
+    // The crew is picked from the people clocked in on the snow time clock right now.
+    let clockedIn = [], pick = null, typedNames = null, sizeByHand = null;
+    function crewCard() {
+      if (pick === null) {
+        pick = new Set(
+          (run.crew_worker_ids || []).filter((id) => clockedIn.some((c) => c.id === id)),
         );
       }
-      function stopCard(s, next) {
-        const live = s.started_at && !s.done_at;
-        const cls = s.outcome === "done"
-          ? "done"
-          : s.outcome === "not_done"
-          ? "missed"
-          : live
-          ? "live"
-          : next && next.position === s.position
-          ? "next"
-          : "";
-        const state = s.outcome === "done"
-          ? `${t("finished")} ${clock(s.done_at)} · ${mins(s.started_at, s.done_at)} ${t("min")}`
-          : s.outcome === "not_done"
-          ? `${t("missed")}: ${s.driver_note || ""}`
-          : live
-          ? `${t("on_site")} ${t("since")} ${clock(s.started_at)}`
-          : t("waiting");
-        const head = el(
+      if (typedNames === null) {
+        typedNames = "";
+      }
+      const typedCount = () => typedNames.split(",").map((s) => s.trim()).filter(Boolean).length;
+      const size = () => {
+        const auto = pick.size + typedCount();
+        return Math.min(6, Math.max(1, sizeByHand ?? (auto || run.crew_size || 2)));
+      };
+      const count = el("b", {}, String(size()));
+      const names = el("input", {
+        type: "text",
+        placeholder: t("crew_ph"),
+        value: typedNames,
+        autocomplete: "off",
+      });
+      const need = el("p", { class: "state", style: "margin-top:8px" }, t("crew_need"));
+      const go = el("button", {
+        class: "big",
+        type: "button",
+        onclick: () => {
+          const typed = typedNames.trim();
+          if (!pick.size) return;
+          const picked = clockedIn.filter((c) => pick.has(c.id));
+          const body = {
+            size: size(),
+            names: typed,
+            workers: picked.map((c) => c.id),
+            label: [...picked.map((c) => c.name), typed].filter(Boolean).join(", "),
+          };
+          pick = null;
+          typedNames = null;
+          sizeByHand = null;
+          store.set("crew_ok", true);
+          tap("crew", body);
+        },
+      }, t("crew_go"));
+      const check = () => {
+        const ok = pick.size > 0;
+        go.disabled = !ok;
+        need.hidden = ok;
+        count.textContent = String(size());
+      };
+      names.addEventListener("input", () => {
+        typedNames = names.value;
+        sizeByHand = null;
+        check();
+      });
+      const step = (d) => {
+        sizeByHand = Math.min(6, Math.max(1, size() + d));
+        count.textContent = String(size());
+      };
+      // one person per line, so ten or twenty names stay easy to read and tap;
+      // people not yet on a route come first
+      const chips = el("div", { class: "people" });
+      const free = (c) => !c.route || c.route === run.route;
+      const listed = [...clockedIn.filter(free), ...clockedIn.filter((c) => !free(c))];
+      for (const c of listed) {
+        const row = el(
           "button",
           {
-            class: "head",
             type: "button",
+            class: "person" + (pick.has(c.id) ? " on" : ""),
+            "aria-pressed": String(pick.has(c.id)),
             onclick: () => {
-              open = open === s.position ? -1 : s.position;
-              cannotFor = null;
-              render();
+              if (pick.has(c.id)) pick.delete(c.id);
+              else if (pick.size < 6) {
+                // someone on another truck is only taken on purpose
+                if (
+                  !free(c) && !confirm(`${c.name}: ${t("crew_on")} ${c.route}. ${t("crew_move")}`)
+                ) {
+                  return;
+                }
+                pick.add(c.id);
+              }
+              row.className = "person" + (pick.has(c.id) ? " on" : "");
+              row.setAttribute("aria-pressed", String(pick.has(c.id)));
+              sizeByHand = null;
+              check();
             },
           },
-          el("div", { class: "n" }, s.outcome === "done" ? "✓" : String(s.position)),
+          el("span", { class: "box" }, "✓"),
           el(
-            "div",
-            {},
-            ptChip(s),
-            el("div", { class: "where" }, run.kind === "day" && s.title ? s.title : s.label),
-            run.kind === "day"
-              ? el("div", { class: "state" }, [s.client, s.label].filter(Boolean).join(" · "))
-              : "",
-            el(
-              "div",
-              { class: "state" },
-              (s.urgent && !s.outcome ? t("go_next") + " · " : "") +
-                (s.span_days > 1
-                  ? `${t("span_day")} ${s.span_day} ${t("of")} ${s.span_days} · `
-                  : "") +
-                state +
-                (s.added_from ? " · " + t("added") + " " + s.added_from : ""),
-            ),
+            "span",
+            { class: "who" },
+            c.name,
+            free(c) ? null : el("small", {}, `${t("crew_on")} ${c.route}`),
           ),
         );
-        const card = el("div", { class: "card " + cls }, head);
-        if (open !== s.position) return card;
-        const body = el("div", { class: "body" });
+        chips.append(row);
+      }
+      check();
+      return el(
+        "div",
+        { class: "card" },
+        el(
+          "div",
+          { class: "body", style: "padding-top:16px" },
+          el("div", { class: "where", style: "margin-bottom:10px" }, t("crew_title")),
+          clockedIn.length
+            ? el("p", { class: "label" }, t("crew_pick"))
+            : el("div", { class: "banner" }, t("crew_none")),
+          clockedIn.length ? chips : null,
+          el("p", { class: "label" }, t("crew_size")),
+          el(
+            "div",
+            { class: "stepper" },
+            el("button", { type: "button", onclick: () => step(-1) }, "−"),
+            count,
+            el("button", { type: "button", onclick: () => step(1) }, "+"),
+          ),
+          go,
+          need,
+        ),
+      );
+    }
+    function stopCard(s, next) {
+      const live = s.started_at && !s.done_at;
+      const cls = s.outcome === "done"
+        ? "done"
+        : s.outcome === "not_done"
+        ? "missed"
+        : live
+        ? "live"
+        : next && next.position === s.position
+        ? "next"
+        : "";
+      const state = s.outcome === "done"
+        ? `${t("finished")} ${clock(s.done_at)} · ${mins(s.started_at, s.done_at)} ${t("min")}`
+        : s.outcome === "not_done"
+        ? `${t("missed")}: ${s.driver_note || ""}`
+        : live
+        ? `${t("on_site")} ${t("since")} ${clock(s.started_at)}`
+        : t("waiting");
+      const head = el(
+        "button",
+        {
+          class: "head",
+          type: "button",
+          onclick: () => {
+            open = open === s.position ? -1 : s.position;
+            cannotFor = null;
+            render();
+          },
+        },
+        el("div", { class: "n" }, s.outcome === "done" ? "✓" : String(s.position)),
+        el(
+          "div",
+          {},
+          el(
+            "div",
+            { class: "where" },
+            run.kind === "day" && s.title ? (lang === "es" && s.title_es) || s.title : s.label,
+          ),
+          run.kind === "day"
+            ? el("div", { class: "state" }, [s.client, s.label].filter(Boolean).join(" · "))
+            : "",
+          el(
+            "div",
+            { class: "state" },
+            (s.urgent && !s.outcome ? t("go_next") + " · " : "") +
+              (s.span_days > 1 ? `${t("span_day")} ${s.span_day} ${t("of")} ${s.span_days} · ` : "") +
+              state +
+              (s.added_from ? " · " + t("added") + " " + s.added_from : ""),
+          ),
+          run.kind === "day" ? budBox(s) : "",
+        ),
+      );
+      const card = el("div", { class: "card " + cls }, head);
+      if (open !== s.position) return card;
+      const body = el("div", { class: "body" });
+      body.append(el(
+        "div",
+        { class: "minirow" },
+        el("a", {
+          class: "mini",
+          target: "_blank",
+          rel: "noopener noreferrer",
+          href: "https://maps.apple.com/?q=" + encodeURIComponent(s.label),
+        }, "📍 " + t("maps")),
+      ));
+      const mustRead = !!s.instructions && !s.instructions_seen && !s.outcome;
+      const pt = ptKind(s);
+      // The what-to-expect line is about the weekly visit, so only mowing stops carry it.
+      if (pt && /mow/i.test(s.title || "")) {
         body.append(el(
           "div",
-          { class: "minirow" },
-          el("a", {
-            class: "mini",
-            target: "_blank",
-            rel: "noopener noreferrer",
-            href: "https://maps.apple.com/?q=" + encodeURIComponent(s.label),
-          }, "📍 " + t("maps")),
+          {
+            class: "notes",
+            style: `margin:0 0 8px;font-weight:700;border-left:6px solid ${PT_COLOR[pt]}`,
+          },
+          t(`pt_${pt}_why`),
         ));
-        const mustRead = !!s.instructions && !s.instructions_seen && !s.outcome;
-        const pt = ptKind(s);
-        // The what-to-expect line is about the weekly visit, so only mowing stops carry it.
-        if (pt && /mow/i.test(s.title || "")) {
-          body.append(el(
+      }
+      if (s.instructions) {
+        body.append(el(
+          "div",
+          { class: "banner clock" },
+          el("div", {}, t("instr")),
+          el(
             "div",
-            {
-              class: "notes",
-              style: `margin:0 0 8px;font-weight:700;border-left:6px solid ${PT_COLOR[pt]}`,
-            },
-            t(`pt_${pt}_why`),
-          ));
-        }
-        if (s.instructions) {
-          body.append(el(
-            "div",
-            { class: "banner clock" },
-            el("div", {}, t("instr")),
+            { style: "font-weight:400;white-space:pre-wrap;margin-top:6px" },
+            lang === "es" ? s.instructions_es || s.instructions : s.instructions,
+          ),
+          s.needs_photo ? el("div", { style: "margin-top:8px" }, "📷 " + t("photo_needed")) : "",
+          mustRead
+            ? el("button", {
+              class: "big good",
+              type: "button",
+              style: "margin-top:10px",
+              onclick: () => tap("seen", { position: s.position }),
+            }, t("instr_ok"))
+            : "",
+        ));
+      }
+      if (Array.isArray(s.scope) && s.scope.length) {
+        const es = lang === "es";
+        body.append(el(
+          "div",
+          { class: "notes", style: "margin:8px 0" },
+          el("div", { style: "font-weight:700;margin-bottom:6px" }, t("scope")),
+          ...s.scope.map((l) =>
             el(
               "div",
-              { style: "font-weight:400;white-space:pre-wrap;margin-top:6px" },
-              lang === "es" ? s.instructions_es || s.instructions : s.instructions,
-            ),
-            s.needs_photo ? el("div", { style: "margin-top:8px" }, "📷 " + t("photo_needed")) : "",
-            mustRead
-              ? el("button", {
-                class: "big good",
-                type: "button",
-                style: "margin-top:10px",
-                onclick: () => tap("seen", { position: s.position }),
-              }, t("instr_ok"))
-              : "",
-          ));
-        }
-        if (Array.isArray(s.scope) && s.scope.length) {
-          const es = lang === "es";
-          body.append(el(
-            "div",
-            { class: "notes", style: "margin:8px 0" },
-            el("div", { style: "font-weight:700;margin-bottom:6px" }, t("scope")),
-            ...s.scope.map((l) =>
-              el(
-                "div",
-                { style: "margin:8px 0" },
-                el("div", { style: "font-weight:700" }, (es && l.name_es) || l.name || ""),
-                l.quantity != null && l.quantity !== 1
-                  ? el("div", { class: "state" }, `${t("scope_qty")}: ${l.quantity}`)
-                  : "",
-                l.description
-                  ? el(
-                    "div",
-                    { style: "white-space:pre-wrap" },
-                    (es && l.description_es) || l.description,
-                  )
-                  : "",
-              )
-            ),
-          ));
-        }
-        if (Array.isArray(s.files) && s.files.length) {
-          body.append(el(
-            "div",
-            { class: "notes", style: "margin:8px 0" },
-            el("div", { style: "font-weight:700;margin-bottom:6px" }, t("files")),
-            ...s.files.map((f) =>
-              el("button", {
-                class: "plain",
-                type: "button",
-                style: "display:block;width:100%;text-align:left;margin:6px 0",
-                disabled: fileBusy === f.id,
-                onclick: () => openFile(f.id),
-              }, (f.pdf ? "📄 " : "🖼 ") + (fileBusy === f.id ? t("file_wait") : f.name))
-            ),
-            fileError ? el("div", { class: "state" }, t("file_fail")) : "",
-          ));
-        }
-        if (s.sop && Array.isArray(s.sop.steps)) {
-          const es = lang === "es";
-          const steps = es && Array.isArray(s.sop.steps_es) && s.sop.steps_es.length
-            ? s.sop.steps_es
-            : s.sop.steps;
-          const shown = sopShown === s.position;
-          body.append(el("button", {
-            class: "mini",
-            type: "button",
-            style: "margin:4px 0 8px",
-            onclick: () => {
-              sopShown = shown ? null : s.position;
-              render();
-            },
-          }, shown ? t("sop_hide") : "📋 " + t("sop_btn")));
-          if (shown) {
-            body.append(el(
-              "div",
-              { class: "notes" },
-              el("div", { style: "font-weight:700" }, (es && s.sop.title_es) || s.sop.title),
-              el(
-                "div",
-                { style: "font-weight:700;margin:8px 0" },
-                "⚠ " + ((es && s.sop.client_first_es) || s.sop.client_first || ""),
-              ),
-              el(
-                "ol",
-                { style: "margin:0;padding-left:22px" },
-                ...steps.map((x) => el("li", { style: "margin:6px 0" }, String(x))),
-              ),
-            ));
-          }
-        }
-        if (run.helper && run.kind === "day" && !s.outcome) {
-          const shown = askState.open === s.position;
-          body.append(el("button", {
-            class: "big",
-            type: "button",
-            style: "margin:8px 0",
-            onclick: () => {
-              askState.open = shown ? null : s.position;
-              askState.answer = null;
-              askState.error = null;
-              render();
-            },
-          }, "❓ " + t("ask_btn")));
-          if (shown) {
-            const q = el("textarea", { rows: "2", placeholder: t("ask_ph") });
-            q.value = askState.text;
-            q.addEventListener("input", () => {
-              askState.text = q.value;
-            });
-            const pick = el("input", {
-              type: "file",
-              accept: "image/*",
-              capture: "environment",
-              hidden: true,
-              onchange: async () => {
-                const f = pick.files && pick.files[0];
-                if (!f) return;
-                try {
-                  askState.image = await shrink(f);
-                } catch {
-                  askState.image = null;
-                }
-                render();
-              },
-            });
-            const a = askState.answer;
-            body.append(el(
-              "div",
-              { class: "notes" },
-              q,
-              pick,
-              el("button", {
-                class: "plain",
-                type: "button",
-                disabled: askState.busy,
-                onclick: () => pick.click(),
-              }, askState.image ? "✓ " + t("ask_photo_ok") : "📷 " + t("ask_photo")),
-              el("button", {
-                class: "big good",
-                type: "button",
-                style: "margin-top:8px",
-                disabled: askState.busy,
-                onclick: () => sendAsk(s.position),
-              }, askState.busy ? t("ask_wait") : t("ask_send")),
-              askState.error
-                ? el("div", { class: "banner clock", style: "margin-top:8px" }, t(askState.error))
+              { style: "margin:8px 0" },
+              el("div", { style: "font-weight:700" }, (es && l.name_es) || l.name || ""),
+              l.quantity != null && l.quantity !== 1
+                ? el("div", { class: "state" }, `${t("scope_qty")}: ${l.quantity}`)
                 : "",
-              a
+              l.description
                 ? el(
                   "div",
-                  { class: "banner clock", style: "margin-top:8px" },
-                  el("div", {}, t("v_" + a.verdict) + (a.plant ? " · " + a.plant : "")),
-                  el(
-                    "div",
-                    { style: "font-weight:400;white-space:pre-wrap;margin-top:6px" },
-                    lang === "es" ? a.es || a.en : a.en,
-                  ),
-                  el(
-                    "div",
-                    { style: "font-weight:400;margin-top:8px;font-size:14px" },
-                    t("ask_note"),
-                  ),
+                  { style: "white-space:pre-wrap" },
+                  (es && l.description_es) || l.description,
                 )
                 : "",
-            ));
-          }
-        }
-        if (s.salt === "calcium_chloride") {
-          body.append(el("div", { class: "salt special" }, "⚠ " + t("salt_special")));
-        } else if (s.salt) body.append(el("div", { class: "salt" }, t("salt_regular")));
-        if (s.notes) {
-          body.append(
-            el("p", { class: "label" }, t("notes")),
-            el("div", { class: "notes" }, s.notes),
-          );
-        }
-        if (s.outcome) {
-          card.append(body);
-          return card;
-        }
-        if (mustRead) {
-          body.append(el("div", { class: "state" }, t("instr_wait")));
-        } else if (!s.started_at && !walkNeed("start").ok) {
-          body.append(el("div", { class: "state" }, t("walk_wait")));
-        } else if (!s.started_at) {
-          body.append(
-            el("button", {
-              class: "big",
-              type: "button",
-              onclick: () => tap("start", { position: s.position }),
-            }, t("start")),
-          );
-        } else if (cannotFor === s.position) {
-          const why = el("textarea", { rows: "3", placeholder: t("cannot_why") });
-          body.append(
-            why,
-            el("button", {
-              class: "big bad",
-              type: "button",
-              onclick: () => {
-                if (!why.value.trim()) return why.focus();
-                cannotFor = null;
-                open = null;
-                tap("done", {
-                  position: s.position,
-                  cleared: false,
-                  salted: false,
-                  note: why.value.trim(),
-                });
-              },
-            }, t("cannot_save")),
+            )
+          ),
+        ));
+      }
+      if (Array.isArray(s.files) && s.files.length) {
+        body.append(el(
+          "div",
+          { class: "notes", style: "margin:8px 0" },
+          el("div", { style: "font-weight:700;margin-bottom:6px" }, t("files")),
+          ...s.files.map((f) =>
             el("button", {
               class: "plain",
               type: "button",
-              onclick: () => {
-                cannotFor = null;
-                render();
-              },
-            }, t("back")),
-          );
-        } else {
-          const isDay = run.kind === "day";
-          const d = draft[s.position] ||= { cleared: isDay, salted: false, note: "", yards: "" };
-          const mulch = isDay && !!(s.mulch && s.mulch.required);
-          const yardsOk = () =>
-            !mulch || !d.cleared || (Number(d.yards) > 0 && Number(d.yards) <= 300);
-          const yards = el("input", {
-            type: "number",
-            inputmode: "decimal",
-            min: "0",
-            max: "300",
-            step: "0.5",
-            placeholder: t("yards"),
-            style:
-              "width:100%;box-sizing:border-box;font:inherit;padding:14px;border-radius:12px;border:2px solid #1f2a44;margin-bottom:10px",
-          });
-          yards.value = d.yards;
-          const yard = s.yard || {};
-          const needYard = isDay && !!yard.required && !(yard.front && yard.back);
-          const needPhoto = (!!s.needs_photo && !(s.photos > 0)) || needYard;
-          const checks = el("div", { class: "checks" });
-          const check = (key, label) =>
+              style: "display:block;width:100%;text-align:left;margin:6px 0",
+              disabled: fileBusy === f.id,
+              onclick: () => openFile(f.id),
+            }, (f.pdf ? "📄 " : "🖼 ") + (fileBusy === f.id ? t("file_wait") : f.name))
+          ),
+          fileError ? el("div", { class: "state" }, t("file_fail")) : "",
+        ));
+      }
+      if (s.sop && Array.isArray(s.sop.steps)) {
+        const es = lang === "es";
+        const steps = es && Array.isArray(s.sop.steps_es) && s.sop.steps_es.length
+          ? s.sop.steps_es
+          : s.sop.steps;
+        const shown = sopShown === s.position;
+        body.append(el("button", {
+          class: "mini",
+          type: "button",
+          style: "margin:4px 0 8px",
+          onclick: () => {
+            sopShown = shown ? null : s.position;
+            render();
+          },
+        }, shown ? t("sop_hide") : "📋 " + t("sop_btn")));
+        if (shown) {
+          body.append(el(
+            "div",
+            { class: "notes" },
+            el("div", { style: "font-weight:700" }, (es && s.sop.title_es) || s.sop.title),
             el(
               "div",
-              {
-                class: "check" + (d[key] ? " on" : ""),
-                role: "checkbox",
-                "aria-checked": String(d[key]),
-                tabindex: "0",
-                onclick: () => {
-                  d[key] = !d[key];
-                  render();
-                },
-              },
-              el("div", { class: "box" }, d[key] ? "✓" : ""),
-              label,
-            );
-          if (isDay) checks.append(check("cleared", t("work_done")));
-          else if (run.crew !== "salt") {
-            checks.append(
-              check("cleared", t(run.crew === "plow" ? "cleared_plow" : "cleared_res")),
-            );
-          }
-          if (s.salt) checks.append(check("salted", t("salted")));
-          const note = el("textarea", { rows: "2", placeholder: t("note") });
-          note.value = d.note;
-          // a stop that gets salt, saved without salt, needs the reason
-          const noSalt = !!s.salt && d.cleared && !d.salted;
-          if (noSalt) note.placeholder = t("why_nosalt");
-          const hint = el(
+              { style: "font-weight:700;margin:8px 0" },
+              "⚠ " + ((es && s.sop.client_first_es) || s.sop.client_first || ""),
+            ),
+            el(
+              "ol",
+              { style: "margin:0;padding-left:22px" },
+              ...steps.map((x) => el("li", { style: "margin:6px 0" }, String(x))),
+            ),
+          ));
+        }
+      }
+      if (run.helper && run.kind === "day" && !s.outcome) {
+        const shown = askState.open === s.position;
+        body.append(el("button", {
+          class: "big",
+          type: "button",
+          style: "margin:8px 0",
+          onclick: () => {
+            askState.open = shown ? null : s.position;
+            askState.answer = null;
+            askState.error = null;
+            render();
+          },
+        }, "❓ " + t("ask_btn")));
+        if (shown) {
+          const q = el("textarea", { rows: "2", placeholder: t("ask_ph") });
+          q.value = askState.text;
+          q.addEventListener("input", () => {
+            askState.text = q.value;
+          });
+          const pick = el("input", {
+            type: "file",
+            accept: "image/*",
+            capture: "environment",
+            hidden: true,
+            onchange: async () => {
+              const f = pick.files && pick.files[0];
+              if (!f) return;
+              try {
+                askState.image = await shrink(f);
+              } catch {
+                askState.image = null;
+              }
+              render();
+            },
+          });
+          const a = askState.answer;
+          body.append(el(
             "div",
-            { class: "state", style: "margin-top:8px" },
-            d.cleared || d.salted
-              ? (needPhoto ? t("photo_first") : noSalt ? t("why_nosalt") : "")
-              : t("pick"),
+            { class: "notes" },
+            q,
+            pick,
+            el("button", {
+              class: "plain",
+              type: "button",
+              disabled: askState.busy,
+              onclick: () => pick.click(),
+            }, askState.image ? "✓ " + t("ask_photo_ok") : "📷 " + t("ask_photo")),
+            el("button", {
+              class: "big good",
+              type: "button",
+              style: "margin-top:8px",
+              disabled: askState.busy,
+              onclick: () => sendAsk(s.position),
+            }, askState.busy ? t("ask_wait") : t("ask_send")),
+            askState.error
+              ? el("div", { class: "banner clock", style: "margin-top:8px" }, t(askState.error))
+              : "",
+            a
+              ? el(
+                "div",
+                { class: "banner clock", style: "margin-top:8px" },
+                el("div", {}, t("v_" + a.verdict) + (a.plant ? " · " + a.plant : "")),
+                el(
+                  "div",
+                  { style: "font-weight:400;white-space:pre-wrap;margin-top:6px" },
+                  lang === "es" ? a.es || a.en : a.en,
+                ),
+                el(
+                  "div",
+                  { style: "font-weight:400;margin-top:8px;font-size:14px" },
+                  t("ask_note"),
+                ),
+              )
+              : "",
+          ));
+        }
+      }
+      if (s.salt === "calcium_chloride") {
+        body.append(el("div", { class: "salt special" }, "⚠ " + t("salt_special")));
+      } else if (s.salt) body.append(el("div", { class: "salt" }, t("salt_regular")));
+      if (s.notes) {
+        body.append(
+          el("p", { class: "label" }, t("notes")),
+          el("div", { class: "notes" }, s.notes),
+        );
+      }
+      if (s.outcome) {
+        card.append(body);
+        return card;
+      }
+      if (mustRead) {
+        body.append(el("div", { class: "state" }, t("instr_wait")));
+      } else if (!s.started_at && !walkNeed("start").ok) {
+        body.append(el("div", { class: "state" }, t("walk_wait")));
+      } else if (!s.started_at) {
+        body.append(
+          el("button", {
+            class: "big",
+            type: "button",
+            onclick: () => tap("start", { position: s.position }),
+          }, t("start")),
+        );
+      } else if (cannotFor === s.position) {
+        const why = el("textarea", { rows: "3", placeholder: t("cannot_why") });
+        body.append(
+          why,
+          el("button", {
+            class: "big bad",
+            type: "button",
+            onclick: () => {
+              if (!why.value.trim()) return why.focus();
+              cannotFor = null;
+              open = null;
+              tap("done", {
+                position: s.position,
+                cleared: false,
+                salted: false,
+                note: why.value.trim(),
+              });
+            },
+          }, t("cannot_save")),
+          el("button", {
+            class: "plain",
+            type: "button",
+            onclick: () => {
+              cannotFor = null;
+              render();
+            },
+          }, t("back")),
+        );
+      } else {
+        const isDay = run.kind === "day";
+        const d = draft[s.position] ||= { cleared: isDay, salted: false, note: "", yards: "" };
+        const mulch = isDay && !!(s.mulch && s.mulch.required);
+        const yardsOk = () => !mulch || !d.cleared || (Number(d.yards) > 0 && Number(d.yards) <= 300);
+        const yards = el("input", {
+          type: "number",
+          inputmode: "decimal",
+          min: "0",
+          max: "300",
+          step: "0.5",
+          placeholder: t("yards"),
+          style:
+            "width:100%;box-sizing:border-box;font:inherit;padding:14px;border-radius:12px;border:2px solid #1f2a44;margin-bottom:10px",
+        });
+        yards.value = d.yards;
+        const yard = s.yard || {};
+        const needYard = isDay && !!yard.required && !(yard.front && yard.back);
+        const needPhoto = (!!s.needs_photo && !(s.photos > 0)) || needYard;
+        const checks = el("div", { class: "checks" });
+        const check = (key, label) =>
+          el(
+            "div",
+            {
+              class: "check" + (d[key] ? " on" : ""),
+              role: "checkbox",
+              "aria-checked": String(d[key]),
+              tabindex: "0",
+              onclick: () => {
+                d[key] = !d[key];
+                render();
+              },
+            },
+            el("div", { class: "box" }, d[key] ? "✓" : ""),
+            label,
           );
-          const picker = el("input", {
+        if (isDay) checks.append(check("cleared", t("work_done")));
+        else if (run.crew !== "salt") {
+          checks.append(
+            check("cleared", t(run.crew === "plow" ? "cleared_plow" : "cleared_res")),
+          );
+        }
+        if (s.salt) checks.append(check("salted", t("salted")));
+        const note = el("textarea", { rows: "2", placeholder: t("note") });
+        note.value = d.note;
+        // a stop that gets salt, saved without salt, needs the reason
+        const noSalt = !!s.salt && d.cleared && !d.salted;
+        if (noSalt) note.placeholder = t("why_nosalt");
+        const hint = el(
+          "div",
+          { class: "state", style: "margin-top:8px" },
+          d.cleared || d.salted
+            ? (needPhoto ? t("photo_first") : noSalt ? t("why_nosalt") : "")
+            : t("pick"),
+        );
+        const picker = el("input", {
+          type: "file",
+          accept: "image/*",
+          capture: "environment",
+          style: "display:none",
+        });
+        picker.addEventListener("change", () => {
+          if (picker.files && picker.files[0]) sendPhoto(picker.files[0], s.position);
+        });
+        const yardShot = (side) => {
+          const key = `yard:${s.position}:${side}`;
+          const pick = el("input", {
             type: "file",
             accept: "image/*",
             capture: "environment",
             style: "display:none",
           });
-          picker.addEventListener("change", () => {
-            if (picker.files && picker.files[0]) sendPhoto(picker.files[0], s.position);
+          pick.addEventListener("change", () => {
+            if (pick.files && pick.files[0]) {
+              sendPhoto(pick.files[0], key, { kind: "yard", slot: side, position: s.position });
+            }
           });
-          const yardShot = (side) => {
-            const key = `yard:${s.position}:${side}`;
-            const pick = el("input", {
-              type: "file",
-              accept: "image/*",
-              capture: "environment",
-              style: "display:none",
-            });
-            pick.addEventListener("change", () => {
-              if (pick.files && pick.files[0]) {
-                sendPhoto(pick.files[0], key, { kind: "yard", slot: side, position: s.position });
-              }
-            });
-            return [
-              pick,
-              el(
-                "button",
-                {
-                  class: "big" + (yard[side] ? " good" : ""),
-                  type: "button",
-                  style: "margin-bottom:8px" + (yard[side] ? "" : ";background:#1a66d1"),
-                  disabled: photoBusy === key,
-                  onclick: () => pick.click(),
-                },
-                photoBusy === key
-                  ? t("photo_sending")
-                  : (yard[side] ? "✓ " : "📷 ") + t("yard_" + side),
-              ),
-              photoError === key
-                ? el("div", { class: "banner clock", style: "margin-bottom:8px" }, t("photo_fail"))
-                : "",
-            ];
-          };
-          const photoRow = el(
-            "div",
-            {},
-            ...(isDay && yard.required
-              ? [
-                el("div", { class: "state", style: "margin:4px 0 8px" }, t("yard_why")),
-                ...yardShot("front"),
-                ...yardShot("back"),
-              ]
-              : []),
-            picker,
+          return [
+            pick,
             el(
               "button",
               {
-                class: s.needs_photo ? "big" : "plain",
+                class: "big" + (yard[side] ? " good" : ""),
                 type: "button",
-                ...(s.needs_photo ? { style: "background:#1a66d1" } : {}),
-                disabled: photoBusy === s.position,
-                onclick: () => picker.click(),
+                style: "margin-bottom:8px" + (yard[side] ? "" : ";background:#1a66d1"),
+                disabled: photoBusy === key,
+                onclick: () => pick.click(),
               },
-              photoBusy === s.position
-                ? t("photo_sending")
-                : (s.needs_photo && s.photos > 0 ? "✓ " : "📷 ") +
-                  t(s.needs_photo ? "photo_proof" : "photo_optional"),
+              photoBusy === key ? t("photo_sending") : (yard[side] ? "✓ " : "📷 ") + t("yard_" + side),
             ),
-            s.photos > 0
-              ? el(
-                "div",
-                { class: "state", style: "margin:6px 0" },
-                `${t("photos")}: ${s.photos} ✓`,
-              )
+            photoError === key
+              ? el("div", { class: "banner clock", style: "margin-bottom:8px" }, t("photo_fail"))
               : "",
-            photoError === s.position
-              ? el("div", { class: "banner clock", style: "margin-top:8px" }, t("photo_fail"))
-              : "",
-          );
-          const midSpan = isDay && s.span_days > 1 && !s.last_day;
-          const doneOff = () =>
-            !(d.cleared || d.salted) || (noSalt && !d.note.trim()) || needPhoto || !yardsOk();
-          const sendDone = (finished) => {
-            open = null;
-            tap("done", {
-              position: s.position,
-              cleared: d.cleared,
-              salted: d.salted,
-              note: d.note.trim(),
-              ...(mulch && d.cleared ? { yards: Number(d.yards) } : {}),
-              ...(finished ? { finished: true } : {}),
-            });
-          };
-          const doneBtn = el("button", {
+          ];
+        };
+        const photoRow = el(
+          "div",
+          {},
+          ...(isDay && yard.required
+            ? [
+              el("div", { class: "state", style: "margin:4px 0 8px" }, t("yard_why")),
+              ...yardShot("front"),
+              ...yardShot("back"),
+            ]
+            : []),
+          picker,
+          el(
+            "button",
+            {
+              class: s.needs_photo ? "big" : "plain",
+              type: "button",
+              ...(s.needs_photo ? { style: "background:#1a66d1" } : {}),
+              disabled: photoBusy === s.position,
+              onclick: () => picker.click(),
+            },
+            photoBusy === s.position
+              ? t("photo_sending")
+              : (s.needs_photo && s.photos > 0 ? "✓ " : "📷 ") +
+                t(s.needs_photo ? "photo_proof" : "photo_optional"),
+          ),
+          s.photos > 0
+            ? el(
+              "div",
+              { class: "state", style: "margin:6px 0" },
+              `${t("photos")}: ${s.photos} ✓`,
+            )
+            : "",
+          photoError === s.position
+            ? el("div", { class: "banner clock", style: "margin-top:8px" }, t("photo_fail"))
+            : "",
+        );
+        const midSpan = isDay && s.span_days > 1 && !s.last_day;
+        const doneOff = () =>
+          !(d.cleared || d.salted) || (noSalt && !d.note.trim()) || needPhoto || !yardsOk();
+        const sendDone = (finished) => {
+          open = null;
+          tap("done", {
+            position: s.position,
+            cleared: d.cleared,
+            salted: d.salted,
+            note: d.note.trim(),
+            ...(mulch && d.cleared ? { yards: Number(d.yards) } : {}),
+            ...(finished ? { finished: true } : {}),
+          });
+        };
+        const doneBtn = el("button", {
+          class: "big good",
+          type: "button",
+          disabled: doneOff(),
+          onclick: () => sendDone(false),
+        }, midSpan ? t("done_today") : t("done"));
+        // A job that runs over several days, finished early, is completed in Jobber.
+        const finishBtn = midSpan
+          ? el("button", {
             class: "big good",
             type: "button",
+            style: "margin-top:10px",
             disabled: doneOff(),
-            onclick: () => sendDone(false),
-          }, midSpan ? t("done_today") : t("done"));
-          // A job that runs over several days, finished early, is completed in Jobber.
-          const finishBtn = midSpan
-            ? el("button", {
-              class: "big good",
-              type: "button",
-              style: "margin-top:10px",
-              disabled: doneOff(),
-              onclick: () => sendDone(true),
-            }, t("job_finished"))
-            : null;
-          yards.addEventListener("input", () => {
-            d.yards = yards.value;
-            doneBtn.disabled = doneOff();
-            if (finishBtn) finishBtn.disabled = doneOff();
-          });
-          note.addEventListener("input", () => {
-            d.note = note.value;
-            doneBtn.disabled = doneOff();
-            if (finishBtn) finishBtn.disabled = doneOff();
-            if (noSalt && !needPhoto) hint.hidden = !!d.note.trim();
-          });
+            onclick: () => sendDone(true),
+          }, t("job_finished"))
+          : null;
+        yards.addEventListener("input", () => {
+          d.yards = yards.value;
+          doneBtn.disabled = doneOff();
+          if (finishBtn) finishBtn.disabled = doneOff();
+        });
+        note.addEventListener("input", () => {
+          d.note = note.value;
+          doneBtn.disabled = doneOff();
+          if (finishBtn) finishBtn.disabled = doneOff();
           if (noSalt && !needPhoto) hint.hidden = !!d.note.trim();
-          body.append(
-            isDay || s.needs_photo ? photoRow : "",
-            checks,
-            mulch && d.cleared ? el("p", { class: "label" }, t("yards_first")) : "",
-            mulch && d.cleared ? yards : "",
-            note,
-            doneBtn,
-            midSpan
-              ? el("div", { class: "state", style: "margin-top:6px" }, t("done_today_why"))
-              : "",
-            finishBtn || "",
-            finishBtn
-              ? el("div", { class: "state", style: "margin-top:6px" }, t("job_finished_why"))
-              : "",
-            hint,
-            el("button", {
-              class: "plain bad",
-              type: "button",
-              onclick: () => {
-                cannotFor = s.position;
-                render();
-              },
-            }, t("cannot")),
-          );
-        }
-        card.append(body);
-        return card;
+        });
+        if (noSalt && !needPhoto) hint.hidden = !!d.note.trim();
+        body.append(
+          isDay || s.needs_photo ? photoRow : "",
+          checks,
+          mulch && d.cleared ? el("p", { class: "label" }, t("yards_first")) : "",
+          mulch && d.cleared ? yards : "",
+          note,
+          doneBtn,
+          midSpan ? el("div", { class: "state", style: "margin-top:6px" }, t("done_today_why")) : "",
+          finishBtn || "",
+          finishBtn
+            ? el("div", { class: "state", style: "margin-top:6px" }, t("job_finished_why"))
+            : "",
+          hint,
+          el("button", {
+            class: "plain bad",
+            type: "button",
+            onclick: () => {
+              cannotFor = s.position;
+              render();
+            },
+          }, t("cannot")),
+        );
       }
-      function renderOverview() {
-        document.getElementById("title").textContent = t("overview");
-        document.getElementById("sub").textContent = overview.date;
-        const kids = [];
-        for (const r of overview.runs) {
-          const done = r.stops.filter((s) => s.outcome === "done").length;
-          const missed = r.stops.filter((s) => s.outcome === "not_done");
-          const on = r.stops.find((s) => s.started_at && !s.done_at);
-          const openIt = open === r.run_id;
-          const body = el(
+      card.append(body);
+      return card;
+    }
+    function renderOverview() {
+      document.getElementById("title").textContent = t("overview");
+      document.getElementById("sub").textContent = overview.date;
+      const kids = [];
+      for (const r of overview.runs) {
+        const done = r.stops.filter((s) => s.outcome === "done").length;
+        const missed = r.stops.filter((s) => s.outcome === "not_done");
+        const on = r.stops.find((s) => s.started_at && !s.done_at);
+        const openIt = open === r.run_id;
+        const body = el(
+          "div",
+          { class: "body" },
+          el(
             "div",
-            { class: "body" },
-            el(
+            {},
+            r.finished_at
+              ? el("span", { class: "pill good" }, `${t("all_done")} ${clock(r.finished_at)}`)
+              : !r.first_opened_at
+              ? el("span", { class: "pill warn" }, t("not_opened"))
+              : null,
+            el("span", { class: "pill" }, `${t("crew")} ${r.crew_size ?? "?"}`),
+            r.crew_names ? el("span", { class: "state" }, r.crew_names) : null,
+          ),
+          el(
+            "div",
+            { class: "prog" },
+            el("i", { style: `width:${100 * done / Math.max(1, r.stops.length)}%` }),
+          ),
+          el(
+            "div",
+            { class: "state" },
+            `${done} ${t("of")} ${r.stops.length} ${t("stops_done")}`,
+          ),
+          on
+            ? el(
               "div",
               {},
-              r.finished_at
-                ? el("span", { class: "pill good" }, `${t("all_done")} ${clock(r.finished_at)}`)
-                : !r.first_opened_at
-                ? el("span", { class: "pill warn" }, t("not_opened"))
-                : null,
-              el("span", { class: "pill" }, `${t("crew")} ${r.crew_size ?? "?"}`),
-              r.crew_names ? el("span", { class: "state" }, r.crew_names) : null,
-            ),
+              el("b", {}, `${t("on_now")}: `),
+              `${on.position}. ${on.label} (${t("since")} ${clock(on.started_at)})`,
+            )
+            : null,
+          missed.map((s) =>
             el(
               "div",
-              { class: "prog" },
-              el("i", { style: `width:${100 * done / Math.max(1, r.stops.length)}%` }),
-            ),
+              { style: "color:var(--warn)" },
+              `${t("could_not")}: ${s.position}. ${s.label}. ${s.driver_note || ""}`,
+            )
+          ),
+        );
+        if (openIt) {
+          body.append(
             el(
-              "div",
-              { class: "state" },
-              `${done} ${t("of")} ${r.stops.length} ${t("stops_done")}`,
-            ),
-            on
-              ? el(
-                "div",
-                {},
-                el("b", {}, `${t("on_now")}: `),
-                `${on.position}. ${on.label} (${t("since")} ${clock(on.started_at)})`,
-              )
-              : null,
-            missed.map((s) =>
-              el(
-                "div",
-                { style: "color:var(--warn)" },
-                `${t("could_not")}: ${s.position}. ${s.label}. ${s.driver_note || ""}`,
-              )
-            ),
-          );
-          if (openIt) {
-            body.append(
-              el(
-                "table",
-                {},
-                r.stops.map((s) =>
-                  el(
-                    "tr",
-                    {},
-                    el("td", {}, String(s.position)),
-                    el("td", {}, s.label),
-                    el(
-                      "td",
-                      {},
-                      s.outcome === "done"
-                        ? `${clock(s.started_at)} to ${clock(s.done_at)}, ${s.minutes ?? 0} ${
-                          t("min")
-                        }${s.cleared ? ", " + t("cleared_res") : ""}${
-                          s.salted ? ", " + t("salted") : ""
-                        }${s.driver_note ? ". " + s.driver_note : ""}`
-                        : s.outcome === "not_done"
-                        ? `${t("missed")}: ${s.driver_note || ""}`
-                        : s.started_at
-                        ? `${t("on_site")} ${clock(s.started_at)}`
-                        : "",
-                    ),
-                  )
-                ),
-              ),
-            );
-          }
-          kids.push(
-            el(
-              "div",
-              { class: "card" },
-              el(
-                "button",
-                {
-                  class: "head",
-                  type: "button",
-                  onclick: () => {
-                    open = openIt ? null : r.run_id;
-                    render();
-                  },
-                },
-                el("div", { class: "n" }, String(done)),
+              "table",
+              {},
+              r.stops.map((s) =>
                 el(
-                  "div",
+                  "tr",
                   {},
-                  el("div", { class: "where" }, r.route),
-                  el("div", { class: "state" }, r.driver || ""),
-                ),
+                  el("td", {}, String(s.position)),
+                  el("td", {}, s.label),
+                  el(
+                    "td",
+                    {},
+                    s.outcome === "done"
+                      ? `${clock(s.started_at)} to ${clock(s.done_at)}, ${s.minutes ?? 0} ${t("min")}${
+                        s.cleared ? ", " + t("cleared_res") : ""
+                      }${s.salted ? ", " + t("salted") : ""}${
+                        s.driver_note ? ". " + s.driver_note : ""
+                      }`
+                      : s.outcome === "not_done"
+                      ? `${t("missed")}: ${s.driver_note || ""}`
+                      : s.started_at
+                      ? `${t("on_site")} ${clock(s.started_at)}`
+                      : "",
+                  ),
+                )
               ),
-              body,
             ),
           );
         }
-        document.getElementById("main").replaceChildren(...kids);
+        kids.push(
+          el(
+            "div",
+            { class: "card" },
+            el(
+              "button",
+              {
+                class: "head",
+                type: "button",
+                onclick: () => {
+                  open = openIt ? null : r.run_id;
+                  render();
+                },
+              },
+              el("div", { class: "n" }, String(done)),
+              el(
+                "div",
+                {},
+                el("div", { class: "where" }, r.route),
+                el("div", { class: "state" }, r.driver || ""),
+              ),
+            ),
+            body,
+          ),
+        );
       }
+      document.getElementById("main").replaceChildren(...kids);
+    }
 
-      document.getElementById("lang").addEventListener("click", () => {
-        lang = lang === "en" ? "es" : "en";
-        try {
-          localStorage.setItem("polaris-snow-lang", lang);
-        } catch { /* private window */ }
-        render();
-      });
-      setInterval(() => {
-        if (run && !OWNER) {
-          const live = run.stops.some((s) => s.started_at && !s.done_at);
-          if (live && !document.activeElement?.matches("textarea, input")) render();
-        }
-      }, 30000);
-      if (OWNER) setInterval(load, 30000);
-      // Brendan can move a stop onto or off this route during the storm: look once a minute
-      else {
-        setInterval(() => {
-          const typing = document.activeElement?.matches("textarea, input");
-          if (run && !queue.length && !document.hidden && !typing) load();
-        }, 60000);
+    document.getElementById("lang").addEventListener("click", () => {
+      lang = lang === "en" ? "es" : "en";
+      try {
+        localStorage.setItem("polaris-snow-lang", lang);
+      } catch { /* private window */ }
+      render();
+    });
+    setInterval(() => {
+      if (run && !OWNER) {
+        const live = run.stops.some((s) => s.started_at && !s.done_at);
+        if (live && !document.activeElement?.matches("textarea, input")) render();
       }
-      document.addEventListener("visibilitychange", () => {
-        if (!document.hidden) load();
-      });
-      window.addEventListener("online", flush);
-      // a second link opened in the same tab is a different route: start clean
-      window.addEventListener("hashchange", () => location.reload());
-      load();
+    }, 30000);
+    if (OWNER) setInterval(load, 30000);
+    // Brendan can move a stop onto or off this route during the storm: look once a minute
+    else {
+      setInterval(() => {
+        const typing = document.activeElement?.matches("textarea, input");
+        if (run && !queue.length && !document.hidden && !typing) load();
+      }, 60000);
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) load();
+    });
+    window.addEventListener("online", flush);
+    // a second link opened in the same tab is a different route: start clean
+    window.addEventListener("hashchange", () => location.reload());
+    load();
     </script>
   </body>
 </html>
