@@ -808,6 +808,10 @@
         break_over: "BREAK IS OVER",
         break_taken: "break taken",
         trailer_q: "Did you pull a trailer today?",
+        truck_q: "Which truck did you take today?",
+        truck_today: "Truck today",
+        truck_change: "Change",
+        truck_usual: "usual",
         yes: "Yes",
         no: "No",
         walk_wait: "Take the truck photos at the top of this page. Then you can start.",
@@ -968,6 +972,10 @@
         break_over: "SE ACABÓ EL DESCANSO",
         break_taken: "descanso tomado",
         trailer_q: "¿Llevaron tráiler hoy?",
+        truck_q: "¿Qué camioneta llevaron hoy?",
+        truck_today: "Camioneta de hoy",
+        truck_change: "Cambiar",
+        truck_usual: "la de siempre",
         yes: "Sí",
         no: "No",
         walk_wait: "Tomen las fotos de la camioneta al inicio de esta página. Después pueden empezar.",
@@ -1333,6 +1341,12 @@
       if (action === "finish") run.finished_at = run.finished_at || b.at;
       if (action === "seen" && s) s.instructions_seen = true;
       if (action === "trailer" && run.walk) run.walk.trailer = !!b.trailer;
+      if (action === "truck" && run.walk) {
+        const tr = (run.walk.trucks || []).find((x) => x.id === b.truck);
+        run.walk.truck_id = b.truck;
+        run.walk.truck = tr ? tr.name : run.walk.truck;
+        truckOpen = false;
+      }
       if (action === "break_out") run.on_break_since = run.on_break_since || b.at;
       if (action === "break_in" && run.on_break_since) {
         run.on_break_since = null;
@@ -1340,7 +1354,7 @@
       }
     }
     // A photo is made small on the phone, then sent right away: it is too big to wait in line.
-    let photoBusy = null, photoError = null;
+    let photoBusy = null, photoError = null, truckOpen = false;
     function shrink(file) {
       return new Promise((resolve, reject) => {
         const img = new Image();
@@ -1380,7 +1394,9 @@
       const asked = Array.isArray(said) ? said : need;
       const have = w[which + "_have"] || [];
       const left = asked.filter((x) => !have.includes(x));
-      return { ok: w.trailer != null && left.length === 0, left, need: asked };
+      // since 2026-12-07 the crew picks the truck they took, before the first START
+      const truckOk = which !== "start" || !w.truck_need || !!w.truck_id || w.start_ok === true;
+      return { ok: truckOk && w.trailer != null && left.length === 0, left, need: asked };
     }
     const noteSent = {}, noteDraft = {};
     // the break counts down from 30 minutes, and says so when it is over
@@ -1416,6 +1432,32 @@
           style: "margin-top:8px",
           onclick: () => tap("trailer", { trailer: val }),
         }, (w.trailer === val ? "✓ " : "") + label);
+      if (which === "start" && w.truck_need && !(w.start_ok === true && !w.truck_id)) {
+        if (w.truck_id && !truckOpen) {
+          box.append(el("div", { style: "font-weight:400;margin-top:8px" },
+            "✓ " + t("truck_today") + ": " + (w.truck || ""), " ",
+            el("button", {
+              class: "plain",
+              type: "button",
+              onclick: () => {
+                truckOpen = true;
+                render();
+              },
+            }, t("truck_change"))));
+        } else {
+          box.append(el("div", { style: "font-weight:400;margin-top:8px" }, t("truck_q")));
+          for (const tr of w.trucks || []) {
+            const on = tr.id === w.truck_id;
+            box.append(el("button", {
+              class: "big" + (on ? " good" : ""),
+              type: "button",
+              style: "margin-top:8px",
+              onclick: () => tap("truck", { truck: tr.id }),
+            }, (on ? "✓ " : "") + tr.name + (tr.id === w.truck_usual ? " (" + t("truck_usual") + ")" : "")));
+          }
+          return box;
+        }
+      }
       if (which === "start" || w.trailer == null) {
         box.append(
           el("div", { style: "font-weight:400;margin-top:8px" }, t("trailer_q")),
