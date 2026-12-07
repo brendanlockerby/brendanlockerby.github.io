@@ -844,6 +844,9 @@
           "Pick at least one person who is clocked in. Not on the list? Scan the QR code at the shop first.",
         crew_on: "on",
         crew_move: "Move this person to your truck?",
+        skip_one: "This stop is not done yet:",
+        skip_many: "These stops are not done yet:",
+        skip_go: "Start this one anyway?",
         crew_pick: "Tap everyone in the truck, yourself too",
         crew_ph: "First and last name",
         crew_none:
@@ -1010,6 +1013,9 @@
           "Elige al menos una persona que marcó entrada. ¿No estás en la lista? Escanea primero el código QR en el taller.",
         crew_on: "en",
         crew_move: "¿Pasar a esta persona a tu camioneta?",
+        skip_one: "Esta parada todavía no está hecha:",
+        skip_many: "Estas paradas todavía no están hechas:",
+        skip_go: "¿Empezar esta de todos modos?",
         crew_pick: "Toca a todos los que van en la camioneta, tú también",
         crew_ph: "Nombre y apellido",
         crew_none:
@@ -2209,7 +2215,23 @@
           el("button", {
             class: "big",
             type: "button",
-            onclick: () => tap("start", { position: s.position }),
+            onclick: () => {
+              // Brendan, 2026-12-07: a crew passed John Safford, stop 1, and went
+              // to the next house. Starting a later stop while an earlier one is
+              // untouched asks first. No reason is asked; day routes only, since
+              // in a storm the order is Brendan's call.
+              const before = run.kind === "day"
+                ? run.stops.slice(0, run.stops.indexOf(s)).filter((x) => !x.started_at && !x.outcome)
+                : [];
+              if (before.length) {
+                const what = before.map((x) =>
+                  `${x.n || x.position}. ${[x.client, x.label].filter(Boolean).join(", ")}`
+                ).join("\n");
+                const head = before.length === 1 ? t("skip_one") : t("skip_many");
+                if (!confirm(`${head}\n\n${what}\n\n${t("skip_go")}`)) return;
+              }
+              tap("start", { position: s.position });
+            },
           }, t("start")),
         );
       } else if (cannotFor === s.position) {
