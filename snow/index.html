@@ -288,6 +288,11 @@
         in_ok: (t) => `¡Entrada registrada! Hora: ${t}`,
         out_ok: (t, h) => `¡Salida registrada! Hora: ${t}\nTrabajaste ${h} horas.`,
         already_in: (t) => `Ya registraste entrada (${t}). Cuando termines, toca Registrar SALIDA.`,
+        out_since: (t) => `Registraste tu salida a las ${t}. ¡Hasta mañana!`,
+        already_out: (t) =>
+          `Ya registraste tu salida a las ${t}. No tienes que hacer nada más hoy.`,
+        confirm_again: (t) =>
+          `Ya registraste tu salida hoy a las ${t}. ¿Registrar ENTRADA otra vez?`,
         not_in:
           "No tienes una entrada abierta. Toca Registrar ENTRADA primero. Si olvidaste registrar entrada, avísale a tu supervisor.",
         gps_off:
@@ -327,6 +332,9 @@
         in_ok: (t) => `Clocked in! Time: ${t}`,
         out_ok: (t, h) => `Clocked out! Time: ${t}\nYou worked ${h} hours.`,
         already_in: (t) => `You already clocked in at ${t}. When you finish, tap Clock OUT.`,
+        out_since: (t) => `You clocked out at ${t}. See you tomorrow!`,
+        already_out: (t) => `You already clocked out at ${t}. Nothing more to do today.`,
+        confirm_again: (t) => `You already clocked out today at ${t}. Clock IN again?`,
         not_in:
           "You are not clocked in. Tap Clock IN first. If you forgot to clock in, tell your supervisor.",
         gps_off:
@@ -347,7 +355,7 @@
       device = crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2);
       localStorage.setItem("tc_device", device);
     }
-    let openShift = null, serverSkew = 0, busy = false;
+    let openShift = null, lastOut = null, serverSkew = 0, busy = false;
     const t = (k, ...a) => {
       const v = T[lang][k];
       return typeof v === "function" ? v(...a) : v;
@@ -396,7 +404,7 @@
         st.textContent = t("on_since", fmtTime(openShift.clock_in_at));
         st.classList.add("onclock");
       } else {
-        st.textContent = t("off");
+        st.textContent = lastOut ? t("out_since", fmtTime(lastOut)) : t("off");
         st.classList.remove("onclock");
       }
       $("btn-in").disabled = busy;
@@ -498,6 +506,7 @@
         worker = { ...worker, ...j.worker };
         localStorage.setItem("tc_worker", JSON.stringify(worker));
         openShift = j.open_shift;
+        lastOut = j.last_out || null;
         renderHome();
       } else if (j.code === "unknown_worker") {
         localStorage.removeItem("tc_worker");
@@ -529,6 +538,7 @@
       if (busy) return;
       msg("");
       if (openShift) return msg(t("already_in", fmtTime(openShift.clock_in_at)), "warn");
+      if (lastOut && !confirm(t("confirm_again", fmtTime(lastOut)))) return;
       busy = true;
       renderHome();
       msg(t("getting_gps"), "warn");
@@ -565,12 +575,16 @@
       busy = false;
       if (j.ok) {
         openShift = null;
+        lastOut = j.shift.clock_out_at;
         msg(t("out_ok", fmtTime(j.shift.clock_out_at), (j.shift.hours || 0).toFixed(2)), "ok");
         if (j.shift.flags && j.shift.flags.includes("far_from_yard")) addMsg(t("far"), "warn");
         ruleMsgs(j.shift.flags);
       } else {
         if (j.code === "not_in") openShift = null;
-        msg(errText(j), j.code === "not_in" ? "warn" : "bad");
+        if (j.code === "not_in" && j.last_out) {
+          lastOut = j.last_out;
+          msg(t("already_out", fmtTime(j.last_out)), "ok");
+        } else msg(errText(j), j.code === "not_in" ? "warn" : "bad");
       }
       renderHome();
     };
@@ -579,6 +593,7 @@
         localStorage.removeItem("tc_worker");
         worker = null;
         openShift = null;
+        lastOut = null;
         msg("");
         show("reg");
       }
