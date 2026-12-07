@@ -177,49 +177,43 @@
       font-weight: 700;
       margin-bottom: 8px;
     }
-    .cam {
-      position: fixed;
-      inset: 0;
-      background: #000;
-      z-index: 10;
-      display: flex;
-      flex-direction: column;
+    position: fixed;
+    inset: 0;
+    background: #000;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
     }
-    .cam video {
-      flex: 1;
-      min-height: 0;
-      width: 100%;
-      object-fit: cover;
-      transform: scaleX(-1);
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
     }
-    .cam .bar {
-      padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
-      background: #111;
-      color: #fff;
-      text-align: center;
+    padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+    background: #111;
+    color: #fff;
+    text-align: center;
     }
-    .cam .bar p {
-      margin: 0 0 10px;
-      font-size: 17px;
+    margin: 0 0 10px;
+    font-size: 17px;
     }
-    .cam .snap {
-      display: block;
-      width: 100%;
-      font-size: 22px;
-      font-weight: 800;
-      color: #fff;
-      background: var(--in);
-      border: 0;
-      border-radius: 14px;
-      padding: 18px;
+    display: block;
+    width: 100%;
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+    background: var(--in);
+    border: 0;
+    border-radius: 14px;
+    padding: 18px;
     }
-    .cam .cancel {
-      background: none;
-      border: 0;
-      color: #ccc;
-      font-size: 16px;
-      padding: 12px;
-      text-decoration: underline;
+    background: none;
+    border: 0;
+    color: #ccc;
+    font-size: 16px;
+    padding: 12px;
+    text-decoration: underline;
     }
     .foot {
       text-align: center;
@@ -261,32 +255,17 @@
 
       <div class="foot" data-t="foot"></div>
     </main>
-    <!-- The camera. There is no file picker on this page, so a photo can only be taken now. -->
-    <div id="cam" class="cam hidden">
-      <video id="cam-video" autoplay playsinline muted></video>
-      <div class="bar">
-        <p data-t="cam_help"></p>
-        <button class="snap" id="cam-snap" data-t="cam_snap"></button>
-        <button class="cancel" id="cam-cancel" data-t="cam_cancel"></button>
-      </div>
-    </div>
     <script>
     const API = "https://xjcxhayetbbqimvoifzq.supabase.co/functions/v1/timeclock";
     const TZ = "America/Chicago";
     const T = {
       es: {
         subtitle: "Reloj de entrada y salida",
-        cam_help: "Toma una foto de tu cara para registrar.",
-        cam_snap: "Tomar foto",
-        cam_cancel: "Cancelar",
-        photo_required:
-          "Se necesita una foto para registrar. Permite la cámara en tu teléfono e intenta otra vez.",
         too_early: "Todavía no es hora de registrar entrada. Intenta a la hora de inicio.",
         not_at_shop:
           "Solo puedes registrar en el patio de Polaris o en la obra aprobada. Si hay un problema, avísale a Marti o a Brendan.",
         no_location:
           "Necesitamos tu ubicación para registrar. Activa el GPS, permite la ubicación e intenta otra vez.",
-        too_big: "La foto es demasiado grande. Intenta otra vez.",
         rule_flag: "Se guardó, pero queda marcado para revisión.",
         go_day: "Abrir mi día de trabajo",
         reg_title: "Primera vez: escribe tus datos",
@@ -322,15 +301,10 @@
       },
       en: {
         subtitle: "Time clock",
-        cam_help: "Take a photo of your face to clock.",
-        cam_snap: "Take photo",
-        cam_cancel: "Cancel",
-        photo_required: "A photo is needed to clock. Allow the camera on your phone and try again.",
         too_early: "It is not time to clock in yet. Try again at start time.",
         not_at_shop:
           "You can only clock at the Polaris yard or the approved job site. If there is a problem, tell Marti or Brendan.",
         no_location: "We need your location to clock. Turn on GPS, allow location and try again.",
-        too_big: "The photo is too big. Try again.",
         rule_flag: "Saved, but flagged for review.",
         go_day: "Open my work day",
         reg_title: "First time: enter your info",
@@ -488,46 +462,6 @@
         );
       });
     }
-    // The photo comes from the live camera only. Nothing here opens the photo
-    // library. With no camera (refused, or none), the punch is sent without a
-    // photo and the server decides whether one is required.
-    function takePhoto() {
-      return new Promise(async (res) => {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return res({ none: true });
-        let stream;
-        try {
-          stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: "user", width: { ideal: 960 }, height: { ideal: 960 } },
-            audio: false,
-          });
-        } catch (e) {
-          return res({ none: true });
-        }
-        const v = $("cam-video");
-        v.srcObject = stream;
-        $("cam").classList.remove("hidden");
-        const stop = (out) => {
-          stream.getTracks().forEach((tr) => tr.stop());
-          v.srcObject = null;
-          $("cam").classList.add("hidden");
-          $("cam-snap").onclick = null;
-          $("cam-cancel").onclick = null;
-          res(out);
-        };
-        $("cam-cancel").onclick = () => stop({ cancelled: true });
-        $("cam-snap").onclick = () => {
-          const w = v.videoWidth, h = v.videoHeight;
-          if (!w || !h) return;
-          const k = Math.min(1, 960 / Math.max(w, h));
-          const c = document.createElement("canvas");
-          c.width = Math.round(w * k);
-          c.height = Math.round(h * k);
-          c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
-          stop({ photo: c.toDataURL("image/jpeg", 0.8) });
-        };
-      });
-    }
-    const photoBody = (p) => p.photo ? { photo: p.photo } : {};
     function ruleMsgs(flags) {
       if (flags && flags.some((f) => f.startsWith("rule_"))) addMsg(t("rule_flag"), "warn");
     }
@@ -597,16 +531,10 @@
       if (openShift) return msg(t("already_in", fmtTime(openShift.clock_in_at)), "warn");
       busy = true;
       renderHome();
-      const p = await takePhoto();
-      if (p.cancelled) {
-        busy = false;
-        renderHome();
-        return;
-      }
       msg(t("getting_gps"), "warn");
       const g = await getGps(15000);
       msg(t("working"), "warn");
-      const j = await api({ action: "clock_in", worker_id: worker.id, ...gpsBody(g), ...photoBody(p) });
+      const j = await api({ action: "clock_in", worker_id: worker.id, ...gpsBody(g) });
       busy = false;
       if (j.ok) {
         openShift = { id: j.shift.id, clock_in_at: j.shift.clock_in_at };
@@ -626,12 +554,6 @@
       busy = true;
       renderHome();
       msg("");
-      const p = await takePhoto();
-      if (p.cancelled) {
-        busy = false;
-        renderHome();
-        return;
-      }
       msg(t("getting_gps"), "warn");
       const g = await getGps(10000);
       msg(t("working"), "warn");
@@ -639,7 +561,6 @@
         action: "clock_out",
         worker_id: worker.id,
         ...gpsBody(g),
-        ...photoBody(p),
       });
       busy = false;
       if (j.ok) {
