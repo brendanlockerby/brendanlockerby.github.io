@@ -624,6 +624,61 @@
     .bud.over .budbar i {
       background: #ea580c;
     }
+    /* The day's time bank: minutes ahead of or behind the margin goal. Never a price. */
+    .tbank {
+      border-radius: 24px;
+      padding: 16px 18px;
+      margin: 0 0 14px;
+      background: var(--mint);
+      color: #1d7a52;
+      box-shadow: 0 1px 2px rgba(30, 20, 60, 0.04), 0 6px 20px rgba(30, 20, 60, 0.06);
+    }
+    .tbank.a {
+      background: var(--amber);
+      color: #8a5a00;
+    }
+    .tbank.r {
+      background: var(--warnbg);
+      color: #a3311f;
+    }
+    .tbank .tbk {
+      font-size: 14px;
+      font-weight: 700;
+      opacity: 0.85;
+    }
+    .tbank .tbbig {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      margin: 2px 0 4px;
+    }
+    .tbank .tbsub {
+      font-size: 15px;
+      color: var(--ink);
+    }
+    .tbank .tbhow {
+      font-size: 13px;
+      color: var(--soft);
+      margin-top: 8px;
+    }
+    .tbmeter {
+      position: relative;
+      height: 10px;
+      border-radius: 99px;
+      margin: 10px 0 4px;
+      background: linear-gradient(90deg, #5cc797 0 50%, #f5b342 50% 75%, #ea6a50 75%);
+    }
+    .tbmeter i {
+      position: absolute;
+      top: -5px;
+      width: 6px;
+      height: 20px;
+      margin-left: -3px;
+      border-radius: 3px;
+      background: var(--ink);
+      box-shadow: 0 0 0 2px #fff;
+    }
     </style>
   </head>
   <body>
@@ -697,6 +752,18 @@
         bud_over: "Over by",
         bud_took: "Took",
         bud_of: "of",
+        tb_title: "Today's time bank",
+        tb_spare: "to spare",
+        tb_on: "On target",
+        tb_over: "over target",
+        tb_keep: "Keep this pace and the day comes in green.",
+        tb_red_in: "left before the day turns red.",
+        tb_red: "Below the floor today. Finish clean and safe. Brendan will check in.",
+        tb_how:
+          "Finishing a stop earns its time. Every minute on the clock since you scanned in, driving too, spends it. Breaks do not count.",
+        tb_ahead: "Ahead",
+        tb_goal: "Target",
+        tb_floor: "Red",
         finished: "Done",
         missed: "Not done",
         salt_regular: "SALT this stop",
@@ -844,6 +911,18 @@
         bud_over: "Pasados por",
         bud_took: "Tomó",
         bud_of: "de",
+        tb_title: "Banco de tiempo de hoy",
+        tb_spare: "de sobra",
+        tb_on: "En la meta",
+        tb_over: "pasados de la meta",
+        tb_keep: "Sigan a este ritmo y el día sale en verde.",
+        tb_red_in: "antes de que el día se ponga en rojo.",
+        tb_red: "Hoy están debajo del mínimo. Terminen bien y con cuidado. Brendan les va a hablar.",
+        tb_how:
+          "Terminar una parada gana su tiempo. Cada minuto en el reloj desde que escanearon, manejando también, lo gasta. Los descansos no cuentan.",
+        tb_ahead: "Adelante",
+        tb_goal: "Meta",
+        tb_floor: "Rojo",
         finished: "Terminado",
         missed: "No se hizo",
         salt_regular: "Aplicar SAL en esta parada",
@@ -1114,6 +1193,87 @@
       );
     }
     setInterval(() => document.querySelectorAll(".bud.live").forEach(budFill), 15000);
+    // The time bank. Each stop's budgeted time on site, times the stop's margin factor
+    // (bank_k for the goal, bank_kf for the floor), is the crew time the stop can carry,
+    // driving and loading included, and still leave that margin. A finished stop earns all
+    // of it; the stop on now earns as the minutes pass, up to its budget. Paid time since
+    // the first clock-in, less breaks, spends it. No price, pay or dollar figure is on the page.
+    function bankNow() {
+      if (!run || run.kind !== "day" || !run.bank_in_at) return null;
+      const now = run.finished_at && run.bank_out_at ? new Date(run.bank_out_at) : Date.now();
+      // A stop adds at most bank_stop_cap minutes, or bank_stop_cap_share of its budget if
+      // that is more, beyond its budget, so a well-priced job cannot bank hours of slack;
+      // the gap between goal and floor is kept.
+      const capMin = Number(run.bank_stop_cap), capShare = Number(run.bank_stop_cap_share) || 0;
+      let goal = 0, floor = 0, counted = 0;
+      for (const s of run.stops) {
+        const b = budMin(s), k = Number(s.bank_k), kf = Number(s.bank_kf);
+        if (!b || !(k > 0) || !(kf > 0)) continue;
+        counted++;
+        let part = 0;
+        if (s.outcome === "done") part = 1;
+        else if (s.started_at && !s.outcome) {
+          part = Math.min(b, (now - new Date(s.started_at)) / 60000) / b;
+        }
+        const g = capMin > 0 ? Math.min(b * k, b + Math.max(capMin, b * capShare)) : b * k;
+        goal += part * g;
+        floor += part * (g + b * (kf - k));
+      }
+      if (!counted) return null;
+      let paid = (now - new Date(run.bank_in_at)) / 60000 -
+        (run.breaks_taken || 0) * (run.break_minutes || 30);
+      if (run.on_break_since) paid -= (now - new Date(run.on_break_since)) / 60000;
+      paid = Math.max(0, paid);
+      return { goal: goal - paid, floor: floor - paid, gap: floor - goal };
+    }
+    function bankFill(box) {
+      const b = bankNow();
+      if (!b) {
+        box.hidden = true;
+        return;
+      }
+      box.hidden = false;
+      const g = Math.round(b.goal), f = Math.round(b.floor);
+      const zone = g >= 0 ? "g" : f >= 0 ? "a" : "r";
+      box.className = "tbank " + zone;
+      // the marker: the left half is ahead, then amber up to the floor, then red
+      const gap = Math.max(1, b.gap);
+      const pos = g >= 0
+        ? 50 - Math.min(48, (g / 120) * 48)
+        : f >= 0
+        ? 50 + (-g / gap) * 25
+        : 75 + Math.min(23, (-f / 60) * 23);
+      box.replaceChildren(
+        el("div", { class: "tbk" }, t("tb_title")),
+        el(
+          "div",
+          { class: "tbbig" },
+          zone === "g"
+            ? `${t("tb_on")}, ${
+              run.bank_show_cap > 0 && g > run.bank_show_cap ? hm(run.bank_show_cap) + "+" : hm(g)
+            } ${t("tb_spare")}`
+            : `${hm(g)} ${t("tb_over")}`,
+        ),
+        el(
+          "div",
+          { class: "tbsub" },
+          zone === "g" ? t("tb_keep") : zone === "a" ? `${hm(f)} ${t("tb_red_in")}` : t("tb_red"),
+        ),
+        el("div", { class: "tbmeter" }, el("i", { style: `left:${pos}%` })),
+        el(
+          "div",
+          { class: "state", style: "display:flex;justify-content:space-between;font-size:13px" },
+          el("span", {}, t("tb_ahead")),
+          el("span", {}, t("tb_goal")),
+          el("span", {}, t("tb_floor")),
+        ),
+        el("div", { class: "tbhow" }, t("tb_how")),
+      );
+    }
+    setInterval(() => {
+      const box = document.getElementById("tbank");
+      if (box) bankFill(box);
+    }, 15000);
 
     async function call(body) {
       const res = await fetch(API, {
@@ -1542,6 +1702,11 @@
         );
         main.replaceChildren(...kids);
         return;
+      }
+      if (isDay && bankNow()) {
+        const box = el("div", { id: "tbank", class: "tbank" });
+        bankFill(box);
+        kids.push(box);
       }
       kids.push(
         el(
