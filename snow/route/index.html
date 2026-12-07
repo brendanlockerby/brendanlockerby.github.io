@@ -1093,6 +1093,7 @@
     }
     let unlocking = false;
     // A question from a stop: asked while online, answered on the spot, never queued.
+    const ASK_ON = false;
     const askState = {
       open: null,
       text: "",
@@ -2042,7 +2043,8 @@
           ));
         }
       }
-      if (run.helper && run.kind === "day" && !s.outcome) {
+      // Ask a question is off for now (Brendan, 2026-12-07). The code stays; ASK_ON brings it back.
+      if (ASK_ON && run.helper && run.kind === "day" && !s.outcome) {
         const shown = askState.open === s.position;
         body.append(el("button", {
           class: "big",
