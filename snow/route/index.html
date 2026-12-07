@@ -469,6 +469,11 @@
           go_next: "GO HERE NEXT",
           instr: "READ THIS FIRST",
           instr_ok: "I read it",
+          scope: "SCOPE OF WORK",
+          scope_qty: "Quantity",
+          span_day: "Day",
+          done_today: "DONE FOR TODAY",
+          done_today_why: "The job stays open. It is finished on its last day.",
           instr_wait: "Read the instructions above and tap I read it. Then you can start.",
           photo_needed: "A photo is required to prove this instruction was done.",
           photo_proof: "Photo: proof the instruction was done",
@@ -595,6 +600,11 @@
           go_next: "VAYA AQUÍ AHORA",
           instr: "LEE ESTO PRIMERO",
           instr_ok: "Ya lo leí",
+          scope: "TRABAJO A HACER",
+          scope_qty: "Cantidad",
+          span_day: "Día",
+          done_today: "TERMINADO POR HOY",
+          done_today_why: "El trabajo sigue abierto. Se termina el último día.",
           instr_wait: "Lee las instrucciones de arriba y toca Ya lo leí. Después puedes empezar.",
           photo_needed: "Se necesita una foto para comprobar que se hizo esta instrucción.",
           photo_proof: "Foto: prueba de que se hizo la instrucción",
@@ -1391,7 +1401,11 @@
             el(
               "div",
               { class: "state" },
-              (s.urgent && !s.outcome ? t("go_next") + " · " : "") + state +
+              (s.urgent && !s.outcome ? t("go_next") + " · " : "") +
+                (s.span_days > 1
+                  ? `${t("span_day")} ${s.span_day} ${t("of")} ${s.span_days} · `
+                  : "") +
+                state +
                 (s.added_from ? " · " + t("added") + " " + s.added_from : ""),
             ),
           ),
@@ -1419,6 +1433,31 @@
                 onclick: () => tap("seen", { position: s.position }),
               }, t("instr_ok"))
               : "",
+          ));
+        }
+        if (Array.isArray(s.scope) && s.scope.length) {
+          const es = lang === "es";
+          body.append(el(
+            "div",
+            { class: "notes", style: "margin:8px 0" },
+            el("div", { style: "font-weight:700;margin-bottom:6px" }, t("scope")),
+            ...s.scope.map((l) =>
+              el(
+                "div",
+                { style: "margin:8px 0" },
+                el("div", { style: "font-weight:700" }, (es && l.name_es) || l.name || ""),
+                l.quantity != null && l.quantity !== 1
+                  ? el("div", { class: "state" }, `${t("scope_qty")}: ${l.quantity}`)
+                  : "",
+                l.description
+                  ? el(
+                    "div",
+                    { style: "white-space:pre-wrap" },
+                    (es && l.description_es) || l.description,
+                  )
+                  : "",
+              )
+            ),
           ));
         }
         if (s.sop && Array.isArray(s.sop.steps)) {
@@ -1741,7 +1780,7 @@
                 ...(mulch && d.cleared ? { yards: Number(d.yards) } : {}),
               });
             },
-          }, t("done"));
+          }, isDay && s.span_days > 1 && !s.last_day ? t("done_today") : t("done"));
           yards.addEventListener("input", () => {
             d.yards = yards.value;
             doneBtn.disabled = !(d.cleared || d.salted) || (noSalt && !d.note.trim()) ||
@@ -1763,6 +1802,9 @@
             mulch && d.cleared ? yards : "",
             note,
             doneBtn,
+            isDay && s.span_days > 1 && !s.last_day
+              ? el("div", { class: "state", style: "margin-top:6px" }, t("done_today_why"))
+              : "",
             hint,
             el("button", {
               class: "plain bad",
