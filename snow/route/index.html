@@ -1964,7 +1964,7 @@
             render();
           },
         },
-        el("div", { class: "n" }, s.outcome === "done" ? "✓" : String(s.position)),
+        el("div", { class: "n" }, s.outcome === "done" ? "✓" : String(s.n || s.position)),
         el(
           "div",
           {},
@@ -2477,14 +2477,14 @@
               "div",
               {},
               el("b", {}, `${t("on_now")}: `),
-              `${on.position}. ${on.label} (${t("since")} ${clock(on.started_at)})`,
+              `${on.n || on.position}. ${on.label} (${t("since")} ${clock(on.started_at)})`,
             )
             : null,
           missed.map((s) =>
             el(
               "div",
               { style: "color:var(--warn)" },
-              `${t("could_not")}: ${s.position}. ${s.label}. ${s.driver_note || ""}`,
+              `${t("could_not")}: ${s.n || s.position}. ${s.label}. ${s.driver_note || ""}`,
             )
           ),
         );
@@ -2497,7 +2497,7 @@
                 el(
                   "tr",
                   {},
-                  el("td", {}, String(s.position)),
+                  el("td", {}, String(s.n || s.position)),
                   el("td", {}, s.label),
                   el(
                     "td",
