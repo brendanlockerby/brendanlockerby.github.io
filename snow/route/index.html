@@ -6,7 +6,7 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="referrer" content="no-referrer">
     <meta name="color-scheme" content="only light">
-    <title>Polaris Snow</title>
+    <title>Polaris Crew</title>
     <style>
     :root {
       /* plain and high contrast: black on white, green goes, blue is the map, red warns */
@@ -862,7 +862,7 @@
         why_nosalt: "No salt put down? Write why (required).",
         bad_link: "This link does not work. Ask Brendan for a new one.",
         expired: "This link has ended. Ask Brendan for a new one.",
-        closed: "The snow page is switched off right now.",
+        closed: "The crew page is switched off right now.",
         trouble: "Something went wrong. Pull down to reload.",
         order: "Stops are in route order. Do them in this order.",
         min: "min",
@@ -1032,7 +1032,7 @@
         why_nosalt: "¿No se aplicó sal? Escribe por qué (obligatorio).",
         bad_link: "Este enlace no funciona. Pídele uno nuevo a Brendan.",
         expired: "Este enlace ya terminó. Pídele uno nuevo a Brendan.",
-        closed: "La página de nieve está apagada en este momento.",
+        closed: "La página de la cuadrilla está apagada en este momento.",
         trouble: "Algo salió mal. Desliza hacia abajo para recargar.",
         order: "Las paradas están en orden de ruta. Hazlas en este orden.",
         min: "min",
@@ -1722,6 +1722,8 @@
         ));
       }
       const isDay = run.kind === "day";
+      // Brendan, 2026-12-07: the page is for every crew day, not only snow
+      document.title = isDay ? "Polaris Crew Day" : "Polaris Snow";
       if (isDay && run.on_break_since) {
         kids.push(el(
           "div",
@@ -1790,7 +1792,9 @@
       );
       const shown = urgent ? [urgent, ...run.stops.filter((s) => s !== urgent)] : run.stops;
       for (const s of shown) kids.push(stopCard(s, next));
-      if (!next && !run.finished_at && isDay && !walkNeed("end").ok) {
+      // The end-of-day photos sit at the bottom once the route shows, even with
+      // stops left: a crew leader cannot clock out without them (0220).
+      if (!run.finished_at && isDay && !walkNeed("end").ok) {
         kids.push(walkCard("end"));
       } else if (!next && !run.finished_at) {
         kids.push(
