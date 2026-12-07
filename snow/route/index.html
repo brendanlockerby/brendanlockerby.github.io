@@ -796,7 +796,7 @@
         photo_sending: "Sending photo…",
         photo_fail: "The photo did not send. Check your signal and try again.",
         walk_start: "TRUCK PHOTOS BEFORE YOU START",
-        walk_end: "END OF DAY: SHOW THE TRUCK AND TRAILER ARE CLEAN AND ORGANIZED",
+        walk_end: "END OF DAY: TRUCK PHOTOS, AND SHOW THE TRUCK AND TRAILER ARE CLEAN AND ORGANIZED",
         walk_trailer_yes: "With trailer",
         walk_trailer_no: "No trailer today",
         walk_note_q:
@@ -956,7 +956,7 @@
         photo_sending: "Enviando foto…",
         photo_fail: "La foto no se envió. Revisa tu señal e intenta otra vez.",
         walk_start: "FOTOS DE LA CAMIONETA ANTES DE EMPEZAR",
-        walk_end: "FIN DEL DÍA: MUESTREN QUE LA CAMIONETA Y EL TRÁILER ESTÁN LIMPIOS Y ORDENADOS",
+        walk_end: "FIN DEL DÍA: FOTOS DE LA CAMIONETA, Y MUESTREN QUE LA CAMIONETA Y EL TRÁILER ESTÁN LIMPIOS Y ORDENADOS",
         walk_trailer_yes: "Con tráiler",
         walk_trailer_no: "Sin tráiler hoy",
         walk_note_q:
@@ -1373,11 +1373,11 @@
         );
       }
       if (which === "end") need.push("truck_inside");
-      // The backend says what it asks for; since 2026-12-07 that is nothing in the morning and
-      // the insides of the truck and trailer at the end of the day. The list above is the old rule.
-      const endOnly = Array.isArray(w.start_need) && w.start_need.length === 0;
-      if (endOnly && which === "start") return { ok: true, left: [], need: [] };
-      const asked = endOnly ? ["truck_inside", ...(w.trailer ? ["trailer_inside"] : [])] : need;
+      // The backend says what it asks for. Since 2026-12-07 that is the truck's four sides at the
+      // start, and the four sides plus the insides of the truck and trailer at the end of the day.
+      // The list above is the old rule, for a backend that does not say.
+      const said = w[which + "_need"];
+      const asked = Array.isArray(said) ? said : need;
       const have = w[which + "_have"] || [];
       const left = asked.filter((x) => !have.includes(x));
       return { ok: w.trailer != null && left.length === 0, left, need: asked };
