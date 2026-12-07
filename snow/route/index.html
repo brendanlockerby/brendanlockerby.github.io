@@ -470,10 +470,15 @@
           instr: "READ THIS FIRST",
           instr_ok: "I read it",
           scope: "SCOPE OF WORK",
+          files: "PLANS AND FILES",
+          file_wait: "Opening…",
+          file_fail: "Could not open the file. Check your signal and try again.",
           scope_qty: "Quantity",
           span_day: "Day",
           done_today: "DONE FOR TODAY",
-          done_today_why: "The job stays open. It is finished on its last day.",
+          done_today_why: "Tap JOB FINISHED if the whole job is done today.",
+          job_finished: "JOB FINISHED",
+          job_finished_why: "Finishes the job in Jobber.",
           instr_wait: "Read the instructions above and tap I read it. Then you can start.",
           photo_needed: "A photo is required to prove this instruction was done.",
           photo_proof: "Photo: proof the instruction was done",
@@ -601,10 +606,15 @@
           instr: "LEE ESTO PRIMERO",
           instr_ok: "Ya lo leí",
           scope: "TRABAJO A HACER",
+          files: "PLANOS Y ARCHIVOS",
+          file_wait: "Abriendo…",
+          file_fail: "No se pudo abrir el archivo. Revisa tu señal y vuelve a intentar.",
           scope_qty: "Cantidad",
           span_day: "Día",
           done_today: "TERMINADO POR HOY",
-          done_today_why: "El trabajo sigue abierto. Se termina el último día.",
+          done_today_why: "Toca TRABAJO TERMINADO si todo el trabajo quedó hoy.",
+          job_finished: "TRABAJO TERMINADO",
+          job_finished_why: "Termina el trabajo en Jobber.",
           instr_wait: "Lee las instrucciones de arriba y toca Ya lo leí. Después puedes empezar.",
           photo_needed: "Se necesita una foto para comprobar que se hizo esta instrucción.",
           photo_proof: "Foto: prueba de que se hizo la instrucción",
@@ -714,6 +724,28 @@
       })();
       const t = (k) => T[lang][k] ?? T.en[k] ?? k;
       let sopShown = null;
+      // A plan or file opens in a new tab with a link that lasts an hour. The tab is opened
+      // at the tap, so the phone does not block it, and pointed at the file once the link comes.
+      let fileBusy = null, fileError = false;
+      async function openFile(id) {
+        const win = window.open("", "_blank");
+        fileBusy = id;
+        fileError = false;
+        render();
+        let out = null;
+        try {
+          out = await call({ action: "file", file: id });
+        } catch { /* no signal */ }
+        fileBusy = null;
+        if (out && out.ok && out.url) {
+          if (win) win.location.href = out.url;
+          else location.href = out.url;
+        } else {
+          if (win) win.close();
+          fileError = true;
+        }
+        render();
+      }
       let unlocking = false;
       // A question from a stop: asked while online, answered on the spot, never queued.
       const askState = {
@@ -823,6 +855,7 @@
           s.salted = !!b.salted;
           s.driver_note = b.note || null;
           s.outcome = b.cleared || b.salted ? "done" : "not_done";
+          if (b.finished) s.last_day = true;
         }
         if (action === "finish") run.finished_at = run.finished_at || b.at;
         if (action === "seen" && s) s.instructions_seen = true;
@@ -1460,6 +1493,23 @@
             ),
           ));
         }
+        if (Array.isArray(s.files) && s.files.length) {
+          body.append(el(
+            "div",
+            { class: "notes", style: "margin:8px 0" },
+            el("div", { style: "font-weight:700;margin-bottom:6px" }, t("files")),
+            ...s.files.map((f) =>
+              el("button", {
+                class: "plain",
+                type: "button",
+                style: "display:block;width:100%;text-align:left;margin:6px 0",
+                disabled: fileBusy === f.id,
+                onclick: () => openFile(f.id),
+              }, (f.pdf ? "📄 " : "🖼 ") + (fileBusy === f.id ? t("file_wait") : f.name))
+            ),
+            fileError ? el("div", { class: "state" }, t("file_fail")) : "",
+          ));
+        }
         if (s.sop && Array.isArray(s.sop.steps)) {
           const es = lang === "es";
           const steps = es && Array.isArray(s.sop.steps_es) && s.sop.steps_es.length
@@ -1765,33 +1815,45 @@
               ? el("div", { class: "banner clock", style: "margin-top:8px" }, t("photo_fail"))
               : "",
           );
+          const midSpan = isDay && s.span_days > 1 && !s.last_day;
+          const doneOff = () =>
+            !(d.cleared || d.salted) || (noSalt && !d.note.trim()) || needPhoto || !yardsOk();
+          const sendDone = (finished) => {
+            open = null;
+            tap("done", {
+              position: s.position,
+              cleared: d.cleared,
+              salted: d.salted,
+              note: d.note.trim(),
+              ...(mulch && d.cleared ? { yards: Number(d.yards) } : {}),
+              ...(finished ? { finished: true } : {}),
+            });
+          };
           const doneBtn = el("button", {
             class: "big good",
             type: "button",
-            disabled: !(d.cleared || d.salted) || (noSalt && !d.note.trim()) || needPhoto ||
-              !yardsOk(),
-            onclick: () => {
-              open = null;
-              tap("done", {
-                position: s.position,
-                cleared: d.cleared,
-                salted: d.salted,
-                note: d.note.trim(),
-                ...(mulch && d.cleared ? { yards: Number(d.yards) } : {}),
-              });
-            },
-          }, isDay && s.span_days > 1 && !s.last_day ? t("done_today") : t("done"));
+            disabled: doneOff(),
+            onclick: () => sendDone(false),
+          }, midSpan ? t("done_today") : t("done"));
+          // A job that runs over several days, finished early, is completed in Jobber.
+          const finishBtn = midSpan
+            ? el("button", {
+              class: "big good",
+              type: "button",
+              style: "margin-top:10px",
+              disabled: doneOff(),
+              onclick: () => sendDone(true),
+            }, t("job_finished"))
+            : null;
           yards.addEventListener("input", () => {
             d.yards = yards.value;
-            doneBtn.disabled = !(d.cleared || d.salted) || (noSalt && !d.note.trim()) ||
-              needPhoto ||
-              !yardsOk();
+            doneBtn.disabled = doneOff();
+            if (finishBtn) finishBtn.disabled = doneOff();
           });
           note.addEventListener("input", () => {
             d.note = note.value;
-            doneBtn.disabled = !(d.cleared || d.salted) || (noSalt && !d.note.trim()) ||
-              needPhoto ||
-              !yardsOk();
+            doneBtn.disabled = doneOff();
+            if (finishBtn) finishBtn.disabled = doneOff();
             if (noSalt && !needPhoto) hint.hidden = !!d.note.trim();
           });
           if (noSalt && !needPhoto) hint.hidden = !!d.note.trim();
@@ -1802,8 +1864,12 @@
             mulch && d.cleared ? yards : "",
             note,
             doneBtn,
-            isDay && s.span_days > 1 && !s.last_day
+            midSpan
               ? el("div", { class: "state", style: "margin-top:6px" }, t("done_today_why"))
+              : "",
+            finishBtn || "",
+            finishBtn
+              ? el("div", { class: "state", style: "margin-top:6px" }, t("job_finished_why"))
               : "",
             hint,
             el("button", {
