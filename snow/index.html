@@ -305,6 +305,14 @@
         unknown_worker: "No encontramos tu registro. Escribe tus datos otra vez.",
         error: "Algo salió mal. Intenta otra vez o avisa a tu supervisor.",
         confirm_reset: "¿Borrar tus datos de este teléfono?",
+        scan_joined: (truck, crew) => `Estás en la camioneta ${truck}. Equipo de hoy: ${crew}.`,
+        scan_trailer: (trl, truck) => `Tráiler ${trl} anotado con la camioneta ${truck || ""}.`,
+        clock_in_first: (n) => `Escaneaste ${n}. Primero toca Registrar ENTRADA y te subimos a ella.`,
+        no_route_today:
+          "Escaneaste la camioneta, pero hoy no tienes ruta en esta camioneta. Avísale a tu líder o a Marti.",
+        scan_truck_first: "Primero escanea la camioneta, luego el tráiler.",
+        scan_waiting: "Toca Registrar ENTRADA y te subimos a la camioneta que escaneaste.",
+        unknown_code: "Este código no es de ninguna camioneta o tráiler activo. Avísale a Marti.",
       },
       en: {
         subtitle: "Time clock",
@@ -349,6 +357,13 @@
         unknown_worker: "We could not find your record. Please enter your info again.",
         error: "Something went wrong. Try again or tell your supervisor.",
         confirm_reset: "Remove your info from this phone?",
+        scan_joined: (truck, crew) => `You are on the ${truck}. Today's crew: ${crew}.`,
+        scan_trailer: (trl, truck) => `Trailer ${trl} noted with the ${truck || "truck"}.`,
+        clock_in_first: (n) => `You scanned the ${n}. Tap Clock IN first and we will put you on it.`,
+        no_route_today: "You scanned the truck, but you have no route on it today. Tell your lead or Marti.",
+        scan_truck_first: "Scan the truck first, then the trailer.",
+        scan_waiting: "Tap Clock IN and we will put you on the truck you scanned.",
+        unknown_code: "This code is not an active truck or trailer. Tell Marti.",
       },
     };
     const $ = (id) => document.getElementById(id);
@@ -360,6 +375,24 @@
       localStorage.setItem("tc_device", device);
     }
     let openShift = null, lastOut = null, serverSkew = 0, busy = false;
+    // A truck or trailer QR opens this page with ?t=<code>: it is scanned once the person is clocked in.
+    let scanCode = new URLSearchParams(location.search).get("t");
+    if (scanCode && !/^[0-9a-z]{6,20}$/i.test(scanCode)) scanCode = null;
+    if (scanCode) history.replaceState(null, "", location.pathname);
+    async function doScan() {
+      if (!scanCode || !worker || !openShift) return false;
+      const code = scanCode;
+      scanCode = null;
+      const g = await getGps(8000);
+      const j = await api({ action: "scan", worker_id: worker.id, code, ...gpsBody(g) });
+      if (j.ok && j.code === "joined") addMsg(t("scan_joined", j.truck || j.equipment, j.crew || worker.first_name), "ok");
+      else if (j.ok && j.code === "trailer_on") addMsg(t("scan_trailer", j.equipment, j.truck), "ok");
+      else if (j.code === "clock_in_first") {
+        scanCode = code;
+        addMsg(t("clock_in_first", j.equipment), "warn");
+      } else addMsg(errText(j), "bad");
+      return !!j.ok;
+    }
     const t = (k, ...a) => {
       const v = T[lang][k];
       return typeof v === "function" ? v(...a) : v;
@@ -512,6 +545,10 @@
         openShift = j.open_shift;
         lastOut = j.last_out || null;
         renderHome();
+        if (scanCode && openShift) {
+          msg("");
+          await doScan();
+        } else if (scanCode) msg(t("scan_waiting"), "warn");
       } else if (j.code === "unknown_worker") {
         localStorage.removeItem("tc_worker");
         worker = null;
@@ -555,6 +592,7 @@
         msg(t("in_ok", fmtTime(j.shift.clock_in_at)), "ok");
         flagMsgs(j.shift.flags);
         ruleMsgs(j.shift.flags);
+        await doScan();
         dayLink(j.day_url);
       } else {
         if (j.code === "already_in") openShift = { clock_in_at: j.clock_in_at };
