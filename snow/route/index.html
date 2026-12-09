@@ -859,7 +859,11 @@
         left: "left",
         saving: "No signal. Your taps are saved on this phone and will send when signal is back.",
         pick: "Tick what you did before tapping DONE.",
-        why_nosalt: "No salt put down? Write why (required).",
+        why_nosalt: "No salt put down? Pick why.",
+        why_out_of_salt: "Out of salt",
+        why_not_needed: "Not needed (no ice)",
+        why_other: "Other (write why)",
+        why_other_note: "Write why no salt went down (required).",
         bad_link: "This link does not work. Ask Brendan for a new one.",
         expired: "This link has ended. Ask Brendan for a new one.",
         closed: "The crew page is switched off right now.",
@@ -1029,7 +1033,11 @@
         saving:
           "Sin señal. Tus toques están guardados en este teléfono y se enviarán cuando vuelva la señal.",
         pick: "Marca lo que hiciste antes de tocar TERMINADO.",
-        why_nosalt: "¿No se aplicó sal? Escribe por qué (obligatorio).",
+        why_nosalt: "¿No se aplicó sal? Elige por qué.",
+        why_out_of_salt: "Sin sal",
+        why_not_needed: "No hacía falta (sin hielo)",
+        why_other: "Otro (escribe por qué)",
+        why_other_note: "Escribe por qué no se aplicó sal (obligatorio).",
         bad_link: "Este enlace no funciona. Pídele uno nuevo a Brendan.",
         expired: "Este enlace ya terminó. Pídele uno nuevo a Brendan.",
         closed: "La página de la cuadrilla está apagada en este momento.",
@@ -2268,7 +2276,7 @@
         );
       } else {
         const isDay = run.kind === "day";
-        const d = draft[s.position] ||= { cleared: isDay, salted: false, note: "", yards: "" };
+        const d = draft[s.position] ||= { cleared: isDay, salted: false, note: "", yards: "", why: "" };
         const mulch = isDay && !!(s.mulch && s.mulch.required);
         const yardsOk = () => !mulch || !d.cleared || (Number(d.yards) > 0 && Number(d.yards) <= 300);
         const yards = el("input", {
@@ -2313,12 +2321,37 @@
         note.value = d.note;
         // a stop that gets salt, saved without salt, needs the reason
         const noSalt = !!s.salt && d.cleared && !d.salted;
-        if (noSalt) note.placeholder = t("why_nosalt");
+        if (noSalt) note.placeholder = t(d.why === "other" ? "why_other_note" : "note");
+        // the quick reason: out of salt and not needed go on the salt-owed list as such
+        const whyOk = () => !noSalt || (d.why && (d.why !== "other" || !!d.note.trim()));
+        const whyRow = noSalt
+          ? el(
+            "div",
+            { class: "checks" },
+            ...["out_of_salt", "not_needed", "other"].map((k) =>
+              el(
+                "div",
+                {
+                  class: "check" + (d.why === k ? " on" : ""),
+                  role: "radio",
+                  "aria-checked": String(d.why === k),
+                  tabindex: "0",
+                  onclick: () => {
+                    d.why = k;
+                    render();
+                  },
+                },
+                el("div", { class: "box" }, d.why === k ? "✓" : ""),
+                t("why_" + k),
+              )
+            ),
+          )
+          : "";
         const hint = el(
           "div",
           { class: "state", style: "margin-top:8px" },
           d.cleared || d.salted
-            ? (needPhoto ? t("photo_first") : noSalt ? t("why_nosalt") : "")
+            ? (needPhoto ? t("photo_first") : !whyOk() ? t(d.why === "other" ? "why_other_note" : "why_nosalt") : "")
             : t("pick"),
         );
         const picker = el("input", {
@@ -2399,14 +2432,15 @@
         );
         const midSpan = isDay && s.span_days > 1 && !s.last_day;
         const doneOff = () =>
-          !(d.cleared || d.salted) || (noSalt && !d.note.trim()) || needPhoto || !yardsOk();
+          !(d.cleared || d.salted) || !whyOk() || needPhoto || !yardsOk();
         const sendDone = (finished) => {
           open = null;
           tap("done", {
             position: s.position,
             cleared: d.cleared,
             salted: d.salted,
-            note: d.note.trim(),
+            note: d.note.trim() || (noSalt && d.why ? t("why_" + d.why) : ""),
+            ...(noSalt && d.why ? { salt_reason: d.why } : {}),
             ...(mulch && d.cleared ? { yards: Number(d.yards) } : {}),
             ...(finished ? { finished: true } : {}),
           });
@@ -2436,12 +2470,13 @@
           d.note = note.value;
           doneBtn.disabled = doneOff();
           if (finishBtn) finishBtn.disabled = doneOff();
-          if (noSalt && !needPhoto) hint.hidden = !!d.note.trim();
+          if (noSalt && !needPhoto) hint.hidden = whyOk();
         });
-        if (noSalt && !needPhoto) hint.hidden = !!d.note.trim();
+        if (noSalt && !needPhoto) hint.hidden = whyOk();
         body.append(
           isDay || s.needs_photo ? photoRow : "",
           checks,
+          whyRow,
           mulch && d.cleared ? el("p", { class: "label" }, t("yards_first")) : "",
           mulch && d.cleared ? yards : "",
           note,
