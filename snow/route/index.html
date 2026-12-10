@@ -773,6 +773,17 @@
         instr: "READ THIS FIRST",
         instr_ok: "I read it",
         scope: "SCOPE OF WORK",
+        plan: "GAME PLAN",
+        plan_crew: "Crew of",
+        plan_truck: "Truck",
+        plan_trailer: "Trailer",
+        plan_machines: "Machines and tools",
+        plan_rental: "Rental from",
+        plan_materials: "Materials from",
+        plan_haul: "How it leaves",
+        plan_dump: "Dump at",
+        plan_steps: "Steps",
+        plan_notes: "Notes",
         pt_commercial: "COMMERCIAL",
         pt_residential: "RESIDENTIAL",
         pt_commercial_why:
@@ -945,6 +956,17 @@
         instr: "LEE ESTO PRIMERO",
         instr_ok: "Ya lo leí",
         scope: "TRABAJO A HACER",
+        plan: "PLAN DEL TRABAJO",
+        plan_crew: "Equipo de",
+        plan_truck: "Camioneta",
+        plan_trailer: "Remolque",
+        plan_machines: "Máquinas y herramientas",
+        plan_rental: "Renta en",
+        plan_materials: "Materiales de",
+        plan_haul: "Cómo se saca",
+        plan_dump: "Tirar en",
+        plan_steps: "Pasos",
+        plan_notes: "Notas",
         pt_commercial: "COMERCIAL",
         pt_residential: "RESIDENCIAL",
         pt_commercial_why:
@@ -2055,6 +2077,39 @@
               onclick: () => tap("seen", { position: s.position }),
             }, t("instr_ok"))
             : "",
+        ));
+      }
+      // the game plan: how the job runs, from the job sheet on our proposal (0273)
+      if (s.game_plan && Array.isArray(s.game_plan.areas) && s.game_plan.areas.length) {
+        const es = lang === "es";
+        const row = (k, v) => v ? el("div", { style: "margin:2px 0" }, el("b", {}, t(k) + ": "), v) : "";
+        body.append(el(
+          "div",
+          { class: "notes", style: "margin:8px 0" },
+          el("div", { style: "font-weight:700;margin-bottom:6px" }, t("plan")),
+          ...s.game_plan.areas.map((a) => {
+            const steps = String((es && a.steps_es) || a.steps || "").split("\n").map((x) => x.trim()).filter(Boolean);
+            return el(
+              "div",
+              { style: "margin:8px 0" },
+              s.game_plan.areas.length > 1 ? el("div", { style: "font-weight:700" }, (es && a.name_es) || a.name || "") : "",
+              a.crew_size ? el("div", { style: "margin:2px 0;font-weight:700" }, t("plan_crew") + " " + a.crew_size) : "",
+              row("plan_truck", a.truck),
+              row("plan_trailer", a.trailer),
+              row("plan_machines", a.machines),
+              row("plan_rental", a.rental_from),
+              row("plan_materials", a.materials_from),
+              row("plan_haul", (es && a.haul_es) || a.haul),
+              row("plan_dump", a.dump_at),
+              steps.length
+                ? el("div", { style: "margin-top:6px" }, el("b", {}, t("plan_steps")),
+                  el("ol", { style: "margin:4px 0 0;padding-left:22px" }, ...steps.map((x) => el("li", { style: "margin:3px 0" }, x))))
+                : "",
+              a.notes || a.notes_es
+                ? el("div", { style: "margin-top:6px;white-space:pre-wrap" }, el("b", {}, t("plan_notes") + ": "), (es && a.notes_es) || a.notes)
+                : "",
+            );
+          }),
         ));
       }
       if (Array.isArray(s.scope) && s.scope.length) {
