@@ -785,6 +785,24 @@
         plan_when: "Materials",
         plan_haul: "Debris leaves",
         plan_dump: "Dump debris at",
+        load: "Load list",
+        load_how: "Before you leave the shop, check each thing for today's job. Tap Have it, or Not here and the office is told right away.",
+        load_left: (n) => n === 1 ? "1 thing left to check" : n + " things left to check",
+        load_have: "Have it",
+        load_missing: "Not here",
+        load_done: (at, who) => "Load list checked" + (who ? " by " + who : "") + (at ? " at " + at : "") + ".",
+        load_missing_told: "Not here: the office was told.",
+        load_wait: "Finish the load list at the top of this page. Then you can start.",
+        load_forgot: "We had to go back for something",
+        load_forgot_pick: "What did you go back for?",
+        load_forgot_send: "Tell the office",
+        load_forgot_sent: "The office was told.",
+        load_kind_truck: "Truck",
+        load_kind_trailer: "Trailer",
+        load_kind_machine: "Machine",
+        load_kind_tool: "Tool",
+        load_kind_rental: "Pick up the rental",
+        load_kind_materials: "Materials",
         plan_steps: "Steps",
         plan_notes: "Notes",
         pt_commercial: "COMMERCIAL",
@@ -971,6 +989,24 @@
         plan_when: "Materiales",
         plan_haul: "Cómo se saca la basura",
         plan_dump: "Tirar la basura en",
+        load: "Lista de carga",
+        load_how: "Antes de salir del taller, revisen cada cosa para el trabajo de hoy. Toquen Lo tengo, o No está y la oficina se entera al momento.",
+        load_left: (n) => n === 1 ? "Falta revisar 1 cosa" : "Faltan revisar " + n + " cosas",
+        load_have: "Lo tengo",
+        load_missing: "No está",
+        load_done: (at, who) => "Lista de carga revisada" + (who ? " por " + who : "") + (at ? " a las " + at : "") + ".",
+        load_missing_told: "No está: ya se le avisó a la oficina.",
+        load_wait: "Terminen la lista de carga al inicio de esta página. Después pueden empezar.",
+        load_forgot: "Tuvimos que regresar por algo",
+        load_forgot_pick: "¿Por qué regresaron?",
+        load_forgot_send: "Avisar a la oficina",
+        load_forgot_sent: "Ya se le avisó a la oficina.",
+        load_kind_truck: "Camioneta",
+        load_kind_trailer: "Remolque",
+        load_kind_machine: "Máquina",
+        load_kind_tool: "Herramienta",
+        load_kind_rental: "Recoger la renta",
+        load_kind_materials: "Materiales",
         plan_steps: "Pasos",
         plan_notes: "Notas",
         pt_commercial: "COMERCIAL",
@@ -1385,6 +1421,19 @@
         if (b.finished) s.last_day = true;
       }
       if (action === "finish") run.finished_at = run.finished_at || b.at;
+      if (action === "pack" && run.load) {
+        const L = run.load;
+        if (b.state === "forgot") {
+          L.forgot = [...(L.forgot || []), { key: b.key, at: b.at }];
+        } else {
+          L.checked = { ...(L.checked || {}) };
+          if (b.state) L.checked[b.key] = { state: b.state, at: b.at };
+          else delete L.checked[b.key];
+          const open = (L.items || []).filter((i) => !L.checked[i.key]).length;
+          if (open === 0 && !L.confirmed_at) L.confirmed_at = b.at;
+          if (open > 0) L.confirmed_at = null;
+        }
+      }
       if (action === "seen" && s) s.instructions_seen = true;
       if (action === "trailer" && run.walk) run.walk.trailer = !!b.trailer;
       if (action === "truck" && run.walk) {
@@ -1468,6 +1517,70 @@
       const box = document.getElementById("breakclock");
       if (box) box.textContent = breakText();
     }, 1000);
+    // the morning load list, from the job sheets of today's project stops (0275)
+    const loadItems = () => (run && run.load && Array.isArray(run.load.items) ? run.load.items : []);
+    const loadOpen = () => loadItems().filter((i) => !((run.load.checked || {})[i.key])).length;
+    let forgotOpen = false, forgotSent = false;
+    function loadCard() {
+      const L = run.load, checked = L.checked || {}, es = lang === "es";
+      const name = (i) => (es && i.name_es) || i.name;
+      const open = loadOpen();
+      if (open === 0) {
+        const at = L.confirmed_at
+          ? new Date(L.confirmed_at).toLocaleTimeString(es ? "es-US" : "en-US", { hour: "numeric", minute: "2-digit" })
+          : "";
+        // "1:01 p.m." already ends in a period
+        const box = el("div", { class: "card", style: "padding:14px 16px" }, el("div", {}, "\u2713 " + t("load_done")(at, L.confirmed_by || "").replace(/\.\.$/, ".")));
+        if (forgotSent) box.append(el("div", { class: "state" }, t("load_forgot_sent")));
+        if (!forgotOpen) {
+          box.append(el("button", {
+            class: "plain", type: "button",
+            onclick: () => ((forgotOpen = true), (forgotSent = false), render()),
+          }, t("load_forgot")));
+        } else {
+          const pick = el("select", { "aria-label": t("load_forgot_pick"), style: "width:100%;margin-top:8px;font-size:17px;padding:10px" },
+            el("option", { value: "" }, t("load_forgot_pick")),
+            ...loadItems().map((i) => el("option", { value: i.key }, t("load_kind_" + i.kind) + ": " + name(i))));
+          box.append(pick, el("button", {
+            class: "big", type: "button", style: "margin-top:8px",
+            onclick: () => {
+              if (!pick.value) return pick.focus();
+              forgotOpen = false;
+              forgotSent = true;
+              tap("pack", { key: pick.value, state: "forgot" });
+            },
+          }, t("load_forgot_send")));
+        }
+        return box;
+      }
+      return el(
+        "div",
+        { class: "card", style: "padding:16px" },
+        el("div", { style: "font-weight:700;font-size:20px" }, t("load")),
+        el("div", { style: "margin:4px 0 8px" }, t("load_how")),
+        el("div", { class: "state", style: "margin-bottom:6px" }, t("load_left")(open)),
+        ...loadItems().map((i) => {
+          const st = (checked[i.key] || {}).state || "";
+          // a line not yet answered has two plain buttons; the answer fills in green or red
+          const btn = (val, label, cls) =>
+            el("button", {
+              class: st === val ? "big" + (cls ? " " + cls : "") : "plain",
+              type: "button",
+              style: "flex:1;margin:0;min-height:52px;font-size:18px;font-weight:700",
+              "aria-pressed": st === val ? "true" : "false",
+              onclick: () => tap("pack", { key: i.key, state: st === val ? "" : val }),
+            }, label);
+          return el(
+            "div",
+            { style: "padding:12px 0;border-top:1px solid var(--line)" },
+            el("div", { style: "font-size:13px;opacity:.75" }, t("load_kind_" + i.kind)),
+            el("div", { style: "font-weight:700;margin:2px 0 8px" }, name(i)),
+            el("div", { style: "display:flex;gap:8px" }, btn("have", t("load_have"), ""), btn("missing", t("load_missing"), "bad")),
+            st === "missing" ? el("div", { class: "state", style: "margin-top:6px" }, t("load_missing_told")) : "",
+          );
+        }),
+      );
+    }
     function walkCard(which) {
       const w = run.walk || {};
       const { left, need } = walkNeed(which);
@@ -1796,6 +1909,7 @@
         kids.push(el("div", { class: "banner clock" }, t("break_due")));
       }
       if (!run.finished_at && !walkNeed("start").ok) kids.push(walkCard("start"));
+      if (!run.finished_at && loadItems().length) kids.push(loadCard());
       if (run.stops_hidden != null && !run.stops.length) {
         // the route is not sent to this phone until the truck photos are in
         if (walkNeed("start").ok && !unlocking) {
@@ -2102,9 +2216,9 @@
               a.crew_size ? el("div", { style: "margin:2px 0;font-weight:700" }, t("plan_crew") + " " + a.crew_size) : "",
               row("plan_truck", a.truck),
               row("plan_trailer", a.trailer),
-              row("plan_machines", a.machines),
-              row("plan_tools", a.tools),
-              row("plan_rented", a.rented),
+              row("plan_machines", (es && a.machines_es) || a.machines),
+              row("plan_tools", (es && a.tools_es) || a.tools),
+              row("plan_rented", (es && a.rented_es) || a.rented),
               row("plan_rental", a.rental_from),
               row("plan_materials", a.materials_from),
               row("plan_when", (es && a.materials_when_es) || a.materials_when),
@@ -2291,6 +2405,8 @@
         body.append(el("div", { class: "state" }, t("instr_wait")));
       } else if (!s.started_at && !walkNeed("start").ok) {
         body.append(el("div", { class: "state" }, t("walk_wait")));
+      } else if (!s.started_at && s.game_plan && loadOpen() > 0) {
+        body.append(el("div", { class: "state" }, t("load_wait")));
       } else if (!s.started_at) {
         body.append(
           el("button", {
