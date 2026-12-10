@@ -716,6 +716,7 @@
         of: "of",
         start: "START",
         done: "DONE",
+        round: "ROUND",
         cleared_plow: "Plowed",
         cleared_res: "Snow cleared",
         salted: "Salted",
@@ -886,6 +887,7 @@
         of: "de",
         start: "EMPEZAR",
         done: "TERMINADO",
+        round: "RONDA",
         cleared_plow: "Nieve removida (plow)",
         cleared_res: "Nieve removida",
         salted: "Sal aplicada",
@@ -1371,6 +1373,7 @@
     }
     // A photo is made small on the phone, then sent right away: it is too big to wait in line.
     let photoBusy = null, photoError = null, truckOpen = false, usualSent = false;
+    let runRound = 0; // round 2 or later of the route in this storm (0260)
     function shrink(file) {
       return new Promise((resolve, reject) => {
         const img = new Image();
@@ -1692,7 +1695,9 @@
       if (!run) return;
       const main = document.getElementById("main");
       const handled = run.stops.filter((s) => s.outcome).length;
-      document.getElementById("title").textContent = run.route;
+      if (run.round > 1) runRound = run.round;
+      document.getElementById("title").textContent = run.route +
+        (runRound > 1 ? " · " + t("round") + " " + runRound : "");
       document.getElementById("sub").textContent = `${run.date} · ${handled} ${
         t("of")
       } ${run.stops.length}`;
