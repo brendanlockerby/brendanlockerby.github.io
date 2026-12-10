@@ -233,7 +233,7 @@
           }
           const head = `<div class="card"><h1>${esc(t("hi")(data.first_name))}</h1>
             <div class="small">${esc(t("storm"))}</div><div class="date">${esc(day(data.storm_date))}</div>
-            <p class="small" style="margin:12px 0 0">${esc(t("from"))}</p><p class="msg" style="margin-top:2px">${esc(data.message)}</p></div>`;
+            <p class="small" style="margin:12px 0 0">${esc(t("from"))}</p><p class="msg" style="margin-top:2px">${esc(lang === "es" && data.message_es ? data.message_es : data.message)}</p></div>`;
           if (data.over) {
             app.innerHTML = head + `<div class="card"><p>${esc(t("over"))}</p></div>`;
             return;
