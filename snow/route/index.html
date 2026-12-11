@@ -819,6 +819,9 @@
         done_today_why: "Tap JOB FINISHED if the whole job is done today.",
         job_finished: "JOB FINISHED",
         job_finished_why: "Finishes the job in Jobber.",
+        pct_ask: "How much of the WHOLE job is done now?",
+        pct_before: "Before today",
+        pct_move: "Move the bar to how much of the whole job is done.",
         instr_wait: "Read the instructions above and tap I read it. Then you can start.",
         photo_needed: "A photo is required to prove this instruction was done.",
         photo_proof: "Photo: proof the instruction was done",
@@ -1024,6 +1027,9 @@
         done_today_why: "Toca TRABAJO TERMINADO si todo el trabajo quedó hoy.",
         job_finished: "TRABAJO TERMINADO",
         job_finished_why: "Termina el trabajo en Jobber.",
+        pct_ask: "¿Cuánto de TODO el trabajo está hecho ahora?",
+        pct_before: "Antes de hoy",
+        pct_move: "Mueve la barra a cuánto de todo el trabajo está hecho.",
         instr_wait: "Lee las instrucciones de arriba y toca Ya lo leí. Después puedes empezar.",
         photo_needed: "Se necesita una foto para comprobar que se hizo esta instrucción.",
         photo_proof: "Foto: prueba de que se hizo la instrucción",
@@ -1250,6 +1256,24 @@
       const h = Math.floor(m / 60), r = m % 60;
       return h ? `${h} h${r ? ` ${r} min` : ""}` : `${r} min`;
     };
+    // What a stop is worth in the time bank, in minutes on site. A job booked over days
+    // earns, once done for today, the share its % complete moved (s.earn from the server,
+    // 0301); before that, or while the tap waits for signal, an even share of the job.
+    function bankMin(s) {
+      const multi = s.span_days > 1 || (s.earn && s.earn.multi_day);
+      if (!multi) return budMin(s);
+      const h = Number(s.budget_hours);
+      if (!(h > 0)) return null;
+      let hours = h / Math.max(1, s.span_days || 1);
+      if (s.outcome === "done") {
+        if (s.earn && s.earn.hours != null && !s.pct_local) hours = Number(s.earn.hours);
+        else if (s.pct_local != null) {
+          const before = Number((s.earn && s.earn.prior) || 0);
+          hours = h * Math.max(0, s.pct_local - before) / 100;
+        }
+      }
+      return Math.max(0, Math.round((hours * 60) / Math.max(1, s.crew_size || run.crew_size || 2)));
+    }
     function budBox(s) {
       const b = budMin(s);
       if (!b) return "";
@@ -1298,8 +1322,12 @@
       const capMin = Number(run.bank_stop_cap), capShare = Number(run.bank_stop_cap_share) || 0;
       let goal = 0, floor = 0, counted = 0;
       for (const s of run.stops) {
-        const b = budMin(s), k = Number(s.bank_k), kf = Number(s.bank_kf);
-        if (!b || !(k > 0) || !(kf > 0)) continue;
+        const b = bankMin(s), k = Number(s.bank_k), kf = Number(s.bank_kf);
+        if (b == null || !(k > 0) || !(kf > 0)) continue;
+        if (b === 0) {
+          counted++;
+          continue;
+        }
         counted++;
         let part = 0;
         if (s.outcome === "done") part = 1;
@@ -1419,6 +1447,7 @@
         s.driver_note = b.note || null;
         s.outcome = b.cleared || b.salted ? "done" : "not_done";
         if (b.finished) s.last_day = true;
+        if (typeof b.pct === "number") s.pct_local = b.pct;
       }
       if (action === "finish") run.finished_at = run.finished_at || b.at;
       if (action === "pack" && run.load) {
@@ -2616,8 +2645,39 @@
             : "",
         );
         const midSpan = isDay && s.span_days > 1 && !s.last_day;
+        // DONE FOR TODAY asks how much of the whole job is done (0301), never below before today
+        const before = Math.round(Number((s.earn && s.earn.prior) || 0) / 5) * 5;
+        const pctBox = el("div", { class: "pct" });
+        const pctFill = () => {
+          const v = d.pct == null ? before : d.pct;
+          pctBox.replaceChildren(
+            el("p", { class: "label" }, t("pct_ask")),
+            el("div", { style: "font-size:34px;font-weight:700;margin:4px 0" }, `${v}%`),
+            pctRange,
+            el(
+              "div",
+              { class: "state", style: "margin:4px 0 10px" },
+              d.pct == null ? t("pct_move") : `${t("pct_before")}: ${before}%`,
+            ),
+          );
+        };
+        const pctRange = el("input", {
+          type: "range",
+          min: String(before),
+          max: "95",
+          step: "5",
+          value: String(d.pct == null ? before : d.pct),
+          style: "width:100%;height:44px",
+        });
+        pctRange.addEventListener("input", () => {
+          d.pct = Number(pctRange.value);
+          pctFill();
+          doneBtn.disabled = todayOff();
+        });
+        if (midSpan) pctFill();
         const doneOff = () =>
           !(d.cleared || d.salted) || !whyOk() || needPhoto || !yardsOk();
+        const todayOff = () => doneOff() || (midSpan && d.pct == null);
         const sendDone = (finished) => {
           open = null;
           tap("done", {
@@ -2628,12 +2688,13 @@
             ...(noSalt && d.why ? { salt_reason: d.why } : {}),
             ...(mulch && d.cleared ? { yards: Number(d.yards) } : {}),
             ...(finished ? { finished: true } : {}),
+            ...(midSpan && !finished && d.pct != null ? { pct: d.pct } : {}),
           });
         };
         const doneBtn = el("button", {
           class: "big good",
           type: "button",
-          disabled: doneOff(),
+          disabled: todayOff(),
           onclick: () => sendDone(false),
         }, midSpan ? t("done_today") : t("done"));
         // A job that runs over several days, finished early, is completed in Jobber.
@@ -2648,12 +2709,12 @@
           : null;
         yards.addEventListener("input", () => {
           d.yards = yards.value;
-          doneBtn.disabled = doneOff();
+          doneBtn.disabled = todayOff();
           if (finishBtn) finishBtn.disabled = doneOff();
         });
         note.addEventListener("input", () => {
           d.note = note.value;
-          doneBtn.disabled = doneOff();
+          doneBtn.disabled = todayOff();
           if (finishBtn) finishBtn.disabled = doneOff();
           if (noSalt && !needPhoto) hint.hidden = whyOk();
         });
@@ -2665,6 +2726,7 @@
           mulch && d.cleared ? el("p", { class: "label" }, t("yards_first")) : "",
           mulch && d.cleared ? yards : "",
           note,
+          midSpan ? pctBox : "",
           doneBtn,
           midSpan ? el("div", { class: "state", style: "margin-top:6px" }, t("done_today_why")) : "",
           finishBtn || "",
