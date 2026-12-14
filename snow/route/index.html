@@ -877,6 +877,13 @@
         break_taken: "break taken",
         trailer_q: "Did you pull a trailer today?",
         truck_q: "Which truck did you take today?",
+        plate_head: "TRUCK: TYPE THE LICENSE PLATE",
+        plate_q: "Type the license plate of the truck you are in. Then you can start.",
+        plate_go: "Confirm truck",
+        plate_unknown: "That plate is not one of our trucks. Check it and type it again.",
+        plate_short: "Type the whole plate.",
+        plate_trouble: "Could not check the plate. Check your signal and try again.",
+        plate_wait: "Type the truck's license plate at the top of this page. Then you can start.",
         truck_today: "Truck today",
         truck_change: "Change truck",
         truck_usual: "usual",
@@ -1089,6 +1096,13 @@
         break_taken: "descanso tomado",
         trailer_q: "¿Llevaron tráiler hoy?",
         truck_q: "¿Qué camioneta llevaron hoy?",
+        plate_head: "CAMIONETA: ESCRIBAN LA PLACA",
+        plate_q: "Escriban la placa de la camioneta en la que van. Luego pueden empezar.",
+        plate_go: "Confirmar camioneta",
+        plate_unknown: "Esa placa no es de nuestras camionetas. Revísenla y escríbanla otra vez.",
+        plate_short: "Escriban la placa completa.",
+        plate_trouble: "No se pudo revisar la placa. Revisen la señal e intenten otra vez.",
+        plate_wait: "Escriban la placa de la camioneta arriba en esta página. Luego pueden empezar.",
         truck_today: "Camioneta de hoy",
         truck_change: "Cambiar camioneta",
         truck_usual: "la de siempre",
@@ -1553,6 +1567,10 @@
     // and at the end of the day the inside of the truck.
     function walkNeed(which) {
       const w = run.walk || {};
+      // a snow route: no photos, only the truck's plate before the first START (0397)
+      if (w.plate_need) {
+        return { ok: which !== "start" || w.start_ok === true || !!w.truck_id, left: [], need: [], plate: true };
+      }
       if (!w.required) return { ok: true, left: [], need: [] };
       const need = ["truck_front", "truck_back", "truck_left", "truck_right"];
       if (w.trailer) {
@@ -1663,8 +1681,66 @@
         }),
       );
     }
+    let plateMsg = null, plateBusy = false, plateDraft = "";
+    function plateCard() {
+      const input = el("input", {
+        type: "text",
+        autocapitalize: "characters",
+        autocomplete: "off",
+        spellcheck: "false",
+        placeholder: "ABC 1234",
+        style:
+          "width:100%;box-sizing:border-box;font:inherit;font-size:24px;letter-spacing:2px;text-transform:uppercase;padding:14px;border-radius:12px;border:2px solid #1f2a44;margin-top:10px",
+        oninput: (e) => {
+          plateDraft = e.target.value;
+        },
+      });
+      input.value = plateDraft;
+      const go = async () => {
+        if (plateBusy) return;
+        if (input.value.replace(/[^A-Za-z0-9]/g, "").length < 4) {
+          plateMsg = "plate_short";
+          return render();
+        }
+        plateBusy = true;
+        plateMsg = null;
+        render();
+        let out = null;
+        try {
+          out = await call({ action: "plate", plate: input.value });
+        } catch {
+          out = null;
+        }
+        plateBusy = false;
+        if (out && out.ok && out.run) {
+          plateDraft = "";
+          await load();
+        } else {
+          plateMsg = !out ? "plate_trouble" : out.code === "unknown_plate" || out.code === "plate_short"
+            ? (out.code === "unknown_plate" ? "plate_unknown" : "plate_short")
+            : "plate_trouble";
+        }
+        render();
+      };
+      return el(
+        "div",
+        { class: "banner clock" },
+        el("div", {}, "🚚 " + t("plate_head")),
+        el("div", { style: "font-weight:400;margin-top:6px" }, t("plate_q")),
+        input,
+        plateMsg ? el("div", { style: "margin-top:8px;color:#b3261e" }, t(plateMsg)) : "",
+        el("button", {
+          class: "big good",
+          type: "button",
+          style: "margin-top:10px",
+          disabled: plateBusy,
+          onclick: go,
+        }, plateBusy ? "…" : t("plate_go")),
+      );
+    }
     function walkCard(which) {
       const w = run.walk || {};
+      if (w.plate_need) return plateCard();
       const { left, need } = walkNeed(which);
       const box = el("div", { class: "banner clock" }, el("div", {}, t("walk_" + which)));
       const pick = (val, label) =>
@@ -2487,7 +2563,7 @@
       if (mustRead) {
         body.append(el("div", { class: "state" }, t("instr_wait")));
       } else if (!s.started_at && !walkNeed("start").ok) {
-        body.append(el("div", { class: "state" }, t("walk_wait")));
+        body.append(el("div", { class: "state" }, t(walkNeed("start").plate ? "plate_wait" : "walk_wait")));
       } else if (!s.started_at && s.game_plan && loadOpen() > 0) {
         body.append(el("div", { class: "state" }, t("load_wait")));
       } else if (!s.started_at) {
