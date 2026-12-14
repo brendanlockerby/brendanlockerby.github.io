@@ -265,6 +265,34 @@
       color: var(--ink);
       margin-bottom: 10px;
     }
+    /* the running clock on the stop you are on (Brendan, 2026-12-14: "There's no
+       visual feedback that lets me know I'm actually active"); green means on the clock */
+    .onsite {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      padding: 10px 12px;
+      border: 2px solid #1e7d32;
+      border-radius: 12px;
+      color: #111;
+      font-weight: 700;
+    }
+    .onsite .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #1e7d32;
+      animation: onsitePulse 1.2s ease-in-out infinite;
+    }
+    .onsite .clk {
+      margin-left: auto;
+      font-size: 1.6em;
+      font-variant-numeric: tabular-nums;
+    }
+    @keyframes onsitePulse {
+      50% { opacity: 0.25; }
+    }
     .timer {
       font-variant-numeric: tabular-nums;
       font-weight: 700;
@@ -748,6 +776,10 @@
         next: "Next",
         waiting: "Not started",
         on_site: "On site",
+        on_site_now: "ON SITE, CLOCK RUNNING",
+        photo_site: "Take a photo of the site",
+        photo_site_needed: "Take a photo of the site before you finish it.",
+        photo_site_first: "Take a photo of the site before DONE.",
         bud: "Time on site",
         bud_left: "left",
         bud_over: "Over by",
@@ -955,6 +987,10 @@
         next: "Siguiente",
         waiting: "Sin empezar",
         on_site: "En el sitio",
+        on_site_now: "EN EL SITIO, RELOJ CORRIENDO",
+        photo_site: "Tomar una foto del sitio",
+        photo_site_needed: "Tomen una foto del sitio antes de terminarlo.",
+        photo_site_first: "Tomen una foto del sitio antes de TERMINADO.",
         bud: "Tiempo en el sitio",
         bud_left: "restantes",
         bud_over: "Pasados por",
@@ -1308,6 +1344,23 @@
       );
     }
     setInterval(() => document.querySelectorAll(".bud.live").forEach(budFill), 15000);
+    // the running time on site, counted every second from the START tap
+    function onsiteBox(s) {
+      const box = el("div", { class: "onsite", "data-start": s.started_at });
+      onsiteFill(box);
+      return box;
+    }
+    function onsiteFill(box) {
+      const sec = Math.max(0, Math.floor((Date.now() - new Date(box.dataset.start)) / 1000));
+      const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), x = sec % 60;
+      const txt = (h ? h + ":" + String(m).padStart(2, "0") : String(m)) + ":" + String(x).padStart(2, "0");
+      box.replaceChildren(
+        el("span", { class: "dot" }),
+        el("span", {}, t("on_site_now")),
+        el("span", { class: "clk" }, txt),
+      );
+    }
+    setInterval(() => document.querySelectorAll(".onsite").forEach(onsiteFill), 1000);
     // The time bank. Each stop's budgeted time on site, times the stop's margin factor
     // (bank_k for the goal, bank_kf for the floor), is the crew time the stop can carry,
     // driving and loading included, and still leave that margin. A finished stop earns all
@@ -2179,6 +2232,7 @@
               (s.added_from ? " · " + t("added") + " " + s.added_from : ""),
           ),
           run.kind === "day" ? budBox(s) : "",
+          live ? onsiteBox(s) : "",
         ),
       );
       const card = el("div", { class: "card " + cls }, head);
@@ -2217,7 +2271,7 @@
             { style: "font-weight:400;white-space:pre-wrap;margin-top:6px" },
             lang === "es" ? s.instructions_es || s.instructions : s.instructions,
           ),
-          s.needs_photo ? el("div", { style: "margin-top:8px" }, "📷 " + t("photo_needed")) : "",
+          s.needs_photo && run.kind === "day" ? el("div", { style: "margin-top:8px" }, "📷 " + t("photo_needed")) : "",
           mustRead
             ? el("button", {
               class: "big good",
@@ -2506,7 +2560,9 @@
         yards.value = d.yards;
         const yard = s.yard || {};
         const needYard = isDay && !!yard.required && !(yard.front && yard.back);
-        const needPhoto = (!!s.needs_photo && !(s.photos > 0)) || needYard;
+        // every snow stop needs a photo of the site before DONE (Brendan, 2026-12-14)
+        const mustPhoto = !!s.needs_photo || run.kind !== "day";
+        const needPhoto = (mustPhoto && !(s.photos > 0)) || needYard;
         const checks = el("div", { class: "checks" });
         const check = (key, label) =>
           el(
@@ -2565,7 +2621,7 @@
           "div",
           { class: "state", style: "margin-top:8px" },
           d.cleared || d.salted
-            ? (needPhoto ? t("photo_first") : !whyOk() ? t(d.why === "other" ? "why_other_note" : "why_nosalt") : "")
+            ? (needPhoto ? t(run.kind === "day" ? "photo_first" : "photo_site_first") : !whyOk() ? t(d.why === "other" ? "why_other_note" : "why_nosalt") : "")
             : t("pick"),
         );
         const picker = el("input", {
@@ -2622,16 +2678,16 @@
           el(
             "button",
             {
-              class: s.needs_photo ? "big" : "plain",
+              class: mustPhoto ? "big" : "plain",
               type: "button",
-              ...(s.needs_photo ? { style: "background:#1a66d1" } : {}),
+              ...(mustPhoto ? { style: "background:#1a66d1" } : {}),
               disabled: photoBusy === s.position,
               onclick: () => picker.click(),
             },
             photoBusy === s.position
               ? t("photo_sending")
-              : (s.needs_photo && s.photos > 0 ? "✓ " : "📷 ") +
-                t(s.needs_photo ? "photo_proof" : "photo_optional"),
+              : (mustPhoto && s.photos > 0 ? "✓ " : "📷 ") +
+                t(mustPhoto ? (run.kind === "day" ? "photo_proof" : "photo_site") : "photo_optional"),
           ),
           s.photos > 0
             ? el(
@@ -2720,7 +2776,7 @@
         });
         if (noSalt && !needPhoto) hint.hidden = whyOk();
         body.append(
-          isDay || s.needs_photo ? photoRow : "",
+          isDay || mustPhoto ? photoRow : "",
           checks,
           whyRow,
           mulch && d.cleared ? el("p", { class: "label" }, t("yards_first")) : "",
