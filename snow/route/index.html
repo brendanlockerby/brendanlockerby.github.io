@@ -748,6 +748,27 @@
         cleared_plow: "Plowed",
         cleared_res: "Snow cleared",
         salted: "Salted",
+        salted_lot: "Lot salted",
+        team_title: "Which team are you on?",
+        team_why: "Two teams on this route. The truck team salts the lots and taps DONE. The walks team salts the walks, entrances and tight spots by hand.",
+        team_lots: "🚚 Truck team: lots",
+        team_walks: "🪣 Walks team: by hand",
+        team_change: "Team",
+        walks_title: "Walks",
+        walks_done: "Walks salted",
+        walks_not: "Walks not salted",
+        walks_wait: "Walks: not yet",
+        walks_photo: "Photo of the salted walks",
+        walks_photo_first: "Take a photo of the salted walks first.",
+        walks_bags: "How many 50 lb bags did you use here?",
+        walks_bags_first: "Enter how many bags you used.",
+        walks_save: "WALKS SALTED",
+        walks_cannot: "Could not salt the walks",
+        walks_change: "Change",
+        lot_line: "Lot",
+        lot_wait: "not yet",
+        bags: "bags",
+        order_walks: "Same stops as the truck. Salt each site's walks, take the photo, enter the bags, then tap WALKS SALTED.",
         note: "Note for the office (optional)",
         cannot: "Could not do this stop",
         cannot_why: "Why could it not be done? (required)",
@@ -965,6 +986,27 @@
         cleared_plow: "Nieve removida (plow)",
         cleared_res: "Nieve removida",
         salted: "Sal aplicada",
+        salted_lot: "Sal en el estacionamiento",
+        team_title: "¿En qué equipo estás?",
+        team_why: "Dos equipos en esta ruta. El equipo de la troca pone sal en los estacionamientos y toca TERMINADO. El equipo de banquetas pone sal a mano en banquetas, entradas y lugares estrechos.",
+        team_lots: "🚚 Equipo de la troca: estacionamientos",
+        team_walks: "🪣 Equipo de banquetas: a mano",
+        team_change: "Equipo",
+        walks_title: "Banquetas",
+        walks_done: "Sal en banquetas",
+        walks_not: "Banquetas sin sal",
+        walks_wait: "Banquetas: todavía no",
+        walks_photo: "Foto de las banquetas con sal",
+        walks_photo_first: "Primero tomen una foto de las banquetas con sal.",
+        walks_bags: "¿Cuántas bolsas de 50 lb usaron aquí?",
+        walks_bags_first: "Escriban cuántas bolsas usaron.",
+        walks_save: "SAL EN BANQUETAS",
+        walks_cannot: "No se pudo poner sal en las banquetas",
+        walks_change: "Cambiar",
+        lot_line: "Estacionamiento",
+        lot_wait: "todavía no",
+        bags: "bolsas",
+        order_walks: "Las mismas paradas que la troca. Pongan sal en las banquetas, tomen la foto, escriban las bolsas y toquen SAL EN BANQUETAS.",
         note: "Nota para la oficina (opcional)",
         cannot: "No se pudo hacer esta parada",
         cannot_why: "¿Por qué no se pudo hacer? (obligatorio)",
@@ -1530,6 +1572,12 @@
           if (open > 0) L.confirmed_at = null;
         }
       }
+      if (action === "walks" && s && run.walks) {
+        const had = run.walks[String(s.position)] || {};
+        run.walks[String(s.position)] = b.undo
+          ? { photos: had.photos || 0 }
+          : { ...had, salted: !!b.salted, bags: b.salted ? b.bags : null, note: b.note || null, done_at: b.at };
+      }
       if (action === "seen" && s) s.instructions_seen = true;
       if (action === "trailer" && run.walk) run.walk.trailer = !!b.trailer;
       if (action === "truck" && run.walk) {
@@ -1885,7 +1933,10 @@
         });
         if (out && out.ok) {
           if (!queue.length) run = out.run;
-          else if (walk && walk.kind === "yard") {
+          else if (walk && walk.kind === "walks") {
+            const k = String(walk.position);
+            if (run.walks) run.walks[k] = { ...(run.walks[k] || {}), photos: ((run.walks[k] || {}).photos || 0) + 1 };
+          } else if (walk && walk.kind === "yard") {
             const st = run.stops.find((x) => x.position === walk.position);
             if (st) st.yard = { ...(st.yard || {}), [walk.slot]: true };
           } else if (walk) {
@@ -2007,6 +2058,16 @@
       if (offline || queue.length > 1) kids.push(el("div", { class: "banner" }, t("saving")));
       if (!store.get("crew_ok", false) || !(run.crew_worker_ids || []).length) {
         main.replaceChildren(...kids, crewCard());
+        return;
+      }
+      // a two-team salt run (0434): this phone says which team it is first
+      const team = run.walks ? store.get("team", null) : null;
+      if (run.walks && !team) {
+        main.replaceChildren(...kids, teamCard());
+        return;
+      }
+      if (team === "walks") {
+        main.replaceChildren(...kids, ...walksList());
         return;
       }
       if (run.finished_at) {
@@ -2133,7 +2194,201 @@
         },
         `${t("crew_change")}: ${run.crew_size ?? "?"}${run.crew_names ? " · " + run.crew_names : ""}`,
       ));
+      if (run.walks) kids.push(teamSwitch());
       main.replaceChildren(...kids);
+    }
+    // ---- two teams on one salt route (0434) ----
+    function teamCard() {
+      const pickTeam = (k) => {
+        store.set("team", k);
+        open = null;
+        render();
+        scrollTo(0, 0);
+      };
+      return el(
+        "div",
+        { class: "card" },
+        el(
+          "div",
+          { class: "body", style: "padding-top:16px" },
+          el("div", { class: "where", style: "margin-bottom:10px" }, t("team_title")),
+          el("p", { class: "state" }, t("team_why")),
+          el("button", { class: "big", type: "button", style: "margin-top:10px", onclick: () => pickTeam("lots") }, t("team_lots")),
+          el("button", { class: "big", type: "button", style: "margin-top:10px", onclick: () => pickTeam("walks") }, t("team_walks")),
+        ),
+      );
+    }
+    function teamSwitch() {
+      const mine = store.get("team", null);
+      return el("button", {
+        class: "plain",
+        type: "button",
+        onclick: () => {
+          store.set("team", null);
+          render();
+          scrollTo(0, 0);
+        },
+      }, `${t("team_change")}: ${mine === "walks" ? t("team_walks") : t("team_lots")}`);
+    }
+    const walkOf = (s) => (run.walks && run.walks[String(s.position)]) || {};
+    const walksLine = (s) => {
+      const w = walkOf(s);
+      return w.done_at
+        ? (w.salted ? `${t("walks_done")} ✓ · ${w.bags} ${t("bags")}` : `${t("walks_not")}: ${w.note || ""}`)
+        : t("walks_wait");
+    };
+    function walksList() {
+      const out = [];
+      const next = run.stops.find((s) => !walkOf(s).done_at);
+      if (open === null && next) open = next.position;
+      out.push(el("div", { class: "state", style: "margin: 2px 4px 10px" }, t("order_walks")));
+      for (const s of run.stops) out.push(walksCard(s, next));
+      out.push(el(
+        "button",
+        {
+          class: "plain",
+          type: "button",
+          onclick: () => {
+            store.set("crew_ok", false);
+            render();
+          },
+        },
+        `${t("crew_change")}: ${run.crew_size ?? "?"}${run.crew_names ? " · " + run.crew_names : ""}`,
+      ));
+      out.push(teamSwitch());
+      return out;
+    }
+    const walkDraft = {};
+    function walksCard(s, next) {
+      const w = walkOf(s);
+      const done = !!w.done_at;
+      const head = el(
+        "button",
+        {
+          class: "head",
+          type: "button",
+          onclick: () => {
+            open = open === s.position ? -1 : s.position;
+            render();
+          },
+        },
+        el("div", { class: "n" }, done && w.salted ? "✓" : String(s.n || s.position)),
+        el(
+          "div",
+          {},
+          el("div", { class: "where" }, s.label),
+          el("div", { class: "state" }, walksLine(s)),
+          el("div", { class: "state" }, `${t("lot_line")}: ${s.outcome === "done" ? (s.salted ? t("salted") + " ✓" : t("finished")) : t("lot_wait")}`),
+        ),
+      );
+      const cls = done ? (w.salted ? "done" : "missed") : next && next.position === s.position ? "next" : "";
+      const card = el("div", { class: "card " + cls }, head);
+      if (open !== s.position) return card;
+      const body = el("div", { class: "body" });
+      body.append(el(
+        "div",
+        { class: "minirow" },
+        el("a", {
+          class: "mini",
+          target: "_blank",
+          rel: "noopener noreferrer",
+          href: "https://maps.apple.com/?q=" + encodeURIComponent(s.label),
+        }, "📍 " + t("maps")),
+      ));
+      if (s.instructions) {
+        body.append(el(
+          "div",
+          { class: "notes", style: "margin:8px 0;white-space:pre-wrap" },
+          lang === "es" ? s.instructions_es || s.instructions : s.instructions,
+        ));
+      }
+      if (done) {
+        body.append(
+          el("div", { class: "state", style: "margin:8px 0" }, walksLine(s)),
+          el("button", {
+            class: "plain",
+            type: "button",
+            onclick: () => tap("walks", { position: s.position, undo: true }),
+          }, t("walks_change")),
+        );
+        card.append(body);
+        return card;
+      }
+      const d = walkDraft[s.position] ||= { bags: "", note: "", cannot: false };
+      const key = "walks:" + s.position;
+      const photos = w.photos || 0;
+      const picker = el("input", { type: "file", accept: "image/*", capture: "environment", style: "display:none" });
+      picker.addEventListener("change", () => {
+        if (picker.files && picker.files[0]) sendPhoto(picker.files[0], key, { kind: "walks", position: s.position });
+      });
+      if (d.cannot) {
+        const why = el("textarea", { rows: "3", placeholder: t("cannot_why") });
+        why.value = d.note;
+        why.addEventListener("input", () => (d.note = why.value));
+        body.append(
+          why,
+          el("button", {
+            class: "big bad",
+            type: "button",
+            onclick: () => {
+              if (!d.note.trim()) return why.focus();
+              open = null;
+              tap("walks", { position: s.position, salted: false, note: d.note.trim() });
+            },
+          }, t("cannot_save")),
+          el("button", { class: "plain", type: "button", onclick: () => { d.cannot = false; render(); } }, t("back")),
+        );
+        card.append(body);
+        return card;
+      }
+      const bags = el("input", {
+        type: "number",
+        inputmode: "decimal",
+        min: "0.5",
+        max: "100",
+        step: "0.5",
+        placeholder: "0",
+        style: "width:100%;box-sizing:border-box;font:inherit;font-size:28px;padding:14px;border-radius:12px;border:2px solid #1f2a44;margin-bottom:10px",
+      });
+      bags.value = d.bags;
+      const bagsOk = () => Number(d.bags) > 0 && Number(d.bags) <= 100;
+      const hint = el("div", { class: "state", style: "margin-top:8px" });
+      const save = el("button", {
+        class: "big good",
+        type: "button",
+        onclick: () => {
+          open = null;
+          tap("walks", { position: s.position, salted: true, bags: Number(d.bags) });
+        },
+      }, t("walks_save"));
+      const check = () => {
+        save.disabled = !(photos > 0) || !bagsOk();
+        hint.textContent = !(photos > 0) ? t("walks_photo_first") : !bagsOk() ? t("walks_bags_first") : "";
+      };
+      bags.addEventListener("input", () => {
+        d.bags = bags.value;
+        check();
+      });
+      check();
+      body.append(
+        picker,
+        el("button", {
+          class: "big",
+          type: "button",
+          style: "background:#1a66d1",
+          disabled: photoBusy === key,
+          onclick: () => picker.click(),
+        }, photoBusy === key ? t("photo_sending") : (photos > 0 ? "✓ " : "📷 ") + t("walks_photo")),
+        photos > 0 ? el("div", { class: "state", style: "margin:6px 0" }, `${t("photos")}: ${photos} ✓`) : "",
+        photoError === key ? el("div", { class: "banner clock", style: "margin-top:8px" }, t("photo_fail")) : "",
+        el("p", { class: "label", style: "margin-top:12px" }, t("walks_bags")),
+        bags,
+        save,
+        hint,
+        el("button", { class: "plain", type: "button", onclick: () => { d.cannot = true; render(); } }, t("walks_cannot")),
+      );
+      card.append(body);
+      return card;
     }
     // The crew is picked from the people clocked in on the snow time clock right now.
     let clockedIn = [], pick = null, typedNames = null, sizeByHand = null;
@@ -2309,6 +2564,7 @@
           ),
           run.kind === "day" ? budBox(s) : "",
           live ? onsiteBox(s) : "",
+          run.walks ? el("div", { class: "state" }, walksLine(s)) : "",
         ),
       );
       const card = el("div", { class: "card " + cls }, head);
@@ -2662,7 +2918,7 @@
             check("cleared", t(run.crew === "plow" ? "cleared_plow" : "cleared_res")),
           );
         }
-        if (s.salt) checks.append(check("salted", t("salted")));
+        if (s.salt) checks.append(check("salted", t(run.walks ? "salted_lot" : "salted")));
         const note = el("textarea", { rows: "2", placeholder: t("note") });
         note.value = d.note;
         // a stop that gets salt, saved without salt, needs the reason
