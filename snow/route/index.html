@@ -290,6 +290,41 @@
       font-size: 1.6em;
       font-variant-numeric: tabular-nums;
     }
+    /* who in the crew is on the clock, and for how long, on the stop the crew is
+       on (Brendan, 2026-12-16); red when someone picked is not clocked in */
+    .onclock {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #e8f5e9;
+      color: #111;
+      font-weight: 700;
+    }
+    .onclock .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 3px 0;
+    }
+    .onclock .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #1e7d32;
+      animation: onsitePulse 1.2s ease-in-out infinite;
+    }
+    .onclock .off .dot {
+      background: #c62828;
+      animation: none;
+    }
+    .onclock .off {
+      color: #c62828;
+    }
+    .onclock .clk {
+      margin-left: auto;
+      font-size: 1.3em;
+      font-variant-numeric: tabular-nums;
+    }
     @keyframes onsitePulse {
       50% { opacity: 0.25; }
     }
@@ -798,6 +833,8 @@
         waiting: "Not started",
         on_site: "On site",
         on_site_now: "ON SITE, CLOCK RUNNING",
+        on_clock: "On the clock",
+        off_clock: "NOT clocked in: scan the QR code",
         photo_site: "Take a photo of the site",
         photo_site_needed: "Take a photo of the site before you finish it.",
         photo_site_first: "Take a photo of the site before DONE.",
@@ -1037,6 +1074,8 @@
         waiting: "Sin empezar",
         on_site: "En el sitio",
         on_site_now: "EN EL SITIO, RELOJ CORRIENDO",
+        on_clock: "Trabajando",
+        off_clock: "NO registrado: escanea el código QR",
         photo_site: "Tomar una foto del sitio",
         photo_site_needed: "Tomen una foto del sitio antes de terminarlo.",
         photo_site_first: "Tomen una foto del sitio antes de TERMINADO.",
@@ -1417,6 +1456,44 @@
       );
     }
     setInterval(() => document.querySelectorAll(".onsite").forEach(onsiteFill), 1000);
+    // Each person picked for the crew, with how long they have been clocked in,
+    // on the stop the crew is on, so they can see the clock is running.
+    const hms = (sec) => {
+      const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), x = sec % 60;
+      return h + ":" + String(m).padStart(2, "0") + ":" + String(x).padStart(2, "0");
+    };
+    function onClockBox() {
+      const ids = run.crew_worker_ids || [];
+      if (!ids.length) return "";
+      const box = el("div", { class: "onclock" });
+      onClockFill(box);
+      return box;
+    }
+    function onClockFill(box) {
+      if (!run) return;
+      const rows = (run.crew_worker_ids || []).map((id) => {
+        const c = clockedIn.find((x) => x.id === id);
+        if (!c || !c.since) {
+          const name = c ? c.name : "";
+          return el(
+            "div",
+            { class: "row off" },
+            el("span", { class: "dot" }),
+            el("span", {}, (name ? name + ": " : "") + t("off_clock")),
+          );
+        }
+        const sec = Math.max(0, Math.floor((Date.now() - new Date(c.since)) / 1000));
+        return el(
+          "div",
+          { class: "row" },
+          el("span", { class: "dot" }),
+          el("span", {}, `${c.name}`),
+          el("span", { class: "clk" }, hms(sec)),
+        );
+      });
+      box.replaceChildren(el("div", { class: "state", style: "margin-bottom:2px" }, t("on_clock")), ...rows);
+    }
+    setInterval(() => document.querySelectorAll(".onclock").forEach(onClockFill), 1000);
     // The time bank. Each stop's budgeted time on site, times the stop's margin factor
     // (bank_k for the goal, bank_kf for the floor), is the crew time the stop can carry,
     // driving and loading included, and still leave that margin. A finished stop earns all
@@ -2279,6 +2356,7 @@
           el("div", { class: "where" }, s.label),
           el("div", { class: "state" }, walksLine(s)),
           el("div", { class: "state" }, `${t("lot_line")}: ${s.outcome === "done" ? (s.salted ? t("salted") + " ✓" : t("finished")) : t("lot_wait")}`),
+          next && next.position === s.position ? onClockBox() : "",
         ),
       );
       const cls = done ? (w.salted ? "done" : "missed") : next && next.position === s.position ? "next" : "";
@@ -2564,6 +2642,7 @@
           ),
           run.kind === "day" ? budBox(s) : "",
           live ? onsiteBox(s) : "",
+          next && next.position === s.position && !run.finished_at ? onClockBox() : "",
           run.walks ? el("div", { class: "state" }, walksLine(s)) : "",
         ),
       );
