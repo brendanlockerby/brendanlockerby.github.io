@@ -1157,6 +1157,8 @@
         walks_done: "Walks salted",
         walks_not: "Walks not salted",
         walks_wait: "Walks: not yet",
+        truck_only: "Truck only: no walks to salt",
+        hand_only: "By hand only: no truck here",
         walks_photo: "Photo of the salted walks",
         walks_photo_first: "Take a photo of the salted walks first.",
         walks_bags: "How many 50 lb bags did you use here?",
@@ -1401,6 +1403,8 @@
         walks_done: "Sal en banquetas",
         walks_not: "Banquetas sin sal",
         walks_wait: "Banquetas: todavía no",
+        truck_only: "Solo la troca: sin banquetas",
+        hand_only: "Solo a mano: la troca no viene",
         walks_photo: "Foto de las banquetas con sal",
         walks_photo_first: "Primero tomen una foto de las banquetas con sal.",
         walks_bags: "¿Cuántas bolsas de 50 lb usaron aquí?",
@@ -2681,10 +2685,12 @@
       if (run.finished_at) {
         kids.push(el("div", { class: "banner clock" }, t("finished_route")));
       }
-      const live = run.stops.find((s) => s.started_at && !s.done_at);
+      // on a two-team salt run the truck team does not see stops salted only by hand (0437)
+      const mine = run.walks ? run.stops.filter((s) => walkOf(s).team !== "hand") : run.stops;
+      const live = mine.find((s) => s.started_at && !s.done_at);
       // a stop Brendan marked urgent comes before everything not yet started
-      const urgent = run.stops.find((s) => s.urgent && !s.outcome);
-      const next = live || urgent || run.stops.find((s) => !s.outcome);
+      const urgent = mine.find((s) => s.urgent && !s.outcome);
+      const next = live || urgent || mine.find((s) => !s.outcome);
       if (urgent && urgentSeen !== urgent.position) {
         urgentSeen = urgent.position;
         if (!live) open = urgent.position;
@@ -2772,7 +2778,7 @@
           t(isDay ? "order_day" : "order"),
         ),
       );
-      const shown = urgent ? [urgent, ...run.stops.filter((s) => s !== urgent)] : run.stops;
+      const shown = urgent ? [urgent, ...mine.filter((s) => s !== urgent)] : mine;
       for (const s of shown) kids.push(stopCard(s, next));
       // The end-of-day photos sit at the bottom once the route shows, even with
       // stops left: a crew leader cannot clock out without them (0220).
@@ -2841,16 +2847,19 @@
     const walkOf = (s) => (run.walks && run.walks[String(s.position)]) || {};
     const walksLine = (s) => {
       const w = walkOf(s);
+      if (w.team === "truck") return t("truck_only");
       return w.done_at
         ? (w.salted ? `${t("walks_done")} ✓ · ${w.bags} ${t("bags")}` : `${t("walks_not")}: ${w.note || ""}`)
         : t("walks_wait");
     };
     function walksList() {
       const out = [];
-      const next = run.stops.find((s) => !walkOf(s).done_at);
+      // stops salted only by the truck are not the walk team's (0437)
+      const mine = run.stops.filter((s) => walkOf(s).team !== "truck");
+      const next = mine.find((s) => !walkOf(s).done_at);
       if (open === null && next) open = next.position;
       out.push(el("div", { class: "state", style: "margin: 2px 4px 10px" }, t("order_walks")));
-      for (const s of run.stops) out.push(walksCard(s, next));
+      for (const s of mine) out.push(walksCard(s, next));
       out.push(el(
         "button",
         {
@@ -2886,7 +2895,7 @@
           {},
           el("div", { class: "where" }, s.label),
           el("div", { class: "state" }, walksLine(s)),
-          el("div", { class: "state" }, `${t("lot_line")}: ${s.outcome === "done" ? (s.salted ? t("salted") + " ✓" : t("finished")) : t("lot_wait")}`),
+          el("div", { class: "state" }, walkOf(s).team === "hand" ? t("hand_only") : `${t("lot_line")}: ${s.outcome === "done" ? (s.salted ? t("salted") + " ✓" : t("finished")) : t("lot_wait")}`),
         ),
       );
       const cls = done ? (w.salted ? "done" : "missed") : next && next.position === s.position ? "next" : "";
