@@ -1017,6 +1017,95 @@
     .bud.live {
       color: var(--blue);
     }
+    /* the site map, full screen over the page (0436) */
+    .smwrap {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: var(--bg);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .smtop {
+      position: sticky;
+      top: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      background: rgba(242, 242, 247, 0.92);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+    }
+    .smbody {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 4px 12px calc(30px + env(safe-area-inset-bottom));
+    }
+    .smmap {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #e9e9e9;
+      aspect-ratio: 740 / 520;
+      margin-bottom: 10px;
+    }
+    .smmap img,
+    .smmap svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .smn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: #fff;
+      border-radius: 8px;
+      padding: 2px 8px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .smkey {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      margin: 0 4px 12px;
+      font-size: 14px;
+      font-weight: 650;
+    }
+    .smkey span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .smkey i {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+    }
+    .smhaz {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      background: #fff;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 6px;
+    }
+    .smhaz b {
+      flex: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #d70015;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+    }
     </style>
   </head>
   <body>
@@ -1085,6 +1174,12 @@
         cannot_save: "Save: not done",
         back: "Back",
         maps: "Open in Maps",
+        site_map: "Site map",
+        site_map_loading: "Loading the site map…",
+        site_map_none: "No site map drawn for this site yet.",
+        site_map_fail: "The site map did not load. Check your signal and try again.",
+        site_map_hazards: "Hazards",
+        site_map_close: "Close",
         notes: "Notes",
         sop_btn: "How to do this job",
         route_locked: "Take the truck photos above first. Your route shows when they are all in.",
@@ -1323,6 +1418,12 @@
         cannot_save: "Guardar: no se hizo",
         back: "Atrás",
         maps: "Abrir en Mapas",
+        site_map: "Mapa del sitio",
+        site_map_loading: "Cargando el mapa del sitio…",
+        site_map_none: "Todavía no hay mapa dibujado para este sitio.",
+        site_map_fail: "El mapa no cargó. Revisa tu señal e intenta otra vez.",
+        site_map_hazards: "Peligros",
+        site_map_close: "Cerrar",
         notes: "Notas",
         sop_btn: "Cómo hacer este trabajo",
         route_locked:
@@ -1711,6 +1812,174 @@
     }
     setInterval(() => document.querySelectorAll(".bud.live").forEach(budFill), 15000);
     // the running time on site, counted every second from the START tap
+    // ---- the site map (0436; Brendan, 2026-12-16: "a small button that says site
+    // map ... a good visual of the site map I drew"). The sheet's aerial and his
+    // marks, drawn the same way as the printed sheet, full screen over the page.
+    const SM_W = 740, SM_H = 520, SVGNS = "http://www.w3.org/2000/svg";
+    const SM_KINDS = {
+      plow: { en: "Plow", es: "Plow", color: "#0050d8" },
+      shovel: { en: "Shovel", es: "Palear", color: "#f08a00" },
+      salt: { en: "Salt", es: "Sal", color: "#008a3a" },
+      no_service: { en: "Do not touch", es: "No limpiar", color: "#7a7a7a" },
+      pile: { en: "Pile snow", es: "Amontonar", color: "#000000" },
+    };
+    const SM_ORDER = ["no_service", "plow", "salt", "shovel", "pile"];
+    const siteMaps = {};
+    function sv(tag, attrs, ...kids) {
+      const e = document.createElementNS(SVGNS, tag);
+      for (const [k, v] of Object.entries(attrs || {})) if (v != null) e.setAttribute(k, v);
+      if (attrs && attrs.text) e.textContent = attrs.text;
+      for (const k of kids) if (k) e.append(k);
+      return e;
+    }
+    function smWorld(lon, lat, z) {
+      const sz = 256 * Math.pow(2, z), r = (lat * Math.PI) / 180;
+      return [((lon + 180) / 360) * sz, ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * sz];
+    }
+    function smOverlay(m) {
+      const v = m.map_view, c = smWorld(v.lon, v.lat, v.zoom);
+      const toPx = (lon, lat) => {
+        const p = smWorld(lon, lat, v.zoom);
+        return [p[0] - c[0] + SM_W / 2, p[1] - c[1] + SM_H / 2];
+      };
+      const mpp = (156543.03392 * Math.cos((v.lat * Math.PI) / 180)) / Math.pow(2, v.zoom);
+      const pts = (cs) => cs.map((q) => toPx(q[0], q[1]).map((n) => n.toFixed(1)).join(",")).join(" ");
+      const pat = (name, size, ...kids) =>
+        sv("pattern", { id: "sm" + name, width: size, height: size, patternUnits: "userSpaceOnUse" }, ...kids);
+      const defs = sv("defs", {},
+        pat("plow", 10, sv("rect", { width: 10, height: 10, fill: "rgba(0,80,216,0.30)" }),
+          sv("path", { d: "M-2,2 l4,-4 M0,10 l10,-10 M8,12 l4,-4", stroke: "#0050d8", "stroke-width": 2.2 })),
+        pat("shovel", 9, sv("rect", { width: 9, height: 9, fill: "rgba(240,138,0,0.40)" }),
+          sv("path", { d: "M0,0 l9,9 M9,0 l-9,9", stroke: "#f08a00", "stroke-width": 1.6 })),
+        pat("salt", 8, sv("circle", { cx: 4, cy: 4, r: 1.8, fill: "#008a3a" })),
+        pat("no_service", 12, sv("rect", { width: 12, height: 12, fill: "rgba(255,255,255,0.55)" }),
+          sv("path", { d: "M0,6 h12", stroke: "#8a8a8a", "stroke-width": 1.4 })),
+        pat("pile", 10, sv("rect", { width: 10, height: 10, fill: "#ffffff" }),
+          sv("path", { d: "M0,10 l5,-8 l5,8", fill: "none", stroke: "#000", "stroke-width": 1.4 })),
+        pat("pilehatch", 8, sv("rect", { width: 8, height: 8, fill: "rgba(255,255,255,0.5)" }),
+          sv("path", { d: "M-2,2 l4,-4 M0,8 l8,-8 M6,10 l4,-4", stroke: "#000", "stroke-width": 1.6 })));
+      const svg = sv("svg", { viewBox: `0 0 ${SM_W} ${SM_H}` }, defs);
+      const feats = ((m.areas && m.areas.features) || []).slice()
+        .sort((a, b) => SM_ORDER.indexOf(a.properties.kind) - SM_ORDER.indexOf(b.properties.kind));
+      for (const f of feats) {
+        const kind = f.properties.kind, k = SM_KINDS[kind], g = f.geometry;
+        if (!k || !g) continue;
+        if (g.type === "LineString" && f.properties.w) {
+          svg.append(sv("polyline", {
+            points: pts(g.coordinates), fill: "none",
+            stroke: kind === "pile" ? "url(#smpilehatch)" : k.color, "stroke-opacity": kind === "pile" ? null : 0.6,
+            "stroke-width": Math.max(3, f.properties.w / mpp), "stroke-linejoin": "round", "stroke-linecap": "round",
+          }));
+        } else if (g.type === "Polygon") {
+          svg.append(sv("polygon", {
+            points: pts(g.coordinates[0]), fill: "url(#sm" + kind + ")", stroke: k.color,
+            "stroke-width": 2.5, "stroke-dasharray": kind === "no_service" ? "6 4" : null,
+          }));
+        } else if (g.type === "LineString") {
+          const p = pts(g.coordinates);
+          svg.append(sv("polyline", { points: p, fill: "none", stroke: "#000", "stroke-width": 13, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+          svg.append(sv("polyline", { points: p, fill: "none", stroke: k.color, "stroke-width": 9, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+        } else if (g.type === "Point") {
+          const [x, y] = toPx(g.coordinates[0], g.coordinates[1]);
+          svg.append(sv("polygon", { points: `${x},${y - 17} ${x + 16},${y + 11} ${x - 16},${y + 11}`, fill: "#fff", stroke: "#000", "stroke-width": 3 }));
+          svg.append(sv("text", { x, y: y + 7, "text-anchor": "middle", "font-size": 13, "font-weight": 900, "font-family": "sans-serif", text: kind === "pile" ? "P" : k.en[0] }));
+        }
+      }
+      for (const h of m.hazards || []) {
+        if (h.lat == null) continue;
+        const [x, y] = toPx(h.lon, h.lat);
+        svg.append(sv("circle", { cx: x, cy: y, r: 13, fill: "#d70015", stroke: "#000", "stroke-width": 2.5 }));
+        svg.append(sv("text", { x, y: y + 5, "text-anchor": "middle", fill: "#fff", "font-size": 14, "font-weight": 900, "font-family": "sans-serif", text: String(h.n) }));
+      }
+      return svg;
+    }
+    async function smPicture(p) {
+      if (!p || !p.tiles) return null;
+      const cv = document.createElement("canvas");
+      cv.width = Math.round(p.w);
+      cv.height = Math.round(p.h);
+      const g = cv.getContext("2d");
+      g.fillStyle = "#e9e9e9";
+      g.fillRect(0, 0, cv.width, cv.height);
+      await Promise.all(p.tiles.filter((t) => t.src).map((t) => new Promise((done) => {
+        const im = new Image();
+        im.onload = () => {
+          g.drawImage(im, t.x * 256 - p.x, t.y * 256 - p.y);
+          done();
+        };
+        im.onerror = done;
+        im.src = t.src;
+      })));
+      return cv.toDataURL("image/jpeg", 0.85);
+    }
+    function smClose() {
+      document.getElementById("sitemap")?.remove();
+      document.body.style.overflow = "";
+    }
+    async function openSiteMap(s) {
+      smClose();
+      const inner = el("div", { class: "smbody" }, el("p", { class: "state" }, t("site_map_loading")));
+      const box = el(
+        "div",
+        { id: "sitemap", class: "smwrap" },
+        el(
+          "div",
+          { class: "smtop" },
+          el("div", { class: "where" }, s.label),
+          el("button", { class: "lang", type: "button", onclick: smClose }, t("site_map_close")),
+        ),
+        inner,
+      );
+      document.body.append(box);
+      document.body.style.overflow = "hidden";
+      let m = siteMaps[s.position];
+      if (!m) {
+        const out = await call({ action: "site_map", position: s.position }).catch(() => null);
+        if (!out || !out.ok) {
+          inner.replaceChildren(el("p", { class: "state" }, t("site_map_fail")));
+          return;
+        }
+        m = out.site_map;
+        m.src = await smPicture(m.picture);
+        siteMaps[s.position] = m;
+      }
+      if (!document.getElementById("sitemap")) return;
+      const kids = [];
+      if (!m.drawn) kids.push(el("div", { class: "banner" }, t("site_map_none")));
+      if (m.map_view) {
+        kids.push(el(
+          "div",
+          { class: "smmap" },
+          m.src ? el("img", { src: m.src, alt: "" }) : "",
+          smOverlay(m),
+          el("div", { class: "smn" }, "N ↑"),
+        ));
+      }
+      const used = new Set(((m.areas && m.areas.features) || []).map((f) => f.properties.kind));
+      const keys = SM_ORDER.filter((k) => used.has(k));
+      if (keys.length) {
+        kids.push(el(
+          "div",
+          { class: "smkey" },
+          ...keys.map((k) =>
+            el("span", {}, el("i", { style: `background:${SM_KINDS[k].color}` }), lang === "es" ? SM_KINDS[k].es : SM_KINDS[k].en)
+          ),
+        ));
+      }
+      const note = lang === "es" ? m.note_es || m.note_en : m.note_en;
+      const access = lang === "es" ? m.access_es || m.access_en : m.access_en;
+      if (note) kids.push(el("div", { class: "notes" }, note));
+      if (access) kids.push(el("div", { class: "notes" }, access));
+      if ((m.hazards || []).length) {
+        kids.push(
+          el("p", { class: "label", style: "margin-top:10px" }, t("site_map_hazards")),
+          ...m.hazards.map((h) =>
+            el("div", { class: "smhaz" }, el("b", {}, String(h.n)), el("span", {}, lang === "es" ? h.es || h.en : h.en))
+          ),
+        );
+      }
+      inner.replaceChildren(...kids);
+    }
     // Brendan, 2026-12-16: "just do like an analog clock that is ticking with a small
     // timer below it that shows how long we have been clocked in on that site"
     function onsiteBox(s) {
@@ -2633,6 +2902,9 @@
           rel: "noopener noreferrer",
           href: "https://maps.apple.com/?q=" + encodeURIComponent(s.label),
         }, "📍 " + t("maps")),
+        run.kind !== "day"
+          ? el("button", { class: "mini", type: "button", onclick: () => openSiteMap(s) }, "🗺️ " + t("site_map"))
+          : "",
       ));
       if (s.instructions) {
         body.append(el(
@@ -2918,6 +3190,9 @@
           rel: "noopener noreferrer",
           href: "https://maps.apple.com/?q=" + encodeURIComponent(s.label),
         }, "📍 " + t("maps")),
+        run.kind !== "day"
+          ? el("button", { class: "mini", type: "button", onclick: () => openSiteMap(s) }, "🗺️ " + t("site_map"))
+          : "",
       ));
       const mustRead = !!s.instructions && !s.instructions_seen && !s.outcome;
       const pt = ptKind(s);
