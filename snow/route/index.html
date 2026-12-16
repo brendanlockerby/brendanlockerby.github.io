@@ -789,19 +789,25 @@
     .card:not(.next):not(.live) .head {
       align-items: center;
     }
+    /* a tiny ticking clock, just to show you are clocked in on this site */
     .onsite {
-      margin: 14px 0 6px;
-      padding: 14px 0 10px;
-      border-radius: 18px;
+      display: inline-flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 6px;
+      margin: 6px 0 0;
+      padding: 3px 10px 3px 4px;
+      border-radius: 999px;
       background: var(--mint);
     }
     .onsite .face {
-      width: 110px;
-      height: 110px;
+      width: 20px;
+      height: 20px;
     }
     .onsite .clk {
-      font-size: 22px;
-      font-weight: 800;
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
     }
     .n {
       width: 32px;
@@ -1718,8 +1724,8 @@
         svg.append(e);
         return e;
       };
-      add("circle", { cx: 50, cy: 50, r: 46, fill: "#fff", stroke: "#34a853", "stroke-width": 4 });
-      for (let i = 0; i < 12; i++) {
+      add("circle", { cx: 50, cy: 50, r: 44, fill: "#fff", stroke: "#34a853", "stroke-width": 8 });
+      for (let i = 0; i < 12; i += 3) {
         const a = i * Math.PI / 6;
         add("line", {
           x1: 50 + 38 * Math.sin(a), y1: 50 - 38 * Math.cos(a),
@@ -1729,9 +1735,9 @@
       }
       const hand = (len, w, color) =>
         add("line", { x1: 50, y1: 50, x2: 50, y2: 50 - len, stroke: color, "stroke-width": w, "stroke-linecap": "round" });
-      hand(24, 4.5, "#111").setAttribute("class", "hh");
-      hand(34, 3, "#111").setAttribute("class", "mh");
-      hand(38, 1.5, "#34a853").setAttribute("class", "sh");
+      hand(22, 9, "#111").setAttribute("class", "hh");
+      hand(32, 7, "#111").setAttribute("class", "mh");
+      hand(36, 4, "#34a853").setAttribute("class", "sh");
       add("circle", { cx: 50, cy: 50, r: 3, fill: "#34a853" });
       const box = el("div", { class: "onsite", "data-start": s.started_at }, svg, el("div", { class: "clk" }));
       onsiteFill(box);
