@@ -1009,6 +1009,33 @@
     .onsite .clk {
       color: var(--good);
     }
+    .head > div.cornerclk:last-child {
+      flex: 0 0 auto;
+      margin-left: auto;
+    }
+    .head > div:nth-child(2) {
+      flex: 1;
+      min-width: 0;
+    }
+    .cornerclk .onsite {
+      margin: 0;
+    }
+    /* Brendan, 2026-12-17: a big, obvious live clock once a stop is started */
+    .onsite.bigclk {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 8px 0 10px;
+      padding: 12px;
+      border-radius: 14px;
+    }
+    .onsite.bigclk .face {
+      width: 46px;
+      height: 46px;
+    }
+    .onsite.bigclk .clk {
+      font-size: 34px;
+    }
     .prog i,
     .budbar i {
       background: var(--blue);
@@ -1167,13 +1194,13 @@
         walks_photo_first: "Take a photo of the salted walks first.",
         walks_bags: "How many 50 lb bags did you use here?",
         walks_bags_first: "Enter how many bags you used.",
-        walks_save: "WALKS SALTED",
+        walks_save: "DONE",
         walks_cannot: "Could not salt the walks",
         walks_change: "Change",
         lot_line: "Lot",
         lot_wait: "not yet",
         bags: "bags",
-        order_walks: "Same stops as the truck. Salt each site's walks, take the photo, enter the bags, then tap WALKS SALTED.",
+        order_walks: "At each stop: tap START, salt, take the photo, enter the bags, then tap DONE.",
         note: "Note for the office (optional)",
         cannot: "Could not do this stop",
         cannot_why: "Why could it not be done? (required)",
@@ -1417,13 +1444,13 @@
         walks_photo_first: "Primero tomen una foto de las banquetas con sal.",
         walks_bags: "¿Cuántas bolsas de 50 lb usaron aquí?",
         walks_bags_first: "Escriban cuántas bolsas usaron.",
-        walks_save: "SAL EN BANQUETAS",
+        walks_save: "TERMINADO",
         walks_cannot: "No se pudo poner sal en las banquetas",
         walks_change: "Cambiar",
         lot_line: "Estacionamiento",
         lot_wait: "todavía no",
         bags: "bolsas",
-        order_walks: "Las mismas paradas que la troca. Pongan sal en las banquetas, tomen la foto, escriban las bolsas y toquen SAL EN BANQUETAS.",
+        order_walks: "En cada parada: toquen EMPEZAR, pongan sal, tomen la foto, escriban las bolsas y toquen TERMINADO.",
         note: "Nota para la oficina (opcional)",
         cannot: "No se pudo hacer esta parada",
         cannot_why: "¿Por qué no se pudo hacer? (obligatorio)",
@@ -1994,7 +2021,7 @@
     }
     // Brendan, 2026-12-16: "just do like an analog clock that is ticking with a small
     // timer below it that shows how long we have been clocked in on that site"
-    function onsiteBox(s) {
+    function onsiteBox(s, big) {
       const ns = "http://www.w3.org/2000/svg";
       const svg = document.createElementNS(ns, "svg");
       svg.setAttribute("viewBox", "0 0 100 100");
@@ -2020,7 +2047,7 @@
       hand(32, 7, "#111").setAttribute("class", "mh");
       hand(36, 4, "#34a853").setAttribute("class", "sh");
       add("circle", { cx: 50, cy: 50, r: 3, fill: "#34a853" });
-      const box = el("div", { class: "onsite", "data-start": s.started_at }, svg, el("div", { class: "clk" }));
+      const box = el("div", { class: "onsite" + (big ? " bigclk" : ""), "data-start": s.started_at }, svg, el("div", { class: "clk" }));
       onsiteFill(box);
       return box;
     }
@@ -2905,6 +2932,10 @@
           // Brendan, 2026-12-17: only what to do here, never the other team's progress
           el("div", { class: "state", style: "font-weight:700;color:" + (walkOf(s).team === "hand" ? "#b3261e" : "#4D6B94") }, walkOf(s).team === "hand" ? "🅿️ " + t("scope_all").split(".")[0] : "🚶 " + t("scope_walks").split(".")[0]),
         ),
+        // the live clock from the walk team's START, top right of the tile
+        !done && typeof store.get("scope_ok:" + s.position, null) === "string"
+          ? el("div", { class: "cornerclk" }, onsiteBox({ started_at: store.get("scope_ok:" + s.position, null) }))
+          : "",
       );
       const cls = done ? (w.salted ? "done" : "missed") : next && next.position === s.position ? "next" : "";
       const card = el("div", { class: "card " + cls }, head);
@@ -2942,7 +2973,7 @@
           class: "big good",
           type: "button",
           onclick: () => {
-            store.set(okKey, true);
+            store.set(okKey, new Date().toISOString());
             render();
           },
         }, t(whole ? "scope_ok_all" : "scope_ok_walks")));
@@ -3210,9 +3241,9 @@
               (s.added_from ? " · " + t("added") + " " + s.added_from : ""),
           ),
           run.kind === "day" ? budBox(s) : "",
-          live ? onsiteBox(s) : "",
-          run.walks ? el("div", { class: "state" }, walksLine(s)) : "",
         ),
+        // the live clock, top right of the tile (Brendan, 2026-12-17)
+        live ? el("div", { class: "cornerclk" }, onsiteBox(s)) : "",
       );
       const card = el("div", { class: "card " + cls }, head);
       if (open !== s.position) return card;
