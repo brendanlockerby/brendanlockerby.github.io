@@ -623,6 +623,8 @@
         photo_again: "TRY AGAIN",
         photo_fail: "The photo did not send. Check your signal and try again.",
         sending: "Sending…",
+        waiting: (n, m) => `📶 ${n} ${n === 1 ? "tap" : "taps"} waiting to send` + (m >= 1 ? ` (${m} min)` : "") + ". Keep this page open.",
+        waiting_long: "No signal for a long time. Your taps are safe on this phone. If this stays, call Brendan.",
         done: "DONE",
         next: "NEXT",
         working: "You are on the clock here",
@@ -711,6 +713,8 @@
         photo_again: "OTRA VEZ",
         photo_fail: "La foto no se mandó. Revisen su señal e intenten otra vez.",
         sending: "Mandando…",
+        waiting: (n, m) => `📶 ${n} ${n === 1 ? "toque" : "toques"} por mandar` + (m >= 1 ? ` (${m} min)` : "") + ". Dejen esta página abierta.",
+        waiting_long: "Mucho tiempo sin señal. Sus toques están guardados en este teléfono. Si sigue así, llamen a Brendan.",
         done: "TERMINADO",
         next: "SIGUIENTE",
         working: "Están en el reloj aquí",
@@ -1078,7 +1082,13 @@
       };
       const kids = [top];
       if (backMsg) kids.push(el("div", { class: "err", style: "margin:10px 20px 0" }, t(backMsg)));
-      if (offline || queue.length > 1) kids.push(el("div", { class: "saving" }, t("sending")));
+      // what is still on this phone, and for how long (0449)
+      if (offline && queue.length) {
+        const oldest = Math.min(...queue.map((q) => Date.parse(q.at) || Date.now()));
+        const mins = Math.floor((Date.now() - oldest) / 60000);
+        kids.push(el("div", { class: "saving", style: mins >= 15 ? "background:#fdecea;color:#c62828;font-weight:700" : "" },
+          t("waiting")(queue.length, mins), mins >= 15 ? el("div", {}, t("waiting_long")) : null));
+      } else if (offline || queue.length > 1) kids.push(el("div", { class: "saving" }, t("sending")));
       const screen = el("div", { class: "screen" });
       // a screen part left out (null) is skipped, never shown as the word null
       const add = (...xs) => screen.append(...xs.flat().filter((x) => x != null && x !== false && x !== ""));
