@@ -1,0 +1,1727 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex">
+    <title>Polaris Crew</title>
+    <!--
+      The one-button crew page (Brendan, 2026-12-17): "dumb it down as if a small
+      child... one button, start, stop". One big button on every screen, and it is
+      always the next thing to do. START is green, STOP is red, the steps between
+      are blue. START and DONE are saved to the server the moment they are tapped.
+      The next stop opens by itself, so a stop cannot be skipped; anything unusual
+      sits behind one small grey link. Approved mockup: docs/mockups/crew-one-button.html.
+      Phase 1 runs snow routes (salt truck and walks team). Crew days still use
+      /snow/route/ until phase 2.
+      BUILT FILE: edit web/go/src.html, then run scripts/build_go_page.py.
+      Built from src.html by scripts/build_go_page.py, which copies the site map
+      from web/snow/index.html so both pages draw it the same way.
+    -->
+    <style>
+    :root {
+      --ink: #111;
+      --grey: #6e6e73;
+      --line: #e5e5ea;
+      --bg: #f2f2f7;
+      --blue: #4d6b94;
+      --green: #2e9e4f;
+      --red: #c62828;
+      --amber: #a35b00;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    html,
+    body {
+      margin: 0;
+      height: 100%;
+    }
+    body {
+      font-family: ui-rounded, -apple-system, "SF Pro Rounded", system-ui, sans-serif;
+      color: var(--ink);
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      -webkit-text-size-adjust: 100%;
+    }
+    #app {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+    }
+    .top {
+      padding: calc(14px + env(safe-area-inset-top)) 20px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 16px;
+      color: var(--grey);
+      gap: 8px;
+    }
+    .tr {
+      display: flex;
+      gap: 8px;
+    }
+    .duty {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      text-align: left;
+      font: inherit;
+      font-size: 20px;
+      font-weight: 600;
+      padding: 16px 14px;
+      margin: 0 0 10px;
+      border: 2px solid #d0d5dd;
+      border-radius: 14px;
+      background: #fff;
+      color: #111;
+      cursor: pointer;
+    }
+    .duty .box {
+      flex: none;
+      width: 34px;
+      height: 34px;
+      border: 2px solid #8a94a6;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      color: #fff;
+    }
+    .duty.on {
+      border-color: #2e7d32;
+    }
+    .duty.on .box {
+      background: #2e7d32;
+      border-color: #2e7d32;
+    }
+    .qty {
+      color: #4d6b94;
+    }
+    .pill {
+      font: inherit;
+      font-size: 15px;
+      border: 0;
+      background: var(--bg);
+      border-radius: 999px;
+      padding: 7px 14px;
+      color: var(--blue);
+      cursor: pointer;
+    }
+    .pill.brk {
+      background: #fff4e0;
+      color: var(--amber);
+      font-weight: 700;
+    }
+    .dots {
+      display: flex;
+      gap: 5px;
+      padding: 10px 20px 0;
+    }
+    .dots i {
+      flex: 1;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--line);
+    }
+    .dots i.done {
+      background: var(--green);
+    }
+    .dots i.now {
+      background: var(--blue);
+    }
+    .screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 20px calc(18px + env(safe-area-inset-bottom));
+      animation: in 0.25s ease;
+    }
+    body.onbreak .screen {
+      background: #fff4e0;
+    }
+    @keyframes in {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+    .saving {
+      margin: 10px 20px 0;
+      background: #fff4e0;
+      color: var(--amber);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 15px;
+      text-align: center;
+    }
+    .stopno {
+      font-size: 17px;
+      color: var(--grey);
+      font-weight: 600;
+    }
+    .addr {
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1.12;
+      margin: 6px 0 14px;
+    }
+    .bul {
+      list-style: none;
+      padding: 0;
+      margin: 4px 0 0;
+    }
+    .bul li {
+      font-size: 20px;
+      line-height: 1.35;
+      padding-left: 26px;
+      position: relative;
+      margin: 6px 0;
+      color: #3a3a3c;
+    }
+    .bul li::before {
+      content: "•";
+      position: absolute;
+      left: 6px;
+      font-weight: 800;
+    }
+    .bul li.lead {
+      font-size: 22px;
+      font-weight: 800;
+    }
+    .urgent {
+      background: var(--red);
+      color: #fff;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-weight: 800;
+      font-size: 18px;
+      margin-bottom: 12px;
+    }
+    .nav {
+      font: inherit;
+      width: 100%;
+      border-radius: 20px;
+      border: 3px solid var(--blue);
+      background: #fff;
+      color: var(--blue);
+      font-size: 22px;
+      font-weight: 800;
+      padding: 18px 0;
+      cursor: pointer;
+      margin-bottom: 14px;
+    }
+    .warn {
+      font-size: 16px;
+      color: var(--grey);
+      text-align: center;
+      margin: 0 0 10px;
+    }
+    .steps {
+      padding: 0;
+      margin: 18px 0 0;
+      list-style: none;
+      counter-reset: n;
+    }
+    .steps li {
+      counter-increment: n;
+      position: relative;
+      padding-left: 52px;
+      font-size: 20px;
+      line-height: 1.3;
+      margin-bottom: 20px;
+    }
+    .steps li::before {
+      content: counter(n);
+      position: absolute;
+      left: 0;
+      top: -2px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #fff;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .say {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin: 8px 0 6px;
+    }
+    .sub {
+      font-size: 18px;
+      color: var(--grey);
+      line-height: 1.35;
+    }
+    .center {
+      text-align: center;
+    }
+    .grow {
+      flex: 1;
+      min-height: 16px;
+    }
+    .big {
+      font: inherit;
+      width: 100%;
+      border: 0;
+      border-radius: 24px;
+      color: #fff;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      padding: 30px 0;
+      cursor: pointer;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.15);
+      background: var(--blue);
+    }
+    .big:active {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.15);
+    }
+    .big.green {
+      background: var(--green);
+    }
+    .big.red {
+      background: var(--red);
+    }
+    .big.amber {
+      background: var(--amber);
+    }
+    .big:disabled {
+      background: #c7c7cc;
+      box-shadow: none;
+    }
+    .big + .big {
+      margin-top: 12px;
+    }
+    .help {
+      font: inherit;
+      border: 0;
+      background: none;
+      color: var(--grey);
+      font-size: 16px;
+      padding: 14px 0 2px;
+      text-decoration: underline;
+      cursor: pointer;
+      width: 100%;
+    }
+    .clock {
+      font-size: 84px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      color: var(--green);
+      margin: 18px 0 4px;
+    }
+    .live {
+      text-align: center;
+      color: var(--green);
+      font-weight: 800;
+      font-size: 18px;
+    }
+    .live b {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--green);
+      margin-right: 6px;
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      50% {
+        opacity: 0.25;
+      }
+    }
+    .bclock {
+      font-size: 96px;
+      font-weight: 800;
+      text-align: center;
+      color: var(--amber);
+      font-variant-numeric: tabular-nums;
+      margin: 40px 0 6px;
+    }
+    .bon {
+      text-align: center;
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--amber);
+    }
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      margin: 26px 0;
+    }
+    .stepper button {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      border: 0;
+      background: var(--bg);
+      font-size: 44px;
+      font-weight: 800;
+      color: var(--blue);
+      cursor: pointer;
+    }
+    .stepper .n {
+      font-size: 88px;
+      font-weight: 800;
+      min-width: 120px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .thumb {
+      height: 230px;
+      border-radius: 20px;
+      margin: 18px 0;
+      background: repeating-linear-gradient(135deg, #dfe6ee 0 18px, #eef2f6 18px 36px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 64px;
+      overflow: hidden;
+    }
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .check {
+      font-size: 120px;
+      text-align: center;
+      margin-top: 60px;
+      color: var(--green);
+    }
+    .err {
+      color: var(--red);
+      font-weight: 700;
+      font-size: 17px;
+      text-align: center;
+      margin: 8px 0;
+    }
+    .sheet {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: flex-end;
+      z-index: 20;
+    }
+    .sheet .card {
+      background: #fff;
+      width: 100%;
+      border-radius: 28px 28px 0 0;
+      padding: 22px 20px calc(30px + env(safe-area-inset-bottom));
+    }
+    .row {
+      font: inherit;
+      width: 100%;
+      text-align: left;
+      border: 0;
+      background: var(--bg);
+      border-radius: 16px;
+      padding: 18px;
+      font-size: 19px;
+      font-weight: 700;
+      margin-top: 10px;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .row.on {
+      background: var(--green);
+      color: #fff;
+    }
+    .row small {
+      display: block;
+      font-weight: 500;
+      font-size: 15px;
+      opacity: 0.8;
+    }
+    textarea,
+    input[type="text"] {
+      font: inherit;
+      font-size: 22px;
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      border: 2px solid var(--line);
+      margin-top: 12px;
+    }
+    /* the site map, as on /snow/route/ */
+    .where {
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .state,
+    .label {
+      color: var(--grey);
+      font-size: 16px;
+    }
+    .banner {
+      background: var(--bg);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .notes {
+      background: var(--bg);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      font-size: 17px;
+    }
+    .lang {
+      font: inherit;
+      font-size: 15px;
+      border: 0;
+      background: var(--bg);
+      border-radius: 999px;
+      padding: 7px 14px;
+      color: var(--blue);
+      cursor: pointer;
+    }
+    .smwrap {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: var(--bg);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .smtop {
+      position: sticky;
+      top: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      background: rgba(242, 242, 247, 0.92);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+    }
+    .smbody {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 4px 12px calc(30px + env(safe-area-inset-bottom));
+    }
+    .smmap {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #e9e9e9;
+      aspect-ratio: 740 / 520;
+      margin-bottom: 10px;
+    }
+    .smmap img,
+    .smmap svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .smn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: #fff;
+      border-radius: 8px;
+      padding: 2px 8px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .smkey {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      margin: 0 4px 12px;
+      font-size: 14px;
+      font-weight: 650;
+    }
+    .smkey span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .smkey i {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+    }
+    .smhaz {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      background: #fff;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 6px;
+    }
+    .smhaz b {
+      flex: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #d70015;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+    }
+    </style>
+  </head>
+  <body>
+    <div id="app"><div class="screen"><div class="say center" style="margin-top:40%">…</div></div></div>
+    <script>
+    "use strict";
+    // On a developer's own machine the page can be pointed at a stand-in for testing.
+    const API = (location.hostname === "localhost" && new URLSearchParams(location.search).get("api")) ||
+      "https://xjcxhayetbbqimvoifzq.supabase.co/functions/v1/snow";
+    const TOKEN = decodeURIComponent(location.hash.replace(/^#/, ""));
+    const KEY = "polaris-go:" + TOKEN.slice(0, 40);
+    const store = {
+      get(k, d) {
+        try {
+          const v = localStorage.getItem(KEY + ":" + k);
+          return v === null ? d : JSON.parse(v);
+        } catch {
+          return d;
+        }
+      },
+      set(k, v) {
+        try {
+          localStorage.setItem(KEY + ":" + k, JSON.stringify(v));
+        } catch { /* private mode: the phone forgets on reload */ }
+      },
+    };
+
+    const T = {
+      en: {
+        other: "Español",
+        stop: "Stop",
+        of: "of",
+        start: "START",
+        stopb: "STOP",
+        photo: "TAKE PHOTO",
+        photo_again: "TRY AGAIN",
+        photo_fail: "The photo did not send. Check your signal and try again.",
+        sending: "Sending…",
+        done: "DONE",
+        next: "NEXT",
+        working: "You are on the clock here",
+        tapstop: "Tap STOP when you finish.",
+        bags_q: "How many bags did you use?",
+        help: "Problem? Site map?",
+        map: "🗺️ Site map",
+        cant: "✕ We could not do this stop",
+        cant_q: "Why could you not do it?",
+        cant_ph: "Tell us why",
+        cant_send: "SEND",
+        crew_change: "👥 Change who is on this truck",
+        team_change: "🔁 Change team",
+        close: "Close",
+        good: "Good job!",
+        nextup: "Next stop is opening…",
+        all: "All stops done!",
+        allsub: "Drive back to the shop and clock out.",
+        finish: "✓ ROUTE DONE",
+        directions: "DIRECTIONS TO SITE",
+        only_here: "Tap START only when you have arrived at the site.",
+        back: "‹ Back",
+        back_late: "START was more than 10 minutes ago. Call Brendan to fix it.",
+        job_here: "YOUR JOB HERE",
+        d_salt_lot: "Salt the parking lot and drive",
+        d_salt_lot_hand: "Salt the parking lot by hand",
+        d_salt_walks: "Salt every walk and entrance",
+        d_calcium: "Salt the walks with CALCIUM CHLORIDE, not regular salt",
+        d_plow: "Plow the parking lot and drive",
+        d_shovel: "Shovel every walk and entrance",
+        d_clear_lot: "Clear the driveway or parking lot",
+        d_clear_walks: "Clear the walks and steps",
+        duties_q: "Did you do all of this? Tap each one.",
+        duties_ok: "✓ ALL DONE",
+        load_title: "Load the truck 📦",
+        load_sub: "Before you leave the shop, check you have:",
+        load_yes: "✓ YES, WE HAVE IT",
+        load_no: "Not here",
+        load_left: (n) => n === 1 ? "1 thing to check" : `${n} things to check`,
+        intro_title: "Before you drive 🚚",
+        intro_ok: "✓ I UNDERSTAND",
+        intro: [
+          "Drive to each site with <b>DIRECTIONS TO SITE</b>.",
+          "Tap <b>START</b> only when you have <b>arrived at the site</b>. Never before.",
+          "Your drive time is counted <b>automatically</b>. Do not tap anything while you drive.",
+          "When you finish, tap <b>STOP</b> and do what the screen says.",
+        ],
+        crew_title: "Who is on this truck?",
+        crew_sub: "Tap every name that is with you today.",
+        crew_none: "Nobody is clocked in yet. Clock in at the shop first, then open this link again.",
+        crew_go: "✓ THAT'S US",
+        crew_on: "on",
+        team_title: "Which team are you?",
+        team_truck: "🚚 SALT TRUCK",
+        team_walks: "🚶 WALKS TEAM",
+        plate_title: "Which truck did you take?",
+        plate_sub: "Type the license plate.",
+        plate_go: "✓ SAVE",
+        plate_short: "Type the whole plate.",
+        lot_lead: "🚚 SALT THE LOT",
+        lot_sub: "The parking lot and drive.",
+        walks_lead: "🚶 WALKS ONLY",
+        walks_sub: "The truck salts the lot.",
+        all_lead: "🅿️ WHOLE PROPERTY BY HAND",
+        all_sub: "Walks AND parking lot.",
+        photo_lot: "Take a photo of the salted lot",
+        photo_walks: "Take a photo of the salted walks",
+        urgent: "Brendan says: go here next",
+        day_title: "Crew days are still on the old page",
+        day_open: "OPEN MY DAY",
+        bad_link: "This link does not work. Ask Brendan for a new one.",
+        expired: "This link has expired. Ask Brendan for today's link.",
+        closed: "This route is closed.",
+        trouble: "No signal. Trying again…",
+      },
+      es: {
+        other: "English",
+        stop: "Parada",
+        of: "de",
+        start: "EMPEZAR",
+        stopb: "PARAR",
+        photo: "TOMAR FOTO",
+        photo_again: "OTRA VEZ",
+        photo_fail: "La foto no se mandó. Revisen su señal e intenten otra vez.",
+        sending: "Mandando…",
+        done: "TERMINADO",
+        next: "SIGUIENTE",
+        working: "Están en el reloj aquí",
+        tapstop: "Toquen PARAR cuando terminen.",
+        bags_q: "¿Cuántas bolsas usaron?",
+        help: "¿Problema? ¿Mapa?",
+        map: "🗺️ Mapa del sitio",
+        cant: "✕ No pudimos hacer esta parada",
+        cant_q: "¿Por qué no pudieron hacerla?",
+        cant_ph: "Digan por qué",
+        cant_send: "MANDAR",
+        crew_change: "👥 Cambiar quién va en esta troca",
+        team_change: "🔁 Cambiar de equipo",
+        close: "Cerrar",
+        good: "¡Buen trabajo!",
+        nextup: "Se abre la siguiente parada…",
+        all: "¡Todas las paradas listas!",
+        allsub: "Regresen al taller y marquen su salida.",
+        finish: "✓ RUTA TERMINADA",
+        directions: "CÓMO LLEGAR AL SITIO",
+        only_here: "Toquen EMPEZAR solo cuando hayan llegado al sitio.",
+        back: "‹ Atrás",
+        back_late: "Tocaron EMPEZAR hace más de 10 minutos. Llamen a Brendan para arreglarlo.",
+        job_here: "SU TRABAJO AQUÍ",
+        d_salt_lot: "Pongan sal en el estacionamiento y la entrada",
+        d_salt_lot_hand: "Pongan sal en el estacionamiento a mano",
+        d_salt_walks: "Pongan sal en todas las banquetas y entradas",
+        d_calcium: "Pongan CLORURO DE CALCIO en las banquetas, no sal normal",
+        d_plow: "Limpien el estacionamiento y la entrada con el arado",
+        d_shovel: "Palen todas las banquetas y entradas",
+        d_clear_lot: "Limpien la entrada de carros o el estacionamiento",
+        d_clear_walks: "Limpien las banquetas y escalones",
+        duties_q: "¿Hicieron todo esto? Toquen cada uno.",
+        duties_ok: "✓ TODO HECHO",
+        load_title: "Carguen la camioneta 📦",
+        load_sub: "Antes de salir del taller, revisen que tengan:",
+        load_yes: "✓ SÍ, LO TENEMOS",
+        load_no: "No está aquí",
+        load_left: (n) => n === 1 ? "Falta revisar 1 cosa" : `Faltan revisar ${n} cosas`,
+        intro_title: "Antes de manejar 🚚",
+        intro_ok: "✓ ENTIENDO",
+        intro: [
+          "Manejen a cada sitio con <b>CÓMO LLEGAR AL SITIO</b>.",
+          "Toquen <b>EMPEZAR</b> solo cuando hayan <b>llegado al sitio</b>. Nunca antes.",
+          "El tiempo de manejo se cuenta <b>automáticamente</b>. No toquen nada mientras manejan.",
+          "Cuando terminen, toquen <b>PARAR</b> y hagan lo que dice la pantalla.",
+        ],
+        crew_title: "¿Quién va en esta troca?",
+        crew_sub: "Toquen cada nombre que va con ustedes hoy.",
+        crew_none: "Nadie ha marcado su entrada. Marquen su entrada en el taller y abran este enlace otra vez.",
+        crew_go: "✓ SOMOS NOSOTROS",
+        crew_on: "en",
+        team_title: "¿En qué equipo están?",
+        team_truck: "🚚 TROCA DE SAL",
+        team_walks: "🚶 EQUIPO DE BANQUETAS",
+        plate_title: "¿Qué troca tomaron?",
+        plate_sub: "Escriban la placa.",
+        plate_go: "✓ GUARDAR",
+        plate_short: "Escriban la placa completa.",
+        lot_lead: "🚚 SAL EN EL ESTACIONAMIENTO",
+        lot_sub: "El estacionamiento y la entrada.",
+        walks_lead: "🚶 SOLO BANQUETAS",
+        walks_sub: "La troca pone sal en el estacionamiento.",
+        all_lead: "🅿️ TODA LA PROPIEDAD A MANO",
+        all_sub: "Banquetas Y estacionamiento.",
+        photo_lot: "Tomen una foto del estacionamiento con sal",
+        photo_walks: "Tomen una foto de las banquetas con sal",
+        urgent: "Brendan dice: vayan aquí primero",
+        day_title: "Los días de cuadrilla siguen en la página de antes",
+        day_open: "ABRIR MI DÍA",
+        bad_link: "Este enlace no sirve. Pidan uno nuevo a Brendan.",
+        expired: "Este enlace ya venció. Pidan a Brendan el de hoy.",
+        closed: "Esta ruta está cerrada.",
+        trouble: "Sin señal. Intentando otra vez…",
+      },
+    };
+    let lang = store.get("lang", (navigator.language || "").startsWith("es") ? "es" : "en");
+    const t = (k) => T[lang][k];
+
+    const el = (tag, props, ...kids) => {
+      const e = document.createElement(tag);
+      for (const [k, v] of Object.entries(props || {})) {
+        if (k === "class") e.className = v;
+        else if (k === "html") e.innerHTML = v;
+        else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+        else if (v !== false && v != null) e.setAttribute(k, v === true ? "" : v);
+      }
+      for (const kid of kids.flat()) if (kid != null && kid !== false && kid !== "") e.append(kid);
+      return e;
+    };
+    const big = (label, cls, fn, off) =>
+      el("button", { class: "big " + (cls || ""), type: "button", disabled: !!off, onclick: fn }, label);
+
+    let run = null, clockedIn = [], failed = null, offline = false, flushing = false;
+    let queue = store.get("queue", []);
+    let sheet = null; // null, "help" or "cant"
+    let cantText = "";
+    let pick = null; // the crew being picked
+    let plateDraft = "", plateMsg = null;
+    let photoBusy = false, photoErr = false, photoUrl = null;
+    let backMsg = null; // a Back that could not be done, said at the top
+    let justDone = null; // the stop just finished, shown as "Good job!" for a moment
+    let timer = null;
+
+    async function call(body) {
+      const res = await fetch(API, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ t: TOKEN, ...body }),
+      });
+      return await res.json().catch(() => ({ ok: false, code: "server_error" }));
+    }
+    function where() {
+      return new Promise((resolve) => {
+        if (!navigator.geolocation) return resolve({});
+        const stop = setTimeout(() => resolve({}), 4500);
+        navigator.geolocation.getCurrentPosition((p) => {
+          clearTimeout(stop);
+          resolve({ lat: p.coords.latitude, lon: p.coords.longitude, accuracy: p.coords.accuracy });
+        }, () => {
+          clearTimeout(stop);
+          resolve({});
+        }, { enableHighAccuracy: true, timeout: 4000, maximumAge: 30000 });
+      });
+    }
+    // A tap changes the screen at once, is kept on the phone, and is sent in order.
+    async function tap(action, body) {
+      const at = body.at || new Date().toISOString();
+      apply(action, { ...body, at });
+      render();
+      const gps = body.lat ? {} : await where();
+      queue.push({ action, ...body, ...gps, at });
+      store.set("queue", queue);
+      flush();
+    }
+    function apply(action, b) {
+      if (!run) return;
+      const s = run.stops.find((x) => x.position === b.position);
+      if (action === "crew") {
+        run.crew_size = b.size;
+        run.crew_names = b.label || null;
+        run.crew_worker_ids = b.workers || [];
+      }
+      if (action === "start" && s && !s.started_at) s.started_at = b.at;
+      if (action === "done" && s) {
+        s.started_at = s.started_at || b.at;
+        s.done_at = s.done_at || b.at;
+        s.salted = !!b.salted;
+        s.outcome = b.salted ? "done" : "not_done";
+      }
+      if (action === "walk_start" && s && run.walks) {
+        const k = String(s.position);
+        run.walks[k] = { ...(run.walks[k] || {}), started_at: (run.walks[k] || {}).started_at || b.at };
+      }
+      if (action === "walks" && s && run.walks) {
+        const k = String(s.position), had = run.walks[k] || {};
+        run.walks[k] = { ...had, salted: !!b.salted, bags: b.salted ? b.bags : null, note: b.note || null, done_at: b.at };
+      }
+      if (action === "finish") run.finished_at = run.finished_at || b.at;
+      if (action === "unstart" && s) {
+        if (b.team === "walks" && run.walks) {
+          const k = String(s.position);
+          run.walks[k] = { ...(run.walks[k] || {}), started_at: null };
+        } else s.started_at = null;
+      }
+      if (action === "pack" && run.load) {
+        const checked = { ...(run.load.checked || {}) };
+        if (b.state) checked[b.key] = { state: b.state, at: b.at };
+        else delete checked[b.key];
+        run.load = { ...run.load, checked };
+      }
+    }
+    async function flush() {
+      if (flushing) return;
+      flushing = true;
+      let reload = false;
+      while (queue.length) {
+        let out;
+        try {
+          out = await call(queue[0]);
+        } catch {
+          out = null;
+        }
+        if (!out || (out.ok !== true && ["server_error", "rate_limited"].includes(out.code))) {
+          offline = true;
+          flushing = false;
+          render();
+          setTimeout(flush, 10000);
+          return;
+        }
+        queue.shift();
+        store.set("queue", queue);
+        if (out.ok && !queue.length && out.run) run = out.run;
+        if (out.ok && out.clocked_in) clockedIn = out.clocked_in;
+        if (!out.ok && out.code === "unknown_stop") reload = true;
+        if (!out.ok && out.code === "cannot_undo") {
+          backMsg = "back_late";
+          reload = true;
+        }
+        if (!out.ok && out.code === "need_clocked_in") {
+          store.set("crew_ok", false);
+          reload = true;
+        }
+        if (!out.ok && ["expired", "unknown", "closed"].includes(out.code)) {
+          failed = out.code;
+          break;
+        }
+      }
+      offline = false;
+      flushing = false;
+      render();
+      if (reload) load();
+    }
+    async function load() {
+      if (!TOKEN || TOKEN.startsWith("o.")) {
+        failed = "unknown";
+        return render();
+      }
+      let out;
+      try {
+        out = await call({ action: "load" });
+      } catch {
+        out = null;
+      }
+      if (!out) {
+        if (!run) failed = "trouble";
+        render();
+        setTimeout(load, 15000);
+        return;
+      }
+      if (!out.ok) {
+        failed = out.code;
+        return render();
+      }
+      failed = null;
+      run = out.run;
+      clockedIn = out.clocked_in || clockedIn;
+      for (const q of queue) apply(q.action, q);
+      render();
+      if (queue.length) flush();
+    }
+    // the route is read again now and then, so a stop Brendan moves shows up
+    setInterval(() => {
+      if (run && !queue.length && !photoBusy && !sheet && document.visibilityState === "visible") load();
+    }, 60000);
+
+    // ---- what this phone is doing ----
+    const walkOf = (s) => (run.walks && run.walks[String(s.position)]) || {};
+    function team() {
+      if (!run.walks) return "truck";
+      return store.get("team", null);
+    }
+    function myStops() {
+      const tm = team();
+      if (!run.walks) return run.stops;
+      // stops salted only by the truck are not the walk team's, and the
+      // truck team does not see stops salted only by hand (0437)
+      return run.stops.filter((s) => walkOf(s).team !== (tm === "walks" ? "truck" : "hand"));
+    }
+    function startedAt(s) {
+      return team() === "walks" ? walkOf(s).started_at || null : s.started_at || null;
+    }
+    function isDone(s) {
+      return team() === "walks" ? !!walkOf(s).done_at : !!s.outcome;
+    }
+    // the stop this phone is on: the one started, else an urgent one, else the next in order
+    function current() {
+      const mine = myStops();
+      const live = mine.find((s) => startedAt(s) && !isDone(s));
+      if (live) return live;
+      if (team() !== "walks") {
+        const urgent = mine.find((s) => s.urgent && !s.outcome);
+        if (urgent) return urgent;
+      }
+      return mine.find((s) => !isDone(s)) || null;
+    }
+    // STOP was tapped: the steps before DONE, kept on the phone so a reload keeps them
+    const stepKey = (s) => "step:" + team() + ":" + s.position;
+    const name = (s) => (lang === "es" && s.title_es) || s.label;
+    const clockText = (ms) => {
+      const x = Math.max(0, Math.floor(ms / 1000));
+      const h = Math.floor(x / 3600), m = Math.floor((x % 3600) / 60), sec = x % 60;
+      return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(sec).padStart(2, "0");
+    };
+    function scope(s) {
+      const tm = team();
+      const w = walkOf(s);
+      const [lead, , color] = tm === "walks"
+        ? (w.team === "hand" ? [t("all_lead"), t("all_sub"), "#c62828"] : [t("walks_lead"), t("walks_sub"), "#4d6b94"])
+        : [t("lot_lead"), t("lot_sub"), "#4d6b94"];
+      const say = lang === "es" ? s.instructions_es || s.instructions : s.instructions;
+      const salt = run.crew === "salt";
+      return el(
+        "ul",
+        { class: "bul" },
+        el("li", { class: "lead", style: "color:" + (salt ? color : "#4d6b94") }, salt ? lead : t("job_here")),
+        ...duties(s).map((d) => el("li", { style: d.red ? "color:#c62828;font-weight:700" : "" }, d.text)),
+        say ? el("li", {}, say) : null,
+      );
+    }
+    // what the crew must do at a stop, and ticks off before it can finish
+    // (Brendan, 2026-12-17: "incredibly clear what the responsibilities of
+    // the crew are ... verify before finishing")
+    function duties(s) {
+      const w = walkOf(s);
+      const calcium = s.salt === "calcium_chloride";
+      const walks = { text: t(calcium ? "d_calcium" : "d_salt_walks"), red: calcium };
+      if (run.crew === "salt") {
+        if (team() === "walks") return w.team === "hand" ? [{ text: t("d_salt_lot_hand") }, walks] : [walks];
+        return w.team === "both" ? [{ text: t("d_salt_lot") }] : [{ text: t("d_salt_lot") }, walks];
+      }
+      if (run.crew === "plow") {
+        return [{ text: t("d_plow") }, { text: t("d_shovel") }, ...(s.salt ? [{ text: t("d_salt_lot") }, walks] : [])];
+      }
+      return [{ text: t("d_clear_lot") }, { text: t("d_clear_walks") }, ...(s.salt ? [walks] : [])];
+    }
+
+    // ---- screens ----
+    function render() {
+      clearInterval(timer);
+      document.documentElement.lang = lang;
+      document.body.classList.remove("onbreak");
+      const app = document.getElementById("app");
+      if (failed) {
+        return app.replaceChildren(el("div", { class: "screen" }, el("div", { class: "say center", style: "margin-top:30%" }, t(failed === "expired" || failed === "closed" ? failed : failed === "trouble" ? "trouble" : "bad_link"))));
+      }
+      if (!run) return;
+      const top = el("div", { class: "top" });
+      const left = el("span", {});
+      const right = el("span", { class: "tr" });
+      right.append(el("button", { class: "pill", type: "button", onclick: () => {
+        lang = lang === "en" ? "es" : "en";
+        store.set("lang", lang);
+        render();
+      } }, t("other")));
+      // Back, top left, whenever there is a step to go back to (Brendan, 2026-12-17)
+      const leftBox = el("span", { style: "display:flex;align-items:center;gap:10px" });
+      leftBox.append(left);
+      top.append(leftBox, right);
+      const setBack = (fn) => {
+        if (fn) leftBox.prepend(el("button", { class: "pill back", type: "button", onclick: () => {
+          backMsg = null;
+          fn();
+          scrollTo(0, 0);
+        } }, t("back")));
+      };
+      const toSetup = () => {
+        if (run.walks) store.set("team", null);
+        else store.set("crew_ok", false);
+        render();
+      };
+      const unpack = () => {
+        const checked = (run.load && run.load.checked) || {};
+        const done = loadMine().filter((i) => checked[i.key])
+          .sort((a, b) => String(checked[b.key].at).localeCompare(String(checked[a.key].at)));
+        if (!done.length) return null;
+        return () => tap("pack", { key: done[0].key, state: "" });
+      };
+      const kids = [top];
+      if (backMsg) kids.push(el("div", { class: "err", style: "margin:10px 20px 0" }, t(backMsg)));
+      if (offline || queue.length > 1) kids.push(el("div", { class: "saving" }, t("sending")));
+      const screen = el("div", { class: "screen" });
+      // a screen part left out (null) is skipped, never shown as the word null
+      const add = (...xs) => screen.append(...xs.flat().filter((x) => x != null && x !== false && x !== ""));
+      if (run.kind === "day") {
+        add(dayScreen());
+        return app.replaceChildren(...kids, screen);
+      }
+      // who is on this truck, which team, which truck: each once, before the first stop
+      if (!store.get("crew_ok", false) || !(run.crew_worker_ids || []).length) {
+        add(...crewScreen());
+        return app.replaceChildren(...kids, screen);
+      }
+      if (run.walks && !team()) {
+        setBack(() => {
+          store.set("crew_ok", false);
+          render();
+        });
+        add(...teamScreen());
+        return app.replaceChildren(...kids, screen);
+      }
+      const w = run.walk || {};
+      if (team() === "truck" && w.plate_need && !(w.start_ok === true || w.truck_id)) {
+        setBack(toSetup);
+        add(...plateScreen());
+        return app.replaceChildren(...kids, screen);
+      }
+      // the load list, before the first stop: salt bags by type (0442) and
+      // what the job sheets say to bring
+      const toCheck = loadOpen();
+      if (toCheck.length && !run.finished_at && myStops().every((s) => !startedAt(s) && !isDone(s))) {
+        setBack(unpack() || toSetup);
+        add(...loadScreen(toCheck));
+        return app.replaceChildren(...kids, screen);
+      }
+      if (store.get("intro", null) !== run.date) {
+        setBack(unpack() || toSetup);
+        add(...introScreen());
+        return app.replaceChildren(...kids, screen);
+      }
+      const mine = myStops();
+      const cur = current();
+      // the dots: one per stop, green when done
+      const dots = el("div", { class: "dots" });
+      for (const s of mine) dots.append(el("i", { class: isDone(s) ? "done" : cur && s.position === cur.position ? "now" : "" }));
+      kids.push(dots);
+      if (justDone) {
+        add(...doneScreen(!!cur));
+      } else if (!cur) {
+        add(...endScreen());
+      } else {
+        left.textContent = `${t("stop")} ${mine.indexOf(cur) + 1} ${t("of")} ${mine.length}`;
+        const steps = store.get(stepKey(cur), null);
+        if (!startedAt(cur)) add(...nextScreen(cur, mine));
+        else if (!steps) {
+          // a START tapped by mistake: taken back on the server if under 10 minutes (0444)
+          setBack(() => {
+            if (Date.now() - new Date(startedAt(cur)).getTime() > 10 * 60 * 1000) {
+              backMsg = "back_late";
+              return render();
+            }
+            tap("unstart", { position: cur.position, team: team() });
+          });
+          add(...workScreen(cur));
+        } else {
+          // one step back: bags to photo, photo to the duties, the duties to the clock
+          setBack(() => {
+            if (steps.step === 1) steps.step = 0;
+            else if (steps.checked) steps.checked = false;
+            else return (store.set(stepKey(cur), null), render());
+            store.set(stepKey(cur), steps);
+            render();
+          });
+          add(...stepScreen(cur, steps));
+        }
+      }
+      app.replaceChildren(...kids, screen);
+      if (sheet) app.append(sheetBox(cur));
+    }
+    function helpLink(s) {
+      return el("button", { class: "help", type: "button", onclick: () => {
+        sheet = "help";
+        render();
+      } }, t("help"));
+    }
+    function loadMine() {
+      const items = (run.load && Array.isArray(run.load.items)) ? run.load.items : [];
+      return items.filter((i) => i.team == null || i.team === team());
+    }
+    function loadOpen() {
+      const checked = (run.load && run.load.checked) || {};
+      return loadMine().filter((i) => !checked[i.key]);
+    }
+    // one line at a time: the big green yes, and a plain Not here that tells Brendan
+    // the count of a load line in blue, so it stands out from the words (Brendan, 2026-12-17)
+    function qtyParts(label) {
+      const m = /\d+ (bags|bolsas)/.exec(label);
+      if (!m) return [label];
+      return [label.slice(0, m.index), el("span", { class: "qty" }, m[0]), label.slice(m.index + m[0].length)];
+    }
+    function loadScreen(open) {
+      const i = open[0];
+      const label = (lang === "es" && i.name_es) || i.name;
+      return [
+        el("div", { class: "say" }, t("load_title")),
+        el("div", { style: "font-size:20px;margin:6px 0 18px" }, t("load_sub")),
+        el("div", { class: "addr" }, ...qtyParts(label)),
+        el("div", { class: "grow" }),
+        el("div", { style: "text-align:center;margin-bottom:10px;opacity:.7" }, t("load_left")(open.length)),
+        big(t("load_yes"), "green", () => tap("pack", { key: i.key, state: "have" })),
+        el("button", { class: "help", type: "button", onclick: () => tap("pack", { key: i.key, state: "missing" }) }, t("load_no")),
+      ];
+    }
+    function introScreen() {
+      const ol = el("ol", { class: "steps" });
+      for (const line of t("intro")) ol.append(el("li", { html: line }));
+      return [
+        el("div", { class: "say" }, t("intro_title")),
+        ol,
+        el("div", { class: "grow" }),
+        big(t("intro_ok"), "", () => {
+          store.set("intro", run.date);
+          render();
+          scrollTo(0, 0);
+        }),
+      ];
+    }
+    function nextScreen(s, mine) {
+      const out = [];
+      if (s.urgent && team() !== "walks") {
+        out.push(el("div", { class: "urgent" }, "⚠️ " + t("urgent"), s.urgent_note ? el("div", { style: "font-weight:500" }, s.urgent_note) : null));
+      }
+      out.push(
+        el("div", { class: "stopno" }, `📍 ${t("stop")} ${mine.indexOf(s) + 1}`),
+        el("div", { class: "addr" }, name(s)),
+        scope(s),
+        el("div", { class: "grow" }),
+        el("button", { class: "nav", type: "button", onclick: () => {
+          const to = s.place_lat && s.place_lon ? `${s.place_lat},${s.place_lon}` : s.label;
+          window.open("https://maps.apple.com/?daddr=" + encodeURIComponent(to), "_blank");
+        } }, t("directions")),
+        el("p", { class: "warn" }, t("only_here")),
+        big("▶ " + t("start"), "green", () => {
+          tap(team() === "walks" ? "walk_start" : "start", { position: s.position });
+          scrollTo(0, 0);
+        }),
+        helpLink(s),
+      );
+      return out;
+    }
+    function workScreen(s) {
+      const clk = el("div", { class: "clock" }, "0:00");
+      const since = new Date(startedAt(s)).getTime();
+      const tick = () => {
+        clk.textContent = clockText(Date.now() - since);
+      };
+      tick();
+      setTimeout(() => {
+        clearInterval(timer);
+        timer = setInterval(tick, 1000);
+      });
+      return [
+        el("div", { class: "stopno" }, name(s)),
+        el("div", { class: "live" }, el("b"), t("working")),
+        clk,
+        scope(s),
+        el("div", { class: "sub center", style: "margin-top:14px" }, t("tapstop")),
+        el("div", { class: "grow" }),
+        big("■ " + t("stopb"), "red", () => {
+          // STOP is the time they left the site; DONE is sent with it after the photo
+          store.set(stepKey(s), { at: new Date().toISOString(), step: 0, bags: 0 });
+          photoErr = false;
+          photoUrl = null;
+          render();
+          scrollTo(0, 0);
+        }),
+        helpLink(s),
+      ];
+    }
+    // the steps between STOP and DONE: a photo, and the bags for the walks team
+    function stepScreen(s, st) {
+      const walks = team() === "walks";
+      const out = [el("div", { class: "stopno" }, name(s))];
+      const list = duties(s);
+      const ok = st.ok || [];
+      if (st.step === 0 && !st.checked) {
+        const rows = list.map((d, i) => {
+          const on = ok.includes(i);
+          return el("button", {
+            class: "duty" + (on ? " on" : ""),
+            type: "button",
+            onclick: () => {
+              st.ok = on ? ok.filter((x) => x !== i) : [...ok, i];
+              store.set(stepKey(s), st);
+              render();
+            },
+          }, el("span", { class: "box" }, on ? "✓" : ""), el("span", { style: d.red ? "color:#c62828" : "" }, d.text));
+        });
+        const all = list.every((_, i) => ok.includes(i));
+        out.push(
+          el("div", { class: "say" }, t("duties_q")),
+          ...rows,
+          el("div", { class: "grow" }),
+          big(t("duties_ok"), "green", () => {
+            st.checked = true;
+            store.set(stepKey(s), st);
+            render();
+            scrollTo(0, 0);
+          }, !all),
+        );
+        return out;
+      }
+      if (st.step === 0) {
+        const thumb = el("div", { class: "thumb" }, photoUrl ? el("img", { src: photoUrl, alt: "" }) : "📷");
+        const file = el("input", { type: "file", accept: "image/*", capture: "environment", style: "display:none" });
+        file.addEventListener("change", () => {
+          const f = file.files && file.files[0];
+          if (f) sendPhoto(f, s, st);
+        });
+        out.push(
+          el("div", { class: "say" }, "📷 " + t(walks ? "photo_walks" : "photo_lot")),
+          thumb,
+          photoErr ? el("div", { class: "err" }, t("photo_fail")) : null,
+          el("div", { class: "grow" }),
+          file,
+          big(photoBusy ? t("sending") : "📷 " + t(photoErr ? "photo_again" : "photo"), "", () => file.click(), photoBusy),
+        );
+        return out;
+      }
+      // the walks team: how many bags
+      const n = el("div", { class: "n" }, String(st.bags || 0));
+      const go = big("✓ " + t("done"), "", () => finishStop(s, st), !(st.bags > 0));
+      const set = (d) => {
+        st.bags = Math.max(0, Math.min(40, (st.bags || 0) + d));
+        store.set(stepKey(s), st);
+        n.textContent = String(st.bags);
+        go.disabled = !(st.bags > 0);
+      };
+      out.push(
+        el("div", { class: "say" }, t("bags_q")),
+        el("div", { class: "stepper" }, el("button", { type: "button", onclick: () => set(-1) }, "−"), n, el("button", { type: "button", onclick: () => set(1) }, "+")),
+        el("div", { class: "grow" }),
+        go,
+      );
+      return out;
+    }
+    function shrink(file) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+          const c = document.createElement("canvas");
+          c.width = Math.round(img.width * k);
+          c.height = Math.round(img.height * k);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(img.src);
+          resolve(c.toDataURL("image/jpeg", 0.8));
+        };
+        img.onerror = reject;
+        img.src = URL.createObjectURL(file);
+      });
+    }
+    // A photo is made small on the phone and sent right away: it is too big to wait in line.
+    async function sendPhoto(f, s, st) {
+      photoBusy = true;
+      photoErr = false;
+      render();
+      try {
+        const image = await shrink(f);
+        photoUrl = image;
+        const gps = await where();
+        const walks = team() === "walks";
+        const out = await call({
+          action: "photo",
+          ...(walks ? { kind: "walks", position: s.position } : { kind: "proof", position: s.position }),
+          image,
+          ...gps,
+          at: new Date().toISOString(),
+        });
+        photoBusy = false;
+        if (!out || !out.ok) {
+          photoErr = true;
+          return render();
+        }
+        if (walks) {
+          const k = String(s.position);
+          run.walks[k] = { ...(run.walks[k] || {}), photos: ((run.walks[k] || {}).photos || 0) + 1 };
+          st.step = 1;
+          store.set(stepKey(s), st);
+          render();
+        } else {
+          s.photos = (s.photos || 0) + 1;
+          finishStop(s, st);
+        }
+      } catch {
+        photoBusy = false;
+        photoErr = true;
+        render();
+      }
+    }
+    // DONE: sent with the time STOP was tapped
+    function finishStop(s, st) {
+      const body = team() === "walks"
+        ? { position: s.position, salted: true, bags: st.bags, at: st.at }
+        : run.crew === "salt"
+        ? { position: s.position, cleared: false, salted: true, at: st.at }
+        : { position: s.position, cleared: true, salted: !!s.salt, at: st.at };
+      store.set(stepKey(s), null);
+      photoUrl = null;
+      justDone = s.position;
+      tap(team() === "walks" ? "walks" : "done", body);
+      scrollTo(0, 0);
+      setTimeout(() => {
+        justDone = null;
+        render();
+      }, 1600);
+    }
+    function doneScreen(more) {
+      return [
+        el("div", { class: "check" }, "✓"),
+        el("div", { class: "say center" }, t("good")),
+        el("div", { class: "sub center" }, more ? t("nextup") : ""),
+      ];
+    }
+    function endScreen() {
+      const out = [el("div", { class: "check" }, "🏁"), el("div", { class: "say center" }, t("all")), el("div", { class: "sub center" }, t("allsub")), el("div", { class: "grow" })];
+      // the truck team closes the route; the walks team has nothing more to tap
+      if (team() === "truck" && !run.finished_at) out.push(big(t("finish"), "green", () => tap("finish", {})));
+      return out;
+    }
+    function crewScreen() {
+      if (pick === null) pick = new Set((run.crew_worker_ids || []).filter((id) => clockedIn.some((c) => c.id === id)));
+      const out = [el("div", { class: "say" }, t("crew_title"))];
+      if (!clockedIn.length) {
+        out.push(el("div", { class: "sub" }, t("crew_none")));
+        return out;
+      }
+      out.push(el("div", { class: "sub" }, t("crew_sub")));
+      const free = (c) => !c.route || c.route === run.route;
+      const go = big(t("crew_go"), "green", () => {
+        const picked = clockedIn.filter((c) => pick.has(c.id));
+        store.set("crew_ok", true);
+        tap("crew", {
+          size: picked.length,
+          names: "",
+          workers: picked.map((c) => c.id),
+          label: picked.map((c) => c.name).join(", "),
+        });
+        pick = null;
+        scrollTo(0, 0);
+      }, !pick.size);
+      for (const c of [...clockedIn.filter(free), ...clockedIn.filter((c) => !free(c))]) {
+        const row = el("button", { class: "row" + (pick.has(c.id) ? " on" : ""), type: "button", onclick: () => {
+          if (pick.has(c.id)) pick.delete(c.id);
+          else if (pick.size < 6) pick.add(c.id);
+          row.className = "row" + (pick.has(c.id) ? " on" : "");
+          go.disabled = !pick.size;
+        } }, (pick.has(c.id) ? "✓ " : "") + c.name, free(c) ? null : el("small", {}, `${t("crew_on")} ${c.route}`));
+        out.push(row);
+      }
+      out.push(el("div", { class: "grow" }), go);
+      return out;
+    }
+    function teamScreen() {
+      const pickTeam = (k) => {
+        store.set("team", k);
+        render();
+        scrollTo(0, 0);
+      };
+      return [
+        el("div", { class: "say" }, t("team_title")),
+        el("div", { class: "grow" }),
+        big(t("team_truck"), "", () => pickTeam("truck")),
+        big(t("team_walks"), "", () => pickTeam("walks")),
+      ];
+    }
+    function plateScreen() {
+      const input = el("input", { type: "text", autocapitalize: "characters", autocomplete: "off", spellcheck: "false", placeholder: "ABC 1234" });
+      input.value = plateDraft;
+      input.addEventListener("input", () => {
+        plateDraft = input.value;
+      });
+      return [
+        el("div", { class: "say" }, t("plate_title")),
+        el("div", { class: "sub" }, t("plate_sub")),
+        input,
+        plateMsg ? el("div", { class: "err" }, t(plateMsg)) : null,
+        el("div", { class: "grow" }),
+        big(t("plate_go"), "green", async () => {
+          if (plateDraft.replace(/[^A-Za-z0-9]/g, "").length < 4) {
+            plateMsg = "plate_short";
+            return render();
+          }
+          plateMsg = null;
+          const out = await call({ action: "plate", plate: plateDraft }).catch(() => null);
+          if (out && out.ok && out.run) run = out.run;
+          else if (out && out.ok) await load();
+          else plateMsg = "plate_short";
+          render();
+        }),
+      ];
+    }
+    function dayScreen() {
+      return el(
+        "div",
+        { style: "display:flex;flex-direction:column;flex:1" },
+        el("div", { class: "say" }, t("day_title")),
+        el("div", { class: "grow" }),
+        big(t("day_open"), "", () => location.assign("/snow/route/" + location.hash)),
+      );
+    }
+    function sheetBox(s) {
+      const card = el("div", { class: "card" });
+      const box = el("div", { class: "sheet", onclick: (e) => {
+        if (e.target === box) {
+          sheet = null;
+          render();
+        }
+      } }, card);
+      const close = el("button", { class: "help", type: "button", onclick: () => {
+        sheet = null;
+        render();
+      } }, t("close"));
+      if (sheet === "cant" && s) {
+        const why = el("textarea", { rows: "3", placeholder: t("cant_ph") });
+        why.value = cantText;
+        const send = big(t("cant_send"), "red", () => {
+          const note = cantText.trim();
+          if (!note) return;
+          const walks = team() === "walks";
+          store.set(stepKey(s), null);
+          sheet = null;
+          cantText = "";
+          tap(walks ? "walks" : "done", walks ? { position: s.position, salted: false, note } : { position: s.position, cleared: false, salted: false, note });
+        }, !cantText.trim());
+        why.addEventListener("input", () => {
+          cantText = why.value;
+          send.disabled = !cantText.trim();
+        });
+        card.append(el("div", { class: "say" }, t("cant_q")), why, el("div", { style: "height:14px" }), send, close);
+        return box;
+      }
+      if (s) {
+        card.append(
+          el("button", { class: "row", type: "button", onclick: () => {
+            sheet = null;
+            render();
+            openSiteMap(s);
+          } }, t("map")),
+          el("button", { class: "row", type: "button", onclick: () => {
+            sheet = "cant";
+            render();
+          } }, t("cant")),
+        );
+      }
+      card.append(
+        el("button", { class: "row", type: "button", onclick: () => {
+          sheet = null;
+          store.set("crew_ok", false);
+          render();
+        } }, t("crew_change")),
+      );
+      if (run.walks) {
+        card.append(el("button", { class: "row", type: "button", onclick: () => {
+          sheet = null;
+          store.set("team", null);
+          render();
+        } }, t("team_change")));
+      }
+      card.append(close);
+      return box;
+    }
+
+    // ---- the site map, copied from /snow/route/ by scripts/build_go_page.py ----
+    T.en.site_map_loading = "Loading the site map…";
+    T.en.site_map_none = "No site map drawn for this site yet.";
+    T.en.site_map_fail = "The site map did not load. Check your signal and try again.";
+    T.en.site_map_hazards = "Hazards";
+    T.en.site_map_close = "Close";
+    T.es.site_map_loading = "Cargando el mapa del sitio…";
+    T.es.site_map_none = "Todavía no hay mapa dibujado para este sitio.";
+    T.es.site_map_fail = "El mapa no cargó. Revisa tu señal e intenta otra vez.";
+    T.es.site_map_hazards = "Peligros";
+    T.es.site_map_close = "Cerrar";
+    const SM_KINDS = {
+      plow: { en: "Plow", es: "Plow", color: "#0050d8" },
+      shovel: { en: "Shovel", es: "Palear", color: "#f08a00" },
+      salt: { en: "Salt", es: "Sal", color: "#008a3a" },
+      no_service: { en: "Do not touch", es: "No limpiar", color: "#7a7a7a" },
+      pile: { en: "Pile snow", es: "Amontonar", color: "#000000" },
+    };
+    const SM_ORDER = ["no_service", "plow", "salt", "shovel", "pile"];
+    const siteMaps = {};
+    function sv(tag, attrs, ...kids) {
+      const e = document.createElementNS(SVGNS, tag);
+      for (const [k, v] of Object.entries(attrs || {})) if (v != null) e.setAttribute(k, v);
+      if (attrs && attrs.text) e.textContent = attrs.text;
+      for (const k of kids) if (k) e.append(k);
+      return e;
+    }
+    function smWorld(lon, lat, z) {
+      const sz = 256 * Math.pow(2, z), r = (lat * Math.PI) / 180;
+      return [((lon + 180) / 360) * sz, ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * sz];
+    }
+    function smOverlay(m) {
+      const v = m.map_view, c = smWorld(v.lon, v.lat, v.zoom);
+      const toPx = (lon, lat) => {
+        const p = smWorld(lon, lat, v.zoom);
+        return [p[0] - c[0] + SM_W / 2, p[1] - c[1] + SM_H / 2];
+      };
+      const mpp = (156543.03392 * Math.cos((v.lat * Math.PI) / 180)) / Math.pow(2, v.zoom);
+      const pts = (cs) => cs.map((q) => toPx(q[0], q[1]).map((n) => n.toFixed(1)).join(",")).join(" ");
+      const pat = (name, size, ...kids) =>
+        sv("pattern", { id: "sm" + name, width: size, height: size, patternUnits: "userSpaceOnUse" }, ...kids);
+      const defs = sv("defs", {},
+        pat("plow", 10, sv("rect", { width: 10, height: 10, fill: "rgba(0,80,216,0.30)" }),
+          sv("path", { d: "M-2,2 l4,-4 M0,10 l10,-10 M8,12 l4,-4", stroke: "#0050d8", "stroke-width": 2.2 })),
+        pat("shovel", 9, sv("rect", { width: 9, height: 9, fill: "rgba(240,138,0,0.40)" }),
+          sv("path", { d: "M0,0 l9,9 M9,0 l-9,9", stroke: "#f08a00", "stroke-width": 1.6 })),
+        pat("salt", 8, sv("circle", { cx: 4, cy: 4, r: 1.8, fill: "#008a3a" })),
+        pat("no_service", 12, sv("rect", { width: 12, height: 12, fill: "rgba(255,255,255,0.55)" }),
+          sv("path", { d: "M0,6 h12", stroke: "#8a8a8a", "stroke-width": 1.4 })),
+        pat("pile", 10, sv("rect", { width: 10, height: 10, fill: "#ffffff" }),
+          sv("path", { d: "M0,10 l5,-8 l5,8", fill: "none", stroke: "#000", "stroke-width": 1.4 })),
+        pat("pilehatch", 8, sv("rect", { width: 8, height: 8, fill: "rgba(255,255,255,0.5)" }),
+          sv("path", { d: "M-2,2 l4,-4 M0,8 l8,-8 M6,10 l4,-4", stroke: "#000", "stroke-width": 1.6 })));
+      const svg = sv("svg", { viewBox: `0 0 ${SM_W} ${SM_H}` }, defs);
+      const feats = ((m.areas && m.areas.features) || []).slice()
+        .sort((a, b) => SM_ORDER.indexOf(a.properties.kind) - SM_ORDER.indexOf(b.properties.kind));
+      for (const f of feats) {
+        const kind = f.properties.kind, k = SM_KINDS[kind], g = f.geometry;
+        if (!k || !g) continue;
+        if (g.type === "LineString" && f.properties.w) {
+          svg.append(sv("polyline", {
+            points: pts(g.coordinates), fill: "none",
+            stroke: kind === "pile" ? "url(#smpilehatch)" : k.color, "stroke-opacity": kind === "pile" ? null : 0.6,
+            "stroke-width": Math.max(3, f.properties.w / mpp), "stroke-linejoin": "round", "stroke-linecap": "round",
+          }));
+        } else if (g.type === "Polygon") {
+          svg.append(sv("polygon", {
+            points: pts(g.coordinates[0]), fill: "url(#sm" + kind + ")", stroke: k.color,
+            "stroke-width": 2.5, "stroke-dasharray": kind === "no_service" ? "6 4" : null,
+          }));
+        } else if (g.type === "LineString") {
+          const p = pts(g.coordinates);
+          svg.append(sv("polyline", { points: p, fill: "none", stroke: "#000", "stroke-width": 13, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+          svg.append(sv("polyline", { points: p, fill: "none", stroke: k.color, "stroke-width": 9, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+        } else if (g.type === "Point") {
+          const [x, y] = toPx(g.coordinates[0], g.coordinates[1]);
+          svg.append(sv("polygon", { points: `${x},${y - 17} ${x + 16},${y + 11} ${x - 16},${y + 11}`, fill: "#fff", stroke: "#000", "stroke-width": 3 }));
+          svg.append(sv("text", { x, y: y + 7, "text-anchor": "middle", "font-size": 13, "font-weight": 900, "font-family": "sans-serif", text: kind === "pile" ? "P" : k.en[0] }));
+        }
+      }
+      for (const h of m.hazards || []) {
+        if (h.lat == null) continue;
+        const [x, y] = toPx(h.lon, h.lat);
+        svg.append(sv("circle", { cx: x, cy: y, r: 13, fill: "#d70015", stroke: "#000", "stroke-width": 2.5 }));
+        svg.append(sv("text", { x, y: y + 5, "text-anchor": "middle", fill: "#fff", "font-size": 14, "font-weight": 900, "font-family": "sans-serif", text: String(h.n) }));
+      }
+      return svg;
+    }
+    async function smPicture(p) {
+      if (!p || !p.tiles) return null;
+      const cv = document.createElement("canvas");
+      cv.width = Math.round(p.w);
+      cv.height = Math.round(p.h);
+      const g = cv.getContext("2d");
+      g.fillStyle = "#e9e9e9";
+      g.fillRect(0, 0, cv.width, cv.height);
+      await Promise.all(p.tiles.filter((t) => t.src).map((t) => new Promise((done) => {
+        const im = new Image();
+        im.onload = () => {
+          g.drawImage(im, t.x * 256 - p.x, t.y * 256 - p.y);
+          done();
+        };
+        im.onerror = done;
+        im.src = t.src;
+      })));
+      return cv.toDataURL("image/jpeg", 0.85);
+    }
+    function smClose() {
+      document.getElementById("sitemap")?.remove();
+      document.body.style.overflow = "";
+    }
+    async function openSiteMap(s) {
+      smClose();
+      const inner = el("div", { class: "smbody" }, el("p", { class: "state" }, t("site_map_loading")));
+      const box = el(
+        "div",
+        { id: "sitemap", class: "smwrap" },
+        el(
+          "div",
+          { class: "smtop" },
+          el("div", { class: "where" }, s.label),
+          el("button", { class: "lang", type: "button", onclick: smClose }, t("site_map_close")),
+        ),
+        inner,
+      );
+      document.body.append(box);
+      document.body.style.overflow = "hidden";
+      let m = siteMaps[s.position];
+      if (!m) {
+        const out = await call({ action: "site_map", position: s.position }).catch(() => null);
+        if (!out || !out.ok) {
+          inner.replaceChildren(el("p", { class: "state" }, t("site_map_fail")));
+          return;
+        }
+        m = out.site_map;
+        m.src = await smPicture(m.picture);
+        siteMaps[s.position] = m;
+      }
+      if (!document.getElementById("sitemap")) return;
+      const kids = [];
+      if (!m.drawn) kids.push(el("div", { class: "banner" }, t("site_map_none")));
+      if (m.map_view) {
+        kids.push(el(
+          "div",
+          { class: "smmap" },
+          m.src ? el("img", { src: m.src, alt: "" }) : "",
+          smOverlay(m),
+          el("div", { class: "smn" }, "N ↑"),
+        ));
+      }
+      const used = new Set(((m.areas && m.areas.features) || []).map((f) => f.properties.kind));
+      const keys = SM_ORDER.filter((k) => used.has(k));
+      if (keys.length) {
+        kids.push(el(
+          "div",
+          { class: "smkey" },
+          ...keys.map((k) =>
+            el("span", {}, el("i", { style: `background:${SM_KINDS[k].color}` }), lang === "es" ? SM_KINDS[k].es : SM_KINDS[k].en)
+          ),
+        ));
+      }
+      const note = lang === "es" ? m.note_es || m.note_en : m.note_en;
+      const access = lang === "es" ? m.access_es || m.access_en : m.access_en;
+      if (note) kids.push(el("div", { class: "notes" }, note));
+      if (access) kids.push(el("div", { class: "notes" }, access));
+      if ((m.hazards || []).length) {
+        kids.push(
+          el("p", { class: "label", style: "margin-top:10px" }, t("site_map_hazards")),
+          ...m.hazards.map((h) =>
+            el("div", { class: "smhaz" }, el("b", {}, String(h.n)), el("span", {}, lang === "es" ? h.es || h.en : h.en))
+          ),
+        );
+      }
+      inner.replaceChildren(...kids);
+    }
+
+    window.addEventListener("hashchange", () => location.reload());
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && queue.length) flush();
+    });
+    load();
+    </script>
+  </body>
+</html>
