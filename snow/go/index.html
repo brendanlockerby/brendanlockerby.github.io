@@ -631,6 +631,8 @@
         tapstop: "Tap STOP when you finish.",
         bags_q: "How many bags did you use?",
         help: "Problem? Site map?",
+        help_day: "Problem?",
+        full_page: "📄 Open the full page (files, service steps)",
         map: "🗺️ Site map",
         cant: "✕ We could not do this stop",
         cant_q: "Why could you not do it?",
@@ -696,8 +698,53 @@
         photo_lot: "Take a photo of the salted lot",
         photo_walks: "Take a photo of the salted walks",
         urgent: "Brendan says: go here next",
-        day_title: "Crew days are still on the old page",
-        day_open: "OPEN MY DAY",
+        // crew days (mowing and projects) on this page (Brendan, 2026-12-17)
+        walk_start_t: "Truck photos before you start 📷",
+        walk_end_t: "End of day: truck photos 📷",
+        walk_end_sub: "Show the truck and trailer are clean and organized.",
+        photos_left: (n) => n === 1 ? "1 photo left" : `${n} photos left`,
+        truck_q: "Which truck did you take today?",
+        truck_other: "We took another truck",
+        trailer_q: "Did you pull a trailer today?",
+        trailer_yes: "✓ YES, A TRAILER",
+        trailer_no: "NO TRAILER",
+        truck_front: "Truck: front",
+        truck_back: "Truck: back",
+        truck_left: "Truck: driver side",
+        truck_right: "Truck: passenger side",
+        truck_inside: "Truck: inside (clean, no garbage)",
+        trailer_front: "Trailer: front",
+        trailer_back: "Trailer: back",
+        trailer_left: "Trailer: driver side",
+        trailer_right: "Trailer: passenger side",
+        trailer_inside: "Trailer: inside (clean and organized)",
+        opening: "Opening your route…",
+        instr: "READ THIS FIRST",
+        instr_ok: "✓ I READ IT",
+        day_of: (a, b) => `Day ${a} of ${b}`,
+        bud: (x) => `⏱ Time budget: ${x}`,
+        bud_over: "Over the time budget",
+        d_instr: "Do what the instructions say",
+        yard_front: "AFTER photo: the WHOLE front yard, finished",
+        yard_back: "AFTER photo: the WHOLE back yard, finished",
+        yard_why: "Take it AFTER the work is done. It shows the client the result.",
+        photo_proof: "Photo: proof the instruction was done",
+        yards_q: "About how many yards of mulch did you use?",
+        yards_unit: "yards",
+        pct_q: "How much of the WHOLE job is done now?",
+        pct_before: (n) => `Before today: ${n}%`,
+        pct_hint: "Slide to 100% only if the whole job is finished.",
+        pct_today: "✓ DONE FOR TODAY",
+        pct_finished: "✓ JOB FINISHED",
+        brk: "☕ Break",
+        on_break: "On break ☕",
+        break_left: "left of your break",
+        break_over: "BREAK IS OVER",
+        break_in: "BACK FROM BREAK",
+        break_due: "You have worked more than 6 hours. Take your 30 minute break now: tap ☕ Break.",
+        day_all: "All visits done!",
+        day_allsub: "Drive back to the shop.",
+        day_finish: "✓ DAY DONE",
         bad_link: "This link does not work. Ask Brendan for a new one.",
         expired: "This link has expired. Ask Brendan for today's link.",
         closed: "This route is closed.",
@@ -721,6 +768,8 @@
         tapstop: "Toquen PARAR cuando terminen.",
         bags_q: "¿Cuántas bolsas usaron?",
         help: "¿Problema? ¿Mapa?",
+        help_day: "¿Problema?",
+        full_page: "📄 Abrir la página completa (archivos, pasos del servicio)",
         map: "🗺️ Mapa del sitio",
         cant: "✕ No pudimos hacer esta parada",
         cant_q: "¿Por qué no pudieron hacerla?",
@@ -786,8 +835,52 @@
         photo_lot: "Tomen una foto del estacionamiento con sal",
         photo_walks: "Tomen una foto de las banquetas con sal",
         urgent: "Brendan dice: vayan aquí primero",
-        day_title: "Los días de cuadrilla siguen en la página de antes",
-        day_open: "ABRIR MI DÍA",
+        walk_start_t: "Fotos de la camioneta antes de empezar 📷",
+        walk_end_t: "Fin del día: fotos de la camioneta 📷",
+        walk_end_sub: "Muestren que la camioneta y el tráiler están limpios y ordenados.",
+        photos_left: (n) => n === 1 ? "Falta 1 foto" : `Faltan ${n} fotos`,
+        truck_q: "¿Qué camioneta llevaron hoy?",
+        truck_other: "Llevamos otra camioneta",
+        trailer_q: "¿Llevaron tráiler hoy?",
+        trailer_yes: "✓ SÍ, CON TRÁILER",
+        trailer_no: "SIN TRÁILER",
+        truck_front: "Camioneta: frente",
+        truck_back: "Camioneta: atrás",
+        truck_left: "Camioneta: lado del chofer",
+        truck_right: "Camioneta: lado del pasajero",
+        truck_inside: "Camioneta: interior (limpia, sin basura)",
+        trailer_front: "Tráiler: frente",
+        trailer_back: "Tráiler: atrás",
+        trailer_left: "Tráiler: lado del chofer",
+        trailer_right: "Tráiler: lado del pasajero",
+        trailer_inside: "Tráiler: interior (limpio y ordenado)",
+        opening: "Abriendo su ruta…",
+        instr: "LEE ESTO PRIMERO",
+        instr_ok: "✓ YA LO LEÍ",
+        day_of: (a, b) => `Día ${a} de ${b}`,
+        bud: (x) => `⏱ Tiempo para este trabajo: ${x}`,
+        bud_over: "Ya pasaron del tiempo",
+        d_instr: "Hagan lo que dicen las instrucciones",
+        yard_front: "Foto DESPUÉS: TODO el jardín de enfrente, terminado",
+        yard_back: "Foto DESPUÉS: TODO el jardín de atrás, terminado",
+        yard_why: "Tómenla DESPUÉS de terminar. Le muestra al cliente el resultado.",
+        photo_proof: "Foto: prueba de que se hizo la instrucción",
+        yards_q: "¿Más o menos cuántas yardas de mulch usaron?",
+        yards_unit: "yardas",
+        pct_q: "¿Cuánto de TODO el trabajo está hecho ahora?",
+        pct_before: (n) => `Antes de hoy: ${n}%`,
+        pct_hint: "Pongan 100% solo si todo el trabajo quedó terminado.",
+        pct_today: "✓ TERMINADO POR HOY",
+        pct_finished: "✓ TRABAJO TERMINADO",
+        brk: "☕ Descanso",
+        on_break: "En descanso ☕",
+        break_left: "quedan de su descanso",
+        break_over: "SE ACABÓ EL DESCANSO",
+        break_in: "REGRESÉ DEL DESCANSO",
+        break_due: "Llevan más de 6 horas trabajando. Tomen su descanso de 30 minutos ahora: toquen ☕ Descanso.",
+        day_all: "¡Todas las visitas listas!",
+        day_allsub: "Regresen al taller.",
+        day_finish: "✓ DÍA TERMINADO",
         bad_link: "Este enlace no sirve. Pidan uno nuevo a Brendan.",
         expired: "Este enlace ya venció. Pidan a Brendan el de hoy.",
         closed: "Esta ruta está cerrada.",
@@ -821,6 +914,7 @@
     let backMsg = null; // a Back that could not be done, said at the top
     let justDone = null; // the stop just finished, shown as "Good job!" for a moment
     let timer = null;
+    let unlocking = false, truckList = false;
 
     async function call(body) {
       const res = await fetch(API, {
@@ -866,7 +960,15 @@
         s.started_at = s.started_at || b.at;
         s.done_at = s.done_at || b.at;
         s.salted = !!b.salted;
-        s.outcome = b.salted ? "done" : "not_done";
+        s.outcome = b.salted || b.cleared ? "done" : "not_done";
+      }
+      if (action === "seen" && s) s.instructions_seen = true;
+      if (action === "truck" && run.walk) run.walk = { ...run.walk, truck_id: b.truck };
+      if (action === "trailer" && run.walk) run.walk = { ...run.walk, trailer: !!b.trailer };
+      if (action === "break_out") run.on_break_since = run.on_break_since || b.at;
+      if (action === "break_in" && run.on_break_since) {
+        run.on_break_since = null;
+        run.breaks_taken = (run.breaks_taken || 0) + 1;
       }
       if (action === "walk_start" && s && run.walks) {
         const k = String(s.position);
@@ -996,7 +1098,7 @@
     }
     // STOP was tapped: the steps before DONE, kept on the phone so a reload keeps them
     const stepKey = (s) => "step:" + team() + ":" + s.position;
-    const name = (s) => (lang === "es" && s.title_es) || s.label;
+    const name = (s) => run.kind === "day" ? s.label : (lang === "es" && s.title_es) || s.label;
     const clockText = (ms) => {
       const x = Math.max(0, Math.floor(ms / 1000));
       const h = Math.floor(x / 3600), m = Math.floor((x % 3600) / 60), sec = x % 60;
@@ -1022,6 +1124,7 @@
     // (Brendan, 2026-12-17: "incredibly clear what the responsibilities of
     // the crew are ... verify before finishing")
     function duties(s) {
+      if (run.kind === "day") return dayDuties(s);
       const w = walkOf(s);
       const calcium = s.salt === "calcium_chloride";
       const walks = { text: t(calcium ? "d_calcium" : "d_salt_walks"), red: calcium };
@@ -1092,12 +1195,39 @@
       const screen = el("div", { class: "screen" });
       // a screen part left out (null) is skipped, never shown as the word null
       const add = (...xs) => screen.append(...xs.flat().filter((x) => x != null && x !== false && x !== ""));
-      if (run.kind === "day") {
-        add(dayScreen());
+      const day = run.kind === "day";
+      if (day && !run.finished_at && !run.on_break_since) {
+        right.prepend(el("button", { class: "pill brk", type: "button", onclick: () => {
+          tap("break_out", {});
+          scrollTo(0, 0);
+        } }, t("brk")));
+      }
+      if (day && run.on_break_since) {
+        document.body.classList.add("onbreak");
+        add(...breakScreen());
+        return app.replaceChildren(...kids, screen);
+      }
+      if (day && !run.finished_at && run.worked_since && !(run.breaks_taken > 0) &&
+        Date.now() - new Date(run.worked_since) > (run.break_due_hours || 6) * 3600000) {
+        kids.push(el("div", { class: "err", style: "margin:10px 20px 0" }, t("break_due")));
+      }
+      // a crew day: the truck photos first, then the route opens (0397)
+      if (day && !run.finished_at && !walkOk("start")) {
+        add(...walkScreen("start"));
+        return app.replaceChildren(...kids, screen);
+      }
+      if (day && run.stops_hidden != null && !run.stops.length) {
+        if (!unlocking) {
+          unlocking = true;
+          load().finally(() => {
+            unlocking = false;
+          });
+        }
+        add(el("div", { class: "say center", style: "margin-top:30%" }, t("opening")));
         return app.replaceChildren(...kids, screen);
       }
       // who is on this truck, which team, which truck: each once, before the first stop
-      if (!store.get("crew_ok", false) || !(run.crew_worker_ids || []).length) {
+      if (!day && (!store.get("crew_ok", false) || !(run.crew_worker_ids || []).length)) {
         add(...crewScreen());
         return app.replaceChildren(...kids, screen);
       }
@@ -1171,7 +1301,7 @@
       return el("button", { class: "help", type: "button", onclick: () => {
         sheet = "help";
         render();
-      } }, t("help"));
+      } }, t(run.kind === "day" ? "help_day" : "help"));
     }
     function loadMine() {
       const items = (run.load && Array.isArray(run.load.items)) ? run.load.items : [];
@@ -1184,7 +1314,7 @@
     // one line at a time: the big green yes, and a plain Not here that tells Brendan
     // the count of a load line in blue, so it stands out from the words (Brendan, 2026-12-17)
     function qtyParts(label) {
-      const m = /\d+ (bags|bolsas)/.exec(label);
+      const m = /\d+(\.\d+)? (bags|bolsas|yards|yardas)/.exec(label);
       if (!m) return [label];
       return [label.slice(0, m.index), el("span", { class: "qty" }, m[0]), label.slice(m.index + m[0].length)];
     }
@@ -1220,9 +1350,14 @@
       if (s.urgent && team() !== "walks") {
         out.push(el("div", { class: "urgent" }, "⚠️ " + t("urgent"), s.urgent_note ? el("div", { style: "font-weight:500" }, s.urgent_note) : null));
       }
+      const day = run.kind === "day";
+      const mustRead = day && !!s.instructions && !s.instructions_seen;
       out.push(
-        el("div", { class: "stopno" }, `📍 ${t("stop")} ${mine.indexOf(s) + 1}`),
+        el("div", { class: "stopno" }, `📍 ${t("stop")} ${mine.indexOf(s) + 1}` +
+          (day && s.span_days > 1 ? " · " + t("day_of")(s.span_day || 1, s.span_days) : "")),
         el("div", { class: "addr" }, name(s)),
+        day && s.title && dayHasList(s) ? el("div", { class: "sub", style: "font-weight:700" }, (lang === "es" && s.title_es) || s.title) : null,
+        day && budMin(s) ? el("div", { class: "sub" }, t("bud")(hm(budMin(s)))) : null,
         scope(s),
         el("div", { class: "grow" }),
         el("button", { class: "nav", type: "button", onclick: () => {
@@ -1230,7 +1365,7 @@
           window.open("https://maps.apple.com/?daddr=" + encodeURIComponent(to), "_blank");
         } }, t("directions")),
         el("p", { class: "warn" }, t("only_here")),
-        big("▶ " + t("start"), "green", () => {
+        mustRead ? big(t("instr_ok"), "", () => tap("seen", { position: s.position })) : big("▶ " + t("start"), "green", () => {
           tap(team() === "walks" ? "walk_start" : "start", { position: s.position });
           scrollTo(0, 0);
         }),
@@ -1253,6 +1388,7 @@
         el("div", { class: "stopno" }, name(s)),
         el("div", { class: "live" }, el("b"), t("working")),
         clk,
+        run.kind === "day" && budMin(s) ? budLine(s, since) : null,
         scope(s),
         el("div", { class: "sub center", style: "margin-top:14px" }, t("tapstop")),
         el("div", { class: "grow" }),
@@ -1269,6 +1405,7 @@
     }
     // the steps between STOP and DONE: a photo, and the bags for the walks team
     function stepScreen(s, st) {
+      if (run.kind === "day" && st.checked) return dayAfter(s, st);
       const walks = team() === "walks";
       const out = [el("div", { class: "stopno" }, name(s))];
       const list = duties(s);
@@ -1294,8 +1431,9 @@
           big(t("duties_ok"), "green", () => {
             st.checked = true;
             store.set(stepKey(s), st);
-            render();
             scrollTo(0, 0);
+            if (run.kind === "day" && !dayNext(s, st)) return finishStop(s, st);
+            render();
           }, !all),
         );
         return out;
@@ -1392,7 +1530,17 @@
     }
     // DONE: sent with the time STOP was tapped
     function finishStop(s, st) {
-      const body = team() === "walks"
+      const midSpan = run.kind === "day" && s.span_days > 1 && !s.last_day;
+      const body = run.kind === "day"
+        ? {
+          position: s.position,
+          cleared: true,
+          salted: false,
+          at: st.at,
+          ...(s.mulch && s.mulch.required ? { yards: st.yards } : {}),
+          ...(midSpan ? (st.pct >= 100 ? { finished: true } : { pct: st.pct }) : {}),
+        }
+        : team() === "walks"
         ? { position: s.position, salted: true, bags: st.bags, at: st.at }
         : run.crew === "salt"
         ? { position: s.position, cleared: false, salted: true, at: st.at }
@@ -1415,9 +1563,11 @@
       ];
     }
     function endScreen() {
-      const out = [el("div", { class: "check" }, "🏁"), el("div", { class: "say center" }, t("all")), el("div", { class: "sub center" }, t("allsub")), el("div", { class: "grow" })];
+      if (run.kind === "day" && !run.finished_at && !walkOk("end")) return walkScreen("end");
+      const day = run.kind === "day";
+      const out = [el("div", { class: "check" }, "🏁"), el("div", { class: "say center" }, t(day ? "day_all" : "all")), el("div", { class: "sub center" }, t(day ? "day_allsub" : "allsub")), el("div", { class: "grow" })];
       // the truck team closes the route; the walks team has nothing more to tap
-      if (team() === "truck" && !run.finished_at) out.push(big(t("finish"), "green", () => tap("finish", {})));
+      if (team() === "truck" && !run.finished_at) out.push(big(t(day ? "day_finish" : "finish"), "green", () => tap("finish", {})));
       return out;
     }
     function crewScreen() {
@@ -1492,14 +1642,262 @@
         }),
       ];
     }
-    function dayScreen() {
-      return el(
-        "div",
-        { style: "display:flex;flex-direction:column;flex:1" },
-        el("div", { class: "say" }, t("day_title")),
+    // ---- crew days (mowing and projects), Brendan 2026-12-17 ----
+    const hm = (m) => {
+      m = Math.abs(Math.round(m));
+      return Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0");
+    };
+    // minutes on site for the crew: the job's hours shared by the crew
+    function budMin(s) {
+      const h = Number(s.budget_hours);
+      if (!(h > 0) || s.span_days > 1) return null;
+      return Math.max(1, Math.round((h * 60) / Math.max(1, s.crew_size || run.crew_size || 2)));
+    }
+    function budLine(s, since) {
+      const b = budMin(s);
+      const line = el("div", { class: "sub center", style: "font-weight:700" });
+      const fill = () => {
+        const used = (Date.now() - since) / 60000;
+        line.textContent = used > b ? "⏱ " + t("bud_over") + " (" + hm(b) + ")" : t("bud")(hm(b));
+        line.style.color = used > b ? "#c62828" : "";
+      };
+      fill();
+      setTimeout(() => setInterval(fill, 30000));
+      return line;
+    }
+    // the visit has its own lines to tick (job sheet steps or scope), not only its title
+    function dayHasList(s) {
+      const plan = s.game_plan && Array.isArray(s.game_plan.areas) ? s.game_plan.areas : [];
+      return plan.some((a) => String(a.steps || "").trim()) || (Array.isArray(s.scope) && s.scope.some((l) => l.name));
+    }
+    // what the crew ticks off: the job sheet's steps, else the scope lines, else the visit
+    function dayDuties(s) {
+      const es = lang === "es";
+      const out = [];
+      const plan = s.game_plan && Array.isArray(s.game_plan.areas) ? s.game_plan.areas : [];
+      for (const a of plan) {
+        for (const x of String((es && a.steps_es) || a.steps || "").split("\n")) if (x.trim()) out.push({ text: x.trim() });
+      }
+      if (!out.length && Array.isArray(s.scope)) {
+        for (const l of s.scope) {
+          const n = (es && l.name_es) || l.name;
+          if (n) out.push({ text: n + (l.quantity != null && l.quantity !== 1 ? " (" + l.quantity + ")" : "") });
+        }
+      }
+      if (!out.length) out.push({ text: (es && s.title_es) || s.title || s.label });
+      if (s.instructions) out.push({ text: t("d_instr") });
+      return out;
+    }
+    // after the ticks: each photo, the mulch yards, how much of a long job is done
+    function dayNext(s, st) {
+      const yard = s.yard || {};
+      if (yard.required && !yard.front) return "front";
+      if (yard.required && !yard.back) return "back";
+      if (s.needs_photo && !(s.photos > 0)) return "proof";
+      if (s.mulch && s.mulch.required && !(st.yards > 0)) return "yards";
+      if (s.span_days > 1 && !s.last_day && st.pct == null) return "pct";
+      return null;
+    }
+    function dayAfter(s, st) {
+      const step = dayNext(s, st);
+      const out = [el("div", { class: "stopno" }, name(s))];
+      if (step === "front" || step === "back" || step === "proof") {
+        const file = el("input", { type: "file", accept: "image/*", capture: "environment", style: "display:none" });
+        file.addEventListener("change", () => {
+          const f = file.files && file.files[0];
+          if (!f) return;
+          const body = step === "proof"
+            ? { kind: "proof", position: s.position }
+            : { kind: "yard", slot: step, position: s.position };
+          sendShot(f, body, () => {
+            if (step === "proof") s.photos = (s.photos || 0) + 1;
+            else s.yard = { ...(s.yard || {}), [step]: true };
+            if (!dayNext(s, st)) finishStop(s, st);
+            else render();
+          });
+        });
+        out.push(
+          el("div", { class: "say" }, "📷 " + t(step === "proof" ? "photo_proof" : "yard_" + step)),
+          step === "proof" ? null : el("div", { class: "sub" }, t("yard_why")),
+          el("div", { class: "thumb" }, photoUrl ? el("img", { src: photoUrl, alt: "" }) : "📷"),
+          photoErr ? el("div", { class: "err" }, t("photo_fail")) : null,
+          el("div", { class: "grow" }),
+          file,
+          big(photoBusy ? t("sending") : "📷 " + t(photoErr ? "photo_again" : "photo"), "", () => file.click(), photoBusy),
+        );
+        return out;
+      }
+      if (step === "yards" || (!step && st.yardsDraft != null)) {
+        const n = el("div", { class: "n" }, String(st.yardsDraft || 0));
+        const go = big("✓ " + t("next"), "", () => {
+          st.yards = st.yardsDraft;
+          store.set(stepKey(s), st);
+          if (!dayNext(s, st)) return finishStop(s, st);
+          render();
+        }, !(st.yardsDraft > 0));
+        const set = (d) => {
+          st.yardsDraft = Math.max(0, Math.min(300, (st.yardsDraft || 0) + d));
+          store.set(stepKey(s), st);
+          n.textContent = String(st.yardsDraft);
+          go.disabled = !(st.yardsDraft > 0);
+        };
+        out.push(
+          el("div", { class: "say" }, t("yards_q")),
+          el("div", { class: "stepper" }, el("button", { type: "button", onclick: () => set(-0.5) }, "−"), n, el("button", { type: "button", onclick: () => set(0.5) }, "+")),
+          el("div", { class: "sub center" }, t("yards_unit")),
+          el("div", { class: "grow" }),
+          go,
+        );
+        return out;
+      }
+      // a job booked over days: how much of the whole job is done; 100% finishes it (0301)
+      const before = Math.round(Number((s.earn && s.earn.prior) || 0) / 5) * 5;
+      if (st.pctDraft == null) st.pctDraft = before;
+      const val = el("div", { class: "n", style: "font-size:56px" }, st.pctDraft + "%");
+      const go = big(t(st.pctDraft >= 100 ? "pct_finished" : "pct_today"), "green", () => {
+        st.pct = st.pctDraft;
+        finishStop(s, st);
+      }, !st.pctMoved);
+      const range = el("input", { type: "range", min: String(before), max: "100", step: "5", value: String(st.pctDraft), style: "width:100%;height:48px" });
+      range.addEventListener("input", () => {
+        st.pctDraft = Number(range.value);
+        st.pctMoved = true;
+        go.disabled = false;
+        store.set(stepKey(s), st);
+        val.textContent = st.pctDraft + "%";
+        go.textContent = t(st.pctDraft >= 100 ? "pct_finished" : "pct_today");
+      });
+      out.push(
+        el("div", { class: "say" }, t("pct_q")),
+        val,
+        range,
+        el("div", { class: "sub center" }, t("pct_before")(before)),
+        el("div", { class: "sub center" }, t("pct_hint")),
         el("div", { class: "grow" }),
-        big(t("day_open"), "", () => location.assign("/snow/route/" + location.hash)),
+        go,
       );
+      return out;
+    }
+    // a photo of any kind, sent at once (the walkaround, the yard, the proof)
+    async function sendShot(f, body, ok) {
+      photoBusy = true;
+      photoErr = false;
+      render();
+      try {
+        const image = await shrink(f);
+        photoUrl = image;
+        const gps = await where();
+        const out = await call({ action: "photo", ...body, image, ...gps, at: new Date().toISOString() });
+        photoBusy = false;
+        if (!out || !out.ok) {
+          photoErr = true;
+          return render();
+        }
+        photoUrl = null;
+        ok(out);
+      } catch {
+        photoBusy = false;
+        photoErr = true;
+        render();
+      }
+    }
+    // the truck walkaround: what the server asks for, one photo at a time (0397)
+    function walkLeft(which) {
+      const w = run.walk || {};
+      if (!w.required) return [];
+      const said = w[which + "_need"];
+      const asked = Array.isArray(said) ? said : [
+        "truck_front", "truck_back", "truck_left", "truck_right",
+        ...(w.trailer ? ["trailer_front", "trailer_back", "trailer_left", "trailer_right", "trailer_inside"] : []),
+        ...(which === "end" ? ["truck_inside"] : []),
+      ];
+      const have = w[which + "_have"] || [];
+      return asked.filter((x) => !have.includes(x));
+    }
+    function walkOk(which) {
+      const w = run.walk || {};
+      if (!w.required) return true;
+      if (which === "start" && w.truck_need && !w.truck_id && w.start_ok !== true) return false;
+      return w.trailer != null && walkLeft(which).length === 0;
+    }
+    function walkScreen(which) {
+      const w = run.walk || {};
+      const out = [el("div", { class: "say" }, t("walk_" + which + "_t"))];
+      if (which === "end") out.push(el("div", { class: "sub" }, t("walk_end_sub")));
+      if (which === "start" && w.truck_need && !w.truck_id && w.start_ok !== true) {
+        const trucks = w.trucks || [];
+        const usual = trucks.find((x) => x.id === w.truck_usual);
+        out.push(el("div", { class: "addr" }, t("truck_q")), el("div", { class: "grow" }));
+        if (usual && !truckList) {
+          out.push(
+            big("✓ " + usual.name, "green", () => tap("truck", { truck: usual.id })),
+            el("button", { class: "help", type: "button", onclick: () => {
+              truckList = true;
+              render();
+            } }, t("truck_other")),
+          );
+        } else {
+          for (const tr of trucks) out.push(big(tr.name, "", () => tap("truck", { truck: tr.id })));
+        }
+        return out;
+      }
+      if (w.trailer == null) {
+        out.push(
+          el("div", { class: "addr" }, t("trailer_q")),
+          el("div", { class: "grow" }),
+          big(t("trailer_yes"), "", () => tap("trailer", { trailer: true })),
+          big(t("trailer_no"), "", () => tap("trailer", { trailer: false })),
+        );
+        return out;
+      }
+      const left = walkLeft(which);
+      const slot = left[0];
+      const file = el("input", { type: "file", accept: "image/*", capture: "environment", style: "display:none" });
+      file.addEventListener("change", () => {
+        const f = file.files && file.files[0];
+        if (!f) return;
+        sendShot(f, { kind: "walk_" + which, slot }, (res) => {
+          if (res.run && !queue.length) run = res.run;
+          else {
+            const side = which + "_have";
+            run.walk = { ...run.walk, [side]: [...(run.walk[side] || []), slot] };
+          }
+          render();
+        });
+      });
+      out.push(
+        el("div", { class: "addr" }, "📷 " + t(slot)),
+        el("div", { class: "thumb" }, photoUrl ? el("img", { src: photoUrl, alt: "" }) : "📷"),
+        photoErr ? el("div", { class: "err" }, t("photo_fail")) : null,
+        el("div", { class: "grow" }),
+        el("div", { style: "text-align:center;margin-bottom:10px;opacity:.7" }, t("photos_left")(left.length)),
+        file,
+        big(photoBusy ? t("sending") : "📷 " + t(photoErr ? "photo_again" : "photo"), "", () => file.click(), photoBusy),
+      );
+      return out;
+    }
+    // a 30 minute break: the whole screen, one button back (Brendan, 2026-12-17)
+    function breakScreen() {
+      const clk = el("div", { class: "clock" }, "");
+      const sub = el("div", { class: "sub center" }, "");
+      const since = new Date(run.on_break_since).getTime();
+      const tick = () => {
+        const left = (run.break_minutes || 30) * 60000 - (Date.now() - since);
+        clk.textContent = left > 0 ? clockText(left) : "0:00";
+        sub.textContent = left > 0 ? t("break_left") : t("break_over");
+      };
+      tick();
+      setTimeout(() => {
+        clearInterval(timer);
+        timer = setInterval(tick, 1000);
+      });
+      return [
+        el("div", { class: "say center", style: "margin-top:10%" }, t("on_break")),
+        clk,
+        sub,
+        el("div", { class: "grow" }),
+        big(t("break_in"), "green", () => tap("break_in", {})),
+      ];
     }
     function sheetBox(s) {
       const card = el("div", { class: "card" });
@@ -1534,7 +1932,7 @@
       }
       if (s) {
         card.append(
-          el("button", { class: "row", type: "button", onclick: () => {
+          run.kind === "day" ? null : el("button", { class: "row", type: "button", onclick: () => {
             sheet = null;
             render();
             openSiteMap(s);
@@ -1545,13 +1943,19 @@
           } }, t("cant")),
         );
       }
-      card.append(
-        el("button", { class: "row", type: "button", onclick: () => {
-          sheet = null;
-          store.set("crew_ok", false);
-          render();
-        } }, t("crew_change")),
-      );
+      // a crew day can open the full page: files, the service steps, questions to Brendan
+      if (run.kind === "day") {
+        card.append(el("button", { class: "row", type: "button", onclick: () => location.assign("/snow/route/" + location.hash) }, t("full_page")));
+      }
+      if (run.kind !== "day") {
+        card.append(
+          el("button", { class: "row", type: "button", onclick: () => {
+            sheet = null;
+            store.set("crew_ok", false);
+            render();
+          } }, t("crew_change")),
+        );
+      }
       if (run.walks) {
         card.append(el("button", { class: "row", type: "button", onclick: () => {
           sheet = null;
