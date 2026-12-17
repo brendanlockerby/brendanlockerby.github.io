@@ -2968,7 +2968,7 @@
         style: "margin:10px 0;padding:14px;border-radius:14px;font-weight:700;font-size:17px;line-height:1.35;color:#fff;background:" + (whole ? "#b3261e" : "#4D6B94"),
       }, (whole ? "🅿️ " : "🚶 ") + t(whole ? "scope_all" : "scope_walks")));
       const okKey = "scope_ok:" + s.position;
-      if (!done && !store.get(okKey, false)) {
+      if (!done && typeof store.get(okKey, null) !== "string") {
         body.append(el("button", {
           class: "big good",
           type: "button",
@@ -3506,7 +3506,8 @@
       } else if (!s.started_at) {
         body.append(
           el("button", {
-            class: "big",
+            // green START on every route (Brendan, 2026-12-17)
+            class: "big good",
             type: "button",
             onclick: () => {
               // Brendan, 2026-12-07: a crew passed John Safford, stop 1, and went
