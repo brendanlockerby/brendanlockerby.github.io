@@ -261,6 +261,7 @@
           "Necesitamos tu ubicación para registrar. Activa el GPS, permite la ubicación e intenta otra vez.",
         rule_flag: "Se guardó, pero queda marcado para revisión.",
         go_day: "Abrir mi día de trabajo",
+        go_route: "ABRIR MI RUTA",
         end_photos:
           "Antes de registrar tu salida, toma las fotos del fin del día de la camioneta (y del tráiler si lo llevaron) en tu página del día. Luego vuelve y registra tu SALIDA.",
         reg_title: "Primera vez: escribe tus datos",
@@ -315,6 +316,7 @@
         no_location: "We need your location to clock. Turn on GPS, allow location and try again.",
         rule_flag: "Saved, but flagged for review.",
         go_day: "Open my work day",
+        go_route: "OPEN MY ROUTE",
         end_photos:
           "Before you clock out, take the end-of-day truck photos (and the trailer, if you took one) on your work day page. Then come back and tap Clock OUT.",
         reg_title: "First time: enter your info",
@@ -384,7 +386,7 @@
         scanCode = code;
         addMsg(t("clock_in_first", j.equipment), "warn");
       } else addMsg(errText(j), "bad");
-      return !!j.ok;
+      return j;
     }
     const t = (k, ...a) => {
       const v = T[lang][k];
@@ -503,18 +505,26 @@
     function ruleMsgs(flags) {
       if (flags && flags.some((f) => f.startsWith("rule_"))) addMsg(t("rule_flag"), "warn");
     }
-    function dayLink(url) {
+    let jumped = false;
+    function dayLink(url, label, auto = true) {
       if (!url || !/^https:\/\//.test(url)) return;
       const a = document.createElement("a");
       a.className = "primary";
       a.style.textAlign = "center";
       a.style.textDecoration = "none";
       a.href = url;
-      a.textContent = t("go_day");
+      a.textContent = label || t("go_day");
       $("msg").appendChild(a);
+      if (!auto || jumped) return;
+      jumped = true;
       setTimeout(() => {
         if (!document.hidden) location.href = url;
-      }, 4000);
+      }, 3000);
+    }
+    // a storm route of theirs is out (0447): it opens by itself, before the work day
+    function routeOrDay(route, day) {
+      if (route) dayLink(route, t("go_route"), true);
+      else dayLink(day);
     }
     const gpsBody = (g) =>
       g.error ? { gps_error: g.error } : { lat: g.lat, lng: g.lng, accuracy: g.accuracy };
@@ -540,8 +550,11 @@
         renderHome();
         if (scanCode && openShift) {
           msg("");
-          await doScan();
+          const s = await doScan();
+          if (s && s.route_url) routeOrDay(s.route_url);
         } else if (scanCode) msg(t("scan_waiting"), "warn");
+        // already clocked in during a storm: their route is one tap away
+        else if (openShift && j.route_url) dayLink(j.route_url, t("go_route"), false);
       } else if (j.code === "unknown_worker") {
         localStorage.removeItem("tc_worker");
         worker = null;
@@ -585,8 +598,8 @@
         msg(t("in_ok", fmtTime(j.shift.clock_in_at)), "ok");
         flagMsgs(j.shift.flags);
         ruleMsgs(j.shift.flags);
-        await doScan();
-        dayLink(j.day_url);
+        const s = await doScan();
+        routeOrDay(j.route_url || (s && s.route_url), j.day_url);
       } else {
         if (j.code === "already_in") openShift = { clock_in_at: j.clock_in_at };
         msg(errText(j), j.code === "already_in" ? "warn" : "bad");
