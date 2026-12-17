@@ -1159,6 +1159,10 @@
         walks_wait: "Walks: not yet",
         truck_only: "Truck only: no walks to salt",
         hand_only: "By hand only: no truck here",
+        scope_walks: "WALKS ONLY. Osveli salts the lot with the truck. You salt the walks, paths and entrances.",
+        scope_all: "WHOLE PROPERTY BY HAND. No truck here. You salt the walks AND the parking lot.",
+        scope_ok_walks: "I understand: we only salt the walks here",
+        scope_ok_all: "I understand: we salt the whole property, walks and parking lot",
         walks_photo: "Photo of the salted walks",
         walks_photo_first: "Take a photo of the salted walks first.",
         walks_bags: "How many 50 lb bags did you use here?",
@@ -1405,6 +1409,10 @@
         walks_wait: "Banquetas: todavía no",
         truck_only: "Solo la troca: sin banquetas",
         hand_only: "Solo a mano: la troca no viene",
+        scope_walks: "SOLO BANQUETAS. Osveli pone sal en el estacionamiento con la troca. Ustedes ponen sal en las banquetas, caminos y entradas.",
+        scope_all: "TODA LA PROPIEDAD A MANO. La troca no viene. Ustedes ponen sal en las banquetas Y en el estacionamiento.",
+        scope_ok_walks: "Entiendo: aquí solo ponemos sal en las banquetas",
+        scope_ok_all: "Entiendo: ponemos sal en toda la propiedad, banquetas y estacionamiento",
         walks_photo: "Foto de las banquetas con sal",
         walks_photo_first: "Primero tomen una foto de las banquetas con sal.",
         walks_bags: "¿Cuántas bolsas de 50 lb usaron aquí?",
@@ -2895,6 +2903,7 @@
           {},
           el("div", { class: "where" }, s.label),
           el("div", { class: "state" }, walksLine(s)),
+          el("div", { class: "state", style: "font-weight:700;color:" + (walkOf(s).team === "hand" ? "#b3261e" : "#4D6B94") }, walkOf(s).team === "hand" ? "🅿️ " + t("scope_all").split(".")[0] : "🚶 " + t("scope_walks").split(".")[0]),
           el("div", { class: "state" }, walkOf(s).team === "hand" ? t("hand_only") : `${t("lot_line")}: ${s.outcome === "done" ? (s.salted ? t("salted") + " ✓" : t("finished")) : t("lot_wait")}`),
         ),
       );
@@ -2921,6 +2930,25 @@
           { class: "notes", style: "margin:8px 0;white-space:pre-wrap" },
           lang === "es" ? s.instructions_es || s.instructions : s.instructions,
         ));
+      }
+      // Brendan, 2026-12-17: the walk team sees, clear as day, whether this stop
+      // is the walks only or the whole property, and confirms it before starting
+      const whole = w.team === "hand";
+      body.append(el("div", {
+        style: "margin:10px 0;padding:14px;border-radius:14px;font-weight:700;font-size:17px;line-height:1.35;color:#fff;background:" + (whole ? "#b3261e" : "#4D6B94"),
+      }, (whole ? "🅿️ " : "🚶 ") + t(whole ? "scope_all" : "scope_walks")));
+      const okKey = "scope_ok:" + s.position;
+      if (!done && !store.get(okKey, false)) {
+        body.append(el("button", {
+          class: "big good",
+          type: "button",
+          onclick: () => {
+            store.set(okKey, true);
+            render();
+          },
+        }, "✓ " + t(whole ? "scope_ok_all" : "scope_ok_walks")));
+        card.append(body);
+        return card;
       }
       if (done) {
         body.append(
