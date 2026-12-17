@@ -677,6 +677,9 @@
         crew_on: "on",
         team_title: "Which team are you?",
         team_truck: "🚚 SALT TRUCK",
+        team_plow: "🚜 PLOW TRUCK",
+        team_rider: "🚶 WALKS (RIDER)",
+        photo_walks_clear: "Take a photo of the cleared walks",
         team_walks: "🚶 WALKS TEAM",
         plate_title: "Which truck did you take?",
         plate_sub: "Type the license plate.",
@@ -762,6 +765,9 @@
         crew_on: "en",
         team_title: "¿En qué equipo están?",
         team_truck: "🚚 TROCA DE SAL",
+        team_plow: "🚜 TROCA CON ARADO",
+        team_rider: "🚶 BANQUETAS (AYUDANTE)",
+        photo_walks_clear: "Tomen una foto de las banquetas limpias",
         team_walks: "🚶 EQUIPO DE BANQUETAS",
         plate_title: "¿Qué troca tomaron?",
         plate_sub: "Escriban la placa.",
@@ -1017,9 +1023,13 @@
       const walks = { text: t(calcium ? "d_calcium" : "d_salt_walks"), red: calcium };
       if (run.crew === "salt") {
         if (team() === "walks") return w.team === "hand" ? [{ text: t("d_salt_lot_hand") }, walks] : [walks];
-        return w.team === "both" ? [{ text: t("d_salt_lot") }] : [{ text: t("d_salt_lot") }, walks];
+        // the truck does the walks only where nobody else does (team "truck")
+        return run.walks && w.team !== "truck" ? [{ text: t("d_salt_lot") }] : [{ text: t("d_salt_lot") }, walks];
       }
       if (run.crew === "plow") {
+        // a rider in the plow truck clears the walks (0448)
+        if (run.walks && team() === "walks") return [{ text: t("d_shovel") }, ...(s.salt ? [walks] : [])];
+        if (run.walks) return [{ text: t("d_plow") }, ...(s.salt ? [{ text: t("d_salt_lot") }] : [])];
         return [{ text: t("d_plow") }, { text: t("d_shovel") }, ...(s.salt ? [{ text: t("d_salt_lot") }, walks] : [])];
       }
       return [{ text: t("d_clear_lot") }, { text: t("d_clear_walks") }, ...(s.salt ? [walks] : [])];
@@ -1288,7 +1298,7 @@
           if (f) sendPhoto(f, s, st);
         });
         out.push(
-          el("div", { class: "say" }, "📷 " + t(walks ? "photo_walks" : "photo_lot")),
+          el("div", { class: "say" }, "📷 " + t(walks ? (run.crew === "plow" ? "photo_walks_clear" : "photo_walks") : "photo_lot")),
           thumb,
           photoErr ? el("div", { class: "err" }, t("photo_fail")) : null,
           el("div", { class: "grow" }),
@@ -1355,6 +1365,8 @@
         if (walks) {
           const k = String(s.position);
           run.walks[k] = { ...(run.walks[k] || {}), photos: ((run.walks[k] || {}).photos || 0) + 1 };
+          // a plow-night rider with no salt due here has no bags to count (0448)
+          if (run.crew === "plow" && !s.salt) return finishStop(s, { ...st, bags: null });
           st.step = 1;
           store.set(stepKey(s), st);
           render();
@@ -1440,8 +1452,8 @@
       return [
         el("div", { class: "say" }, t("team_title")),
         el("div", { class: "grow" }),
-        big(t("team_truck"), "", () => pickTeam("truck")),
-        big(t("team_walks"), "", () => pickTeam("walks")),
+        big(t(run.crew === "plow" ? "team_plow" : "team_truck"), "", () => pickTeam("truck")),
+        big(t(run.crew === "plow" ? "team_rider" : "team_walks"), "", () => pickTeam("walks")),
       ];
     }
     function plateScreen() {
