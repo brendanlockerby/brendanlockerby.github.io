@@ -103,7 +103,8 @@
       margin: 14px 0 6px;
     }
     input[type=text],
-    input[type=tel] {
+    input[type=tel],
+    input[type=email] {
       width: 100%;
       font: inherit;
       font-size: 19px;
@@ -235,6 +236,15 @@
     <button class="primary" id="reg-save" data-t="save"></button>
   </section>
 
+      <!-- New hire: their email for Gusto, once, at clock-out (0452) -->
+      <section id="hire" class="card hidden">
+        <div class="hello" data-t="hire_title"></div>
+        <p data-t="hire_why" style="margin:0 0 12px"></p>
+        <label for="hire-email" data-t="hire_email"></label>
+        <input id="hire-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="200" placeholder="name@email.com">
+        <button class="big in" id="hire-done" data-t="hire_done"></button>
+      </section>
+
       <!-- Main -->
       <section id="home" class="hidden">
         <div class="card">
@@ -271,6 +281,12 @@
         save: "Guardar",
         clock_in: "Registrar ENTRADA",
         clock_out: "Registrar SALIDA",
+        hire_title: "¡Bienvenido! ¿Cuál es tu correo electrónico, para agregarte a nuestro sistema de nómina?",
+        hire_why: "Si no nos das tu correo, no podemos mandarte el enlace para entrar a la nómina.",
+        hire_email: "Correo electrónico",
+        hire_done: "LISTO",
+        hire_bad: "Revisa el correo. Debe verse así: nombre@correo.com",
+        hire_ok: "¡Gracias! Te llegará un correo de Gusto para entrar a la nómina.",
         not_me: "No soy yo (cambiar persona)",
         hello: (n) => `Hola, ${n}`,
         on_since: (t) => `Estás trabajando desde las ${t}`,
@@ -326,6 +342,12 @@
         save: "Save",
         clock_in: "Clock IN",
         clock_out: "Clock OUT",
+        hire_title: "Welcome! What's your email, so we can add you to our payroll system?",
+        hire_why: "If you don't give us your email, we cannot send you the link to join payroll.",
+        hire_email: "Email",
+        hire_done: "DONE",
+        hire_bad: "Check the email. It should look like this: name@email.com",
+        hire_ok: "Thank you! You will get an email from Gusto to join payroll.",
         not_me: "Not me (switch person)",
         hello: (n) => `Hi, ${n}`,
         on_since: (t) => `You are clocked in since ${t}`,
@@ -410,7 +432,7 @@
       tick();
     }
     function show(id) {
-      for (const s of ["reg", "home"]) $(s).classList.toggle("hidden", s !== id);
+      for (const s of ["reg", "home", "hire"]) $(s).classList.toggle("hidden", s !== id);
     }
     function msg(text, kind = "ok") {
       const m = $("msg");
@@ -627,6 +649,12 @@
         msg(t("out_ok", fmtTime(j.shift.clock_out_at), (j.shift.hours || 0).toFixed(2)), "ok");
         if (j.shift.flags && j.shift.flags.includes("far_from_yard")) addMsg(t("far"), "warn");
         ruleMsgs(j.shift.flags);
+        if (j.new_hire_ask) {
+          renderHome();
+          show("hire");
+          $("hire-email").focus();
+          return;
+        }
       } else {
         if (j.code === "not_in") openShift = null;
         if (j.code === "not_in" && j.last_out) {
@@ -638,6 +666,19 @@
         } else msg(errText(j), j.code === "not_in" ? "warn" : "bad");
       }
       renderHome();
+    };
+    $("hire-done").onclick = async () => {
+      if (busy) return;
+      const email = $("hire-email").value.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) return msg(t("hire_bad"), "bad");
+      busy = true;
+      const j = await api({ action: "new_hire_email", worker_id: worker.id, email });
+      busy = false;
+      if (j.ok) {
+        msg(t("hire_ok"), "ok");
+        show("home");
+        renderHome();
+      } else msg(j.code === "bad_email" ? t("hire_bad") : errText(j), "bad");
     };
     $("notme").onclick = () => {
       if (confirm(t("confirm_reset"))) {
