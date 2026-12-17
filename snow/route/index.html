@@ -2902,9 +2902,8 @@
           "div",
           {},
           el("div", { class: "where" }, s.label),
-          el("div", { class: "state" }, walksLine(s)),
+          // Brendan, 2026-12-17: only what to do here, never the other team's progress
           el("div", { class: "state", style: "font-weight:700;color:" + (walkOf(s).team === "hand" ? "#b3261e" : "#4D6B94") }, walkOf(s).team === "hand" ? "🅿️ " + t("scope_all").split(".")[0] : "🚶 " + t("scope_walks").split(".")[0]),
-          el("div", { class: "state" }, walkOf(s).team === "hand" ? t("hand_only") : `${t("lot_line")}: ${s.outcome === "done" ? (s.salted ? t("salted") + " ✓" : t("finished")) : t("lot_wait")}`),
         ),
       );
       const cls = done ? (w.salted ? "done" : "missed") : next && next.position === s.position ? "next" : "";
